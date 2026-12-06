@@ -51,5 +51,5 @@ Figures, from 2026-12-05 22:51:36 CST (UTC-6) to 2026-12-06 00:14:11 CST, the co
 - main session: 270 tool calls; tokens: 0.40 M output, 0.77 M input, 125 M cache reads;
 - model calls: 731, all to `claude-opus-5-5` (252 by the main session, 479 by the sub-agents).
 
-The figures leave out the time that the other sessions of the ASTRAL family spent on coordination,
-and the exploration of follow-up work after the report.
+The figures leave out the time that the other sessions of the ASTRAL family spent on
+coordination.
