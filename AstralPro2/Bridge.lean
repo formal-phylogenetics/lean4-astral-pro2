@@ -21,6 +21,9 @@ library's theorems to the Challenge's statements.
 * The search: the recursions `nodeValue` and `nodeTrace`, by strong induction on the number of
   taxa, then the placements, the interchanges, the rounds, the runs and the tripartitions they ask
   for.
+
+The proofs of `nodeValue_eq` and `nodeTrace_eq` are adapted from those of `astralValue_eq` and
+`isTraceback_iff` in `Astral/Bridge.lean` of lean4-astral (commit `c111153`, Apache-2.0).
 -/
 
 @[expose] public noncomputable section

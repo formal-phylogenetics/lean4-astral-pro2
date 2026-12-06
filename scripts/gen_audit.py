@@ -2,8 +2,11 @@
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
 The modules are those of this repository (`AstralPro2/` and the Solution in `palomar/`) and of the
-libraries it requires (Phylogenetics, PhyloSpeciesTree), whose proofs the audit must see too: the module system hides them from a plain `import`. Each library is where
-`lake-manifest.json` puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
+libraries it requires (Phylogenetics, PhyloSpeciesTree), whose proofs the audit must see too: the
+module system hides them from a plain `import`. Each library is where `lake-manifest.json` puts it:
+`.lake/packages/<name>`, or its `dir` for a path dependency.
+
+Adapted from scripts/gen_audit.py of lean4-astral (commit c111153, Apache-2.0).
 
 Run from the repository root: python3 scripts/gen_audit.py [--check]
 """
