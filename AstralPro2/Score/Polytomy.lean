@@ -220,7 +220,7 @@ theorem isSQ_resolveTags {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters)
 
 /-- The LCA in `G` of three gene copies of an SQ of a resolution has two children in `G`. -/
 theorem card_childClusters_lca_of_isSQ_resolveTags {G : GeneFamilyTree S}
-    (hG : IsHierarchy G.clusters) {H : Finset (Finset (Fin G.m))} (hH : IsBinaryHierarchy H)
+    (hG : IsHierarchy G.clusters) {H : Finset (Finset (Fin G.m))}
     (hsub : G.clusters ⊆ H) {Q : Finset (Fin G.m)} (hQ : (resolveTags G H).IsSQ Q)
     {T : Finset (Fin G.m)} (hTQ : T ⊆ Q) (hT : T.card = 3) :
     #(childClusters G.clusters (lca G.clusters T)) = 2 := by
@@ -230,7 +230,7 @@ theorem card_childClusters_lca_of_isSQ_resolveTags {G : GeneFamilyTree S}
 /-- An SQ of a resolution `H₁` of `G` is an SQ of any other resolution `H₂`: the LCAs of its
 triples are the same nodes of `G` in both. -/
 theorem isSQ_resolveTags_of_isSQ {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters)
-    {H₁ H₂ : Finset (Finset (Fin G.m))} (hH₁ : IsBinaryHierarchy H₁) (hsub₁ : G.clusters ⊆ H₁)
+    {H₁ H₂ : Finset (Finset (Fin G.m))} (hsub₁ : G.clusters ⊆ H₁)
     (hH₂ : IsHierarchy H₂) (hsub₂ : G.clusters ⊆ H₂) {Q : Finset (Fin G.m)}
     (hQ : (resolveTags G H₁).IsSQ Q) : (resolveTags G H₂).IsSQ Q := by
   refine ⟨hQ.1, hQ.2.1, fun (T : Finset (Fin G.m)) hTQ (hT : #T = 3) => ?_⟩
@@ -288,7 +288,7 @@ theorem filter_image_inter_resolveTags_eq {G : GeneFamilyTree S} (hG : IsHierarc
     (hQ : (resolveTags G H₁).IsSQ Q) {p : Finset (Fin G.m) → Prop} [DecidablePred p]
     (hp : ∀ P, p P → 2 ≤ #P ∧ #P ≤ 3) :
     (H₁.image (· ∩ Q)).filter p = (H₂.image (· ∩ Q)).filter p := by
-  have hQ₂ := isSQ_resolveTags_of_isSQ hG hH₁ hsub₁ hH₂.1 hsub₂ hQ
+  have hQ₂ := isSQ_resolveTags_of_isSQ hG hsub₁ hH₂.1 hsub₂ hQ
   ext P
   simp only [mem_filter]
   refine ⟨fun ⟨hP, hpP⟩ => ⟨?_, hpP⟩, fun ⟨hP, hpP⟩ => ⟨?_, hpP⟩⟩
@@ -333,7 +333,7 @@ theorem anchorLCA_resolveTags_eq {G : GeneFamilyTree S} (hG : IsHierarchy G.clus
     exact inter_subset_right
   have hR3 := three_le_card_sup_filter_image_inter hH₁ hQ.1
   obtain ⟨T, hTR, hT, hTeq⟩ := exists_card_eq_three_lca_eq hG hR3
-  have h2 := card_childClusters_lca_of_isSQ_resolveTags hG hsub₁ hQ (hTR.trans hRQ) hT
+  have h2 := card_childClusters_lca_of_isSQ_resolveTags hG hQ (hTR.trans hRQ) hT
   rw [hTeq] at h2
   have hRne := card_pos.1 (by omega : 0 < #(((H₁.image (· ∩ Q)).filter
     fun P => 2 ≤ P.card ∧ P.card ≤ 3).sup id))
@@ -368,10 +368,10 @@ theorem perLocusScoreOn_resolveTags {G : GeneFamilyTree S} (hG : IsHierarchy G.c
     (hsub₁ : G.clusters ⊆ H₁) (hsub₂ : G.clusters ⊆ H₂) (C : Finset S) (T : Finset (Finset S)) :
     perLocusScoreOn C (resolveTags G H₁) T = perLocusScoreOn C (resolveTags G H₂) T := by
   have h₂₁ : ∀ Q : Finset (Fin G.m), (resolveTags G H₂).IsSQ Q → (resolveTags G H₁).IsSQ Q :=
-    fun Q hQ => isSQ_resolveTags_of_isSQ hG hH₂ hsub₂ hH₁.1 hsub₁ hQ
+    fun Q hQ => isSQ_resolveTags_of_isSQ hG hsub₂ hH₁.1 hsub₁ hQ
   refine card_image_filter_eq univ (fun Q _ => ⟨fun ⟨hQ, hC, hM⟩ => ?_, fun ⟨hQ, hC, hM⟩ => ?_⟩)
     (fun Q _ h => classOf_resolveTags_eq hG hH₁ hH₂ hsub₁ hsub₂ h.1)
-  · exact ⟨isSQ_resolveTags_of_isSQ hG hH₁ hsub₁ hH₂.1 hsub₂ hQ, hC,
+  · exact ⟨isSQ_resolveTags_of_isSQ hG hsub₁ hH₂.1 hsub₂ hQ, hC,
       (matches_resolveTags_iff hG hH₁ hH₂ hsub₁ hsub₂ hQ T).1 hM⟩
   · exact ⟨h₂₁ Q hQ, hC, (matches_resolveTags_iff hG hH₁ hH₂ hsub₁ hsub₂ (h₂₁ Q hQ) T).2 hM⟩
 
@@ -381,10 +381,10 @@ theorem perLocusScore_resolveTags {G : GeneFamilyTree S} (hG : IsHierarchy G.clu
     (hsub₁ : G.clusters ⊆ H₁) (hsub₂ : G.clusters ⊆ H₂) (T : Finset (Finset S)) :
     (resolveTags G H₁).perLocusScore T = (resolveTags G H₂).perLocusScore T := by
   have h₂₁ : ∀ Q : Finset (Fin G.m), (resolveTags G H₂).IsSQ Q → (resolveTags G H₁).IsSQ Q :=
-    fun Q hQ => isSQ_resolveTags_of_isSQ hG hH₂ hsub₂ hH₁.1 hsub₁ hQ
+    fun Q hQ => isSQ_resolveTags_of_isSQ hG hsub₂ hH₁.1 hsub₁ hQ
   refine card_image_filter_eq univ (fun Q _ => ⟨fun ⟨hQ, hM⟩ => ?_, fun ⟨hQ, hM⟩ => ?_⟩)
     (fun Q _ h => classOf_resolveTags_eq hG hH₁ hH₂ hsub₁ hsub₂ h.1)
-  · exact ⟨isSQ_resolveTags_of_isSQ hG hH₁ hsub₁ hH₂.1 hsub₂ hQ,
+  · exact ⟨isSQ_resolveTags_of_isSQ hG hsub₁ hH₂.1 hsub₂ hQ,
       (matches_resolveTags_iff hG hH₁ hH₂ hsub₁ hsub₂ hQ T).1 hM⟩
   · exact ⟨h₂₁ Q hQ, (matches_resolveTags_iff hG hH₁ hH₂ hsub₁ hsub₂ (h₂₁ Q hQ) T).2 hM⟩
 
