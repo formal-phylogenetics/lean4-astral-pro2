@@ -23,3 +23,4 @@ sec2:dp	claim	0	astral-pro:prop1	wastral:thm:3	wastral:dp
 feat:dynamic-r	claim	0	sec2:dp
 feat:backbone	claim	0	wastral:thm:3
 feat:polytomy	claim	0	astral-pro:def5
+sec2:dac	claim	0	astral-pro:prop1	wastral:dp

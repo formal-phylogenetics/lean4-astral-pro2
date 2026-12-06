@@ -7,11 +7,16 @@
     "AstralPro2Challenge.section2_place",
     "AstralPro2Challenge.section2_nni",
     "AstralPro2Challenge.section2_dp",
+    "AstralPro2Challenge.section2_final",
     "AstralPro2Challenge.section2_dynamic",
     "AstralPro2Challenge.section2_backbone",
     "AstralPro2Challenge.section2_polytomy"
   ],
   "definition_names": [],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
   "enable_nanoda": true
 }

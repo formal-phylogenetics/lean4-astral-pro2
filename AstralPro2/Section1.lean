@@ -12,7 +12,8 @@ about the running time of ASTRAL-Pro 2.
 
 * `section1_extends` (`sec1:extends`): "The main insight of A-Pro is to extend the notion of the
   quartet score, the bedrock of ASTRAL, into multi-copy genes": on single-copy gene trees whose
-  nodes are all speciations, the per-locus quartet score is ASTRAL's quartet score.
+  nodes are all speciations, the per-locus quartet score is ASTRAL's quartet score, the number of
+  quartet trees that the species tree and the gene tree both display.
 * `section1_exact` (`sec1:exact`): "While the objective function is computed exactly, the search
   space formation is heuristic": ASTRAL's dynamic program with the per-locus weights returns a tree
   of largest per-locus score among the binary trees with sides in the search space.
@@ -37,16 +38,21 @@ open Phylogenetics External.Zhang2020 External.ZhangMirarab2022
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-omit [Fintype S] in
 /-- **The per-locus score extends the quartet score** (`sec1:extends`; Zhang, Mirarab 2022,
-Section 1): on a gene tree with one copy per species and every node tagged as speciation, the
-per-locus quartet score of a tree `T` is the number of quartets of the gene tree whose topology,
-mapped to species, `T` displays. -/
-theorem section1_extends (G : GeneFamilyTree S) (hinj : Function.Injective G.species)
-    (hspec : ∀ U, G.isSpeciation U = true) (T : Finset (Finset S)) :
+Section 1: "The main insight of A-Pro is to extend the notion of the quartet score, the bedrock of
+ASTRAL, into multi-copy genes"): on a gene tree with one copy per species, given by a hierarchy,
+and every node tagged as speciation, the per-locus quartet score of a tree `T` is the number of
+quartets of the gene tree whose topology, mapped to species, `T` displays, and it is ASTRAL's
+quartet score: the number of quartet trees on the species of the gene tree that both trees
+display. -/
+theorem section1_extends (G : GeneFamilyTree S) (hG : IsHierarchy G.clusters)
+    (hinj : Function.Injective G.species) (hspec : ∀ U, G.isSpeciation U = true)
+    (T : Finset (Finset S)) :
     G.perLocusScore T =
-      (univ.filter fun Q : Finset (Fin G.m) => Q.card = 4 ∧ G.Matches T Q).card :=
-  perLocusScore_singleCopy G hinj hspec T
+        (univ.filter fun Q : Finset (Fin G.m) => Q.card = 4 ∧ G.Matches T Q).card ∧
+      (G.perLocusScore T : ℝ) = quartetSupport (geneQuartetWeight G) T :=
+  ⟨perLocusScore_singleCopy G hinj hspec T,
+    perLocusScore_singleCopy_eq_quartetSupport G hG hinj hspec T⟩
 
 /-- **ASTRAL-Pro computes its objective exactly** (`sec1:exact`; Zhang, Mirarab 2022, Section 1),
 given Proposition 1 of Zhang et al. 2020: for tagged gene trees and a search space `𝒞`, the sides of

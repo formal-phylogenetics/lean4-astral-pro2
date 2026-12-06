@@ -231,6 +231,12 @@ def classWeight (G : GeneFamilyTree S) (s : QuartetTree S) : ℕ :=
 def plWeight {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (s : QuartetTree S) : ℝ :=
   ∑ g, (classWeight (𝒢 g) s : ℝ)
 
+/-- The weight of ASTRAL's quartet score for one gene tree with one copy per species: `1` on each
+quartet tree on the species of the gene tree that the gene tree, its clusters mapped to species,
+displays. -/
+def geneQuartetWeight [Fintype S] (G : GeneFamilyTree S) (s : QuartetTree S) : ℝ :=
+  if s.taxa ⊆ G.speciesOf univ ∧ Displays (G.clusters.image G.speciesOf) s then 1 else 0
+
 /-- A resolution `H` of the gene tree `G`, tagged as ASTRAL-Pro 2 does: a node of `H` is a
 speciation exactly when it is a node of `G` with two children in `G` tagged as speciation there. -/
 def resolveTags (G : GeneFamilyTree S) (H : Finset (Finset (Fin G.m))) : GeneFamilyTree S where

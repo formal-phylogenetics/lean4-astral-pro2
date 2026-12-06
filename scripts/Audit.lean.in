@@ -60,10 +60,12 @@ meta def paperResults : List (String × Name) :=
    ("Sec 2 (i), place", ``AstralPro2.section2_place),
    ("Sec 2 (ii), NNI", ``AstralPro2.section2_nni),
    ("Sec 2 (iv), DP", ``AstralPro2.section2_dp),
+   ("Sec 2 (i), (iv), any greedy trees", ``AstralPro2.section2_final),
    ("Feature (ii), r", ``AstralPro2.section2_dynamic),
    ("Feature (iii), backbone", ``AstralPro2.section2_backbone),
    ("Feature (iv), polytomies", ``AstralPro2.section2_polytomy),
    ("Score as quartet score", ``AstralPro2.perLocusScoreTotalOn_eq),
+   ("Single copy, ASTRAL's score", ``AstralPro2.perLocusScore_singleCopy_eq_quartetSupport),
    ("NNI keeps binary trees", ``AstralPro2.IsBinaryTree.nniMove),
    ("Placement is a tree", ``AstralPro2.IsBinaryClusterTree.place),
    ("Dynamic r", ``AstralPro2.dynamicRounds_spec),
@@ -75,7 +77,8 @@ meta def paperResults : List (String × Name) :=
 meta def solutionResults : List Name :=
   [``AstralPro2Challenge.section1_extends, ``AstralPro2Challenge.section1_linear,
    ``AstralPro2Challenge.section2_place, ``AstralPro2Challenge.section2_nni,
-   ``AstralPro2Challenge.section2_dp, ``AstralPro2Challenge.section2_dynamic,
+   ``AstralPro2Challenge.section2_dp, ``AstralPro2Challenge.section2_final,
+   ``AstralPro2Challenge.section2_dynamic,
    ``AstralPro2Challenge.section2_backbone, ``AstralPro2Challenge.section2_polytomy]
 
 /-- Lean's standard axioms. -/

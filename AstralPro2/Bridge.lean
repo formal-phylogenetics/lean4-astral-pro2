@@ -2,6 +2,7 @@ module
 
 public import AstralPro2.Defs
 public import AstralPro2.Score.Polytomy
+public import AstralPro2.Score.SingleCopy
 public import AstralPro2.Search.Cost
 
 /-! # The Challenge's definitions agree with those of the library
@@ -204,6 +205,9 @@ theorem classWeight_eq (G : GeneFamilyTree S) (s : QuartetTree S) :
 
 theorem plWeight_eq {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) :
     plWeight 𝒢 = AstralPro2.plWeight fun g => (𝒢 g).toLib := rfl
+
+theorem geneQuartetWeight_eq [Fintype S] (G : GeneFamilyTree S) :
+    geneQuartetWeight G = AstralPro2.geneQuartetWeight G.toLib := rfl
 
 omit [DecidableEq S] in
 theorem resolveTags_toLib (G : GeneFamilyTree S) (H : Finset (Finset (Fin G.m))) :

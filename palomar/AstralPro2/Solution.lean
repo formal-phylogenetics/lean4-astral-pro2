@@ -21,15 +21,21 @@ open scoped Classical
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-omit [Fintype S] in
 /-- **The per-locus score extends the quartet score** (Section 1): on a gene tree with one copy per
-species and every node tagged as speciation, the per-locus quartet score of a tree `T` is the number
-of quartets of the gene tree whose topology, mapped to species, `T` displays. -/
-theorem section1_extends (G : GeneFamilyTree S) (hinj : Function.Injective G.species)
-    (hspec : ∀ U, G.isSpeciation U = true) (T : Finset (Finset S)) :
+species, given by a hierarchy, and every node tagged as speciation, the per-locus quartet score of a
+tree `T` is the number of quartets of the gene tree whose topology, mapped to species, `T`
+displays, and it is ASTRAL's quartet score: the number of quartet trees on the species of the gene
+tree that both trees display. -/
+theorem section1_extends (G : GeneFamilyTree S) (hG : IsHierarchy G.clusters)
+    (hinj : Function.Injective G.species) (hspec : ∀ U, G.isSpeciation U = true)
+    (T : Finset (Finset S)) :
     G.perLocusScore T =
-      (univ.filter fun Q : Finset (Fin G.m) => Q.card = 4 ∧ G.Matches T Q).card := by
-  exact AstralPro2.section1_extends G.toLib hinj hspec T
+        (univ.filter fun Q : Finset (Fin G.m) => Q.card = 4 ∧ G.Matches T Q).card ∧
+      (G.perLocusScore T : ℝ) = quartetSupport (geneQuartetWeight G) T := by
+  obtain ⟨h1, h2⟩ := AstralPro2.section1_extends G.toLib hG hinj hspec T
+  refine ⟨h1, ?_⟩
+  rw [quartetSupport_eq, geneQuartetWeight_eq]
+  exact h2
 
 /-- **The work grows linearly with the number of genes** (Section 1), given Theorem 3 of wASTRAL:
 for any number `k` of gene trees, a run with `r` rounds on orders of all the `n` species and a
@@ -122,6 +128,24 @@ theorem section2_dp (hP1 : Proposition1 S) (hT3 : Theorem3 S) (hDP : DynamicProg
   rw [astralPro2_eq, hT]
   exact ⟨h1, (nodesIn_iff _ _).2 h2, fun T' hT' hN => h3 T' hT' ((nodesIn_iff _ _).1 hN), h4⟩
 
+/-- **The final step for greedy trees from any strategy** (Section 2, steps (i) and (iv)), given
+Proposition 1 of ASTRAL-Pro and the correctness of wASTRAL's final dynamic program: for tagged gene
+trees and any `r ≥ 1` binary greedy trees, however they were built (the divide-and-conquer variant
+of step (i) for `n ≥ 100` included), the final tree is a binary tree whose internal nodes are
+internal nodes of the greedy trees, of largest per-locus score among such trees, hence at least
+that of each greedy tree. -/
+theorem section2_final (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k : ℕ}
+    {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S) {r : ℕ} (hr : 0 < r)
+    {T : Fin r → Finset (Finset S)} (hT : ∀ j, IsBinaryTree (T j)) :
+    IsBinaryTree (finalTree (plWeight 𝒢) x₀ T) ∧ NodesIn T (finalTree (plWeight 𝒢) x₀ T) ∧
+      (∀ T', IsBinaryTree T' → NodesIn T T' →
+        perLocusScoreTotal 𝒢 T' ≤ perLocusScoreTotal 𝒢 (finalTree (plWeight 𝒢) x₀ T)) ∧
+      ∀ j, perLocusScoreTotal 𝒢 (T j) ≤ perLocusScoreTotal 𝒢 (finalTree (plWeight 𝒢) x₀ T) := by
+  obtain ⟨h1, h2, h3, h4⟩ := AstralPro2.section2_final ((proposition1_iff S).1 hP1)
+    ((dynamicProgram_iff S).1 hDP) (𝒢 := fun g => (𝒢 g).toLib) h𝒢 x₀ hr hT
+  rw [finalTree_eq]
+  exact ⟨h1, (nodesIn_iff _ _).2 h2, fun T' hT' hN => h3 T' hT' ((nodesIn_iff _ _).1 hN), h4⟩
+
 /-- **The dynamic number of rounds** (Section 2, feature (ii)), given Proposition 1 of ASTRAL-Pro,
 Theorem 3 of wASTRAL and the correctness of its final dynamic program: for tagged gene trees and a
 sequence of orders of all the species, the heuristic settles on `8` to `24` rounds; its output is a
@@ -158,17 +182,20 @@ theorem section2_dynamic (hP1 : Proposition1 S) (hT3 : Theorem3 S) (hDP : Dynami
 
 /-- **Adding taxa onto a backbone tree** (Section 2, feature (iii)), given Theorem 3 of wASTRAL:
 placing species onto a binary backbone tree `R₀` on the species `C₀`, each by the placement step,
-gives a binary tree on all of them whose restriction to `C₀` is the backbone. -/
+gives a binary tree on all of them whose restriction to `C₀` is the backbone, and reads the weights
+of at most `4 n²` tripartitions per species added, for `n` species. -/
 theorem section2_backbone (hT3 : Theorem3 S) (w : QuartetTree S → ℝ) {𝒞 : Finset (Finset S)}
     {C₀ : Finset S} {R₀ : Finset (Finset S)} (hR₀ : IsBinaryClusterTree 𝒞 C₀ R₀) {l : List S}
     (hl : l.Nodup) (hdisj : ∀ i ∈ l, i ∉ C₀) :
     IsBinaryClusterTree univ (C₀ ∪ l.toFinset) (greedyFrom w (C₀, R₀) l).2 ∧
-      restrictTo C₀ (greedyFrom w (C₀, R₀) l).2 = R₀ := by
-  obtain ⟨h1, h2⟩ := AstralPro2.section2_backbone ((theorem3_iff S).1 hT3) w
+      restrictTo C₀ (greedyFrom w (C₀, R₀) l).2 = R₀ ∧
+      (greedyQueries w (C₀, R₀) l).card ≤ l.length * (4 * Fintype.card S ^ 2) := by
+  obtain ⟨h1, h2, h3⟩ := AstralPro2.section2_backbone ((theorem3_iff S).1 hT3) w
     ((isBinaryClusterTree_iff 𝒞 C₀ R₀).1 hR₀) hl hdisj
-  rw [greedyFrom_eq]
-  exact ⟨(isBinaryClusterTree_iff _ _ _).2 h1, h2⟩
+  rw [greedyFrom_eq, greedyQueries_eq]
+  exact ⟨(isBinaryClusterTree_iff _ _ _).2 h1, h2, h3⟩
 
+omit [Fintype S] in
 /-- **Polytomies** (Section 2, feature (iv)): a gene tree with polytomies, resolved into any binary
 tree whose new nodes and polytomies are tagged as duplications, has the same per-locus score for
 every tree, whatever the resolution. -/

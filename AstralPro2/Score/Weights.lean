@@ -40,7 +40,8 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- The per-locus quartet score of a tree `T` on the species `C` with respect to the gene tree
 `G`: the number of equivalence classes of SQs of `G` whose four species lie in `C` and whose
-topology matches `T`. -/
+topology matches `T`. The tags and the anchor LCAs are those of the whole gene tree, as when the
+algorithm scores a tree on the species placed so far, leaving the others out. -/
 def perLocusScoreOn (C : Finset S) (G : GeneFamilyTree S) (T : Finset (Finset S)) : ℕ :=
   ((univ.filter fun Q => G.IsSQ Q ∧ G.speciesOf Q ⊆ C ∧ G.Matches T Q).image G.classOf).card
 
