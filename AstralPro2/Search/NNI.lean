@@ -146,6 +146,12 @@ private theorem isBinaryHierarchy_rootedAt_unroot {H₀ : Finset (Finset X)}
       exact hxP.resolve_left (not_not.2 hx)
     · exact Or.inr hxP
 
+/-- The rooting of a binary tree on at least two taxa at a taxon is a binary hierarchy. -/
+theorem isBinaryHierarchy_rootedAt {T : Finset (Finset X)} (hT : IsBinaryTree T)
+    (hX : 2 ≤ Fintype.card X) (r : X) : IsBinaryHierarchy (rootedAt T r) := by
+  obtain ⟨H, hH, rfl⟩ := isBinaryTree_iff.1 hT
+  exact isBinaryHierarchy_rootedAt_unroot hH hX r
+
 /-- In a binary hierarchy with the clusters `A₁`, `A₂`, `B₁`, `A₁ ∪ A₂` and `A₁ ∪ A₂ ∪ B₁`, where
 `A₁`, `A₂` and `B₁` are pairwise disjoint, replacing the cluster `A₁ ∪ A₂` by `A₁ ∪ B₁` gives a
 binary hierarchy. -/
