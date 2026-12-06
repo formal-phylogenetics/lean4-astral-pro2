@@ -42,4 +42,14 @@ How it was made:
 - Checks: `lake build` with no `sorry` outside the Challenge; [`scripts/Audit.lean`](../../scripts/Audit.lean) (every
   declaration on Lean's standard axioms); the route check; Comparator (NanoDa and Lean kernels).
 
-Figures:
+Figures, from 2026-12-05 22:51:36 CST (UTC-6) to 2026-12-06 00:14:11 CST, the commit that completes
+[`REPORT.md`](REPORT.md), from the session transcript:
+
+- elapsed time: 1.37 hours;
+- sub-agents: 12, at most 7 running at once, 2.0 hours of working time in all, 494 tool calls;
+  tokens: 0.78 M output, 2.36 M input, 69 M cache reads;
+- main session: 270 tool calls; tokens: 0.40 M output, 0.77 M input, 125 M cache reads;
+- model calls: 731, all to `claude-opus-5-5` (252 by the main session, 479 by the sub-agents).
+
+The figures leave out the time that the other sessions of the ASTRAL family spent on coordination,
+and the exploration of follow-up work after the report.

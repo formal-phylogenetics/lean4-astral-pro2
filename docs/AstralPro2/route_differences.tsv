@@ -1,0 +1,4 @@
+# Reviewed differences between the routes of the Lean proofs and those of the paper's proofs.
+# Columns: label, difference (-X: the paper's proof cites X and the Lean proof does not reach it;
+# +X: the Lean proof uses X and the paper's argument does not reach it), reason.
+# The paper states its claims without proofs, so no route is compared and no difference is recorded.
