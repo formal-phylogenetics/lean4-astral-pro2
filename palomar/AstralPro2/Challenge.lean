@@ -48,13 +48,19 @@ proofs, in the vocabulary of Mathlib. The definitions below and the theorems are
   (`restrictWeight`); `finalTree w x₀ T` is the dynamic program over the nodes of the trees `T j`,
   all rooted at the species `x₀`, and `NodesIn T T'` says that every internal node of `T'` is one of
   some `T j`.
-* ASTRAL-Pro 2 (Section 2): `greedyTree w order` places the species one by one in the order of the
-  list (step (i)); `nniPhase f b T` makes at most `b` nearest-neighbor interchanges, each to a
-  best-scoring neighbor of higher score `f`, and `nniPath` lists the trees it visits (step (ii));
-  `greedyRound` is a round, steps (i) and (ii); `astralPro2 w x₀ b orders` runs `r` rounds with the
-  orders `orders j` and the final dynamic program over their trees (steps (iii) and (iv));
-  `dynamicRounds v` is the number of rounds the dynamic heuristic settles on, for the optimal score
-  `v r` with `r` rounds (feature (ii)), and `astralPro2Dynamic` runs it. `restrictTo C R` is the
+* ASTRAL-Pro 2 (Section 2, with the Supplementary Material): `greedyTree w order` places the
+  species one by one in the order of the list (step (i)); a scan `scan` (`IsNNIScan`) lists, for
+  each tree, the trees one nearest-neighbor interchange away in the order in which the search
+  examines them; `firstImproving f scan T` is the successful move, the first tree of the scan that
+  scores higher for `f`; `nniPhase f scan b T` makes successful moves until there is none or `b`
+  have been made, and `nniPath` lists the trees it visits (step (ii)); `greedyRound` is a round,
+  steps (i) and (ii); `astralPro2 w x₀ scan b orders` runs `r` rounds with the orders `orders j` and
+  the final dynamic program over their trees (steps (iii) and (iv)). For a sequence `G` of greedy
+  trees, `finalOf w x₀ G r` is the final dynamic program over the first `r` of them; the number of
+  rounds is chosen by the heuristic of the main text, `dynamicRounds v`, for the optimal score `v r`
+  with `r` rounds (feature (ii)), which `astralPro2Dynamic` runs, or by the rule of the
+  Supplementary Material, `dynamicRoundsTree t`, for the output tree `t r` with `r` rounds, which
+  `astralPro2DynamicTree` runs. `restrictTo C R` is the
   restriction of a tree to the species `C` (feature (iii)); `resolveTags G H` is a resolution `H` of
   a gene tree with polytomies, a node being a speciation exactly when it is a binary node of `G`
   tagged so there (feature (iv)). `runQueries` lists the tripartitions whose weights a run reads.
@@ -82,15 +88,20 @@ formalize ASTRAL-Pro and wASTRAL prove them.
   tripartitions, its output depends on the weights only through them, and each is a sum over the
   `k` gene trees: the work is linear in `k`.
 * `section2_place`: the placement step returns a placement of largest per-locus score.
-* `section2_nni`: the interchanges make at most `b` moves, each increasing the per-locus score, end
-  on a binary tree, and stop early only at a tree with no better neighbor.
+* `section2_nni`: the interchanges make at most `b` moves, each the first move of the scan that
+  increases the per-locus score, end on a binary tree, and stop early only at a tree with no better
+  neighbor.
 * `section2_dp`: the output is a binary tree, each internal node of which is an internal node of a
   greedy tree, of largest per-locus score among such trees, hence at least each greedy tree's.
 * `section2_final`: the same for greedy trees built in any way, the divide-and-conquer variant of
   step (i) included.
-* `section2_dynamic`: the dynamic heuristic settles on `8` to `24` rounds, its output scores at
-  least as well as with fewer rounds and as each greedy tree it uses, and it stops early only when
-  the last four rounds did not improve the score.
+* `section2_dynamic`: for any binary greedy trees, the dynamic heuristic settles on `8` to `24`
+  rounds, its output scores at least as well as with fewer rounds and as each greedy tree it uses,
+  it continues while four more rounds improve the score, and it stops early only when the last four
+  rounds did not improve it.
+* `section2_dynamicTree`: the same for the rule of the Supplementary Material, which continues while
+  four more rounds change the output tree, stops early only when the last four rounds did not
+  change it, and settles on at least as many rounds as the heuristic on the score.
 * `section2_backbone`: placing species onto a backbone tree gives a binary tree whose restriction to
   the backbone's species is the backbone, reading at most `4 n²` weights per species added.
 * `section2_polytomy`: every binary resolution of a gene tree with polytomies, tagged as
@@ -472,33 +483,55 @@ def nniMove (T : Finset (Finset X)) (A₁ A₂ B₁ : Finset X) : Finset (Finset
 def nniNeighbors (T : Finset (Finset X)) : Finset (Finset (Finset X)) :=
   ((T ×ˢ T ×ˢ T).filter fun t => IsNNI T t.1 t.2.1 t.2.2).image fun t => nniMove T t.1 t.2.1 t.2.2
 
-/-- A best-scoring neighbor of `T` for the score `f` (or `T` itself if it has none). -/
-def bestNeighbor (f : Finset (Finset X) → ℝ) (T : Finset (Finset X)) : Finset (Finset X) :=
-  if h : (nniNeighbors T).Nonempty then (exists_max_image (nniNeighbors T) f h).choose else T
+/-- A scan of the nearest-neighbor interchanges: for each tree, the trees one interchange away, in
+the order in which the search examines them (the branches in post order, in the Supplementary
+Material). -/
+def IsNNIScan (scan : Finset (Finset X) → List (Finset (Finset X))) : Prop :=
+  ∀ T T', T' ∈ scan T ↔ T' ∈ nniNeighbors T
 
-/-- The trees visited by the interchanges, with the score `f` and the budget `b` of moves: while a
-neighbor scores higher and the budget lasts, move to a best-scoring neighbor. -/
-def nniPath (f : Finset (Finset X) → ℝ) : ℕ → Finset (Finset X) → List (Finset (Finset X))
+/-- The successful move from `T`: the first tree of the scan of `T` that scores higher. -/
+def firstImproving (f : Finset (Finset X) → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (T : Finset (Finset X)) : Option (Finset (Finset X)) :=
+  (scan T).find? fun T' => decide (f T < f T')
+
+/-- The trees visited by the interchanges, with the score `f`, the scan `scan` and the budget `b` of
+moves: while the budget lasts, move to the first tree of the scan that scores higher, and stop when
+there is none. -/
+def nniPath (f : Finset (Finset X) → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X))) :
+    ℕ → Finset (Finset X) → List (Finset (Finset X))
   | 0, T => [T]
   | b + 1, T =>
-    if ∃ T' ∈ nniNeighbors T, f T < f T' then T :: nniPath f b (bestNeighbor f T) else [T]
+    match firstImproving f scan T with
+    | some T' => T :: nniPath f scan b T'
+    | none => [T]
 
 /-- The tree on which the interchanges end. -/
-def nniPhase (f : Finset (Finset X) → ℝ) : ℕ → Finset (Finset X) → Finset (Finset X)
+def nniPhase (f : Finset (Finset X) → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X))) :
+    ℕ → Finset (Finset X) → Finset (Finset X)
   | 0, T => T
   | b + 1, T =>
-    if ∃ T' ∈ nniNeighbors T, f T < f T' then nniPhase f b (bestNeighbor f T) else T
+    match firstImproving f scan T with
+    | some T' => nniPhase f scan b T'
+    | none => T
 
 /-- One round of the greedy search, steps (i) and (ii) of ASTRAL-Pro 2: the greedy tree built by
-placing the species in the order `order`, then improved by at most `b` interchanges. -/
-def greedyRound (w : QuartetTree X → ℝ) (b : ℕ) (order : List X) : Finset (Finset X) :=
-  nniPhase (quartetSupport w) b (unroot (greedyTree w order))
+placing the species in the order `order`, then improved by at most `b` interchanges, examined in the
+order of the scan `scan`. -/
+def greedyRound (w : QuartetTree X → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (b : ℕ) (order : List X) : Finset (Finset X) :=
+  nniPhase (quartetSupport w) scan b (unroot (greedyTree w order))
 
 /-- ASTRAL-Pro 2 with `r` rounds, steps (iii) and (iv): the final step over the greedy trees of the
 rounds. -/
-def astralPro2 (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ} (orders : Fin r → List X) :
+def astralPro2 (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) {r : ℕ}
+    (orders : Fin r → List X) : Finset (Finset X) :=
+  finalTree w x₀ fun j => greedyRound w scan b (orders j)
+
+/-- The output of the final step over the first `r` trees of the sequence `G` of greedy trees. -/
+def finalOf (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Finset (Finset X)) (r : ℕ) :
     Finset (Finset X) :=
-  finalTree w x₀ fun j => greedyRound w b (orders j)
+  finalTree w x₀ fun j : Fin r => G j
 
 /-- The number of repetitions of step (b) in the dynamic heuristic: the first `m` from `1` to `5`
 with no improvement, `v (4 + 4 m) ≤ v (4 m)`, or `5` if each of them improves. -/
@@ -508,11 +541,26 @@ def dynamicRepeats (v : ℕ → ℝ) : ℕ :=
 /-- The number of rounds that the dynamic heuristic settles on. -/
 def dynamicRounds (v : ℕ → ℝ) : ℕ := 4 + 4 * dynamicRepeats v
 
-/-- ASTRAL-Pro 2 with the dynamic heuristic for the number of rounds. -/
-def astralPro2Dynamic (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) (orders : ℕ → List X) :
+/-- The number of repetitions of step 2 in the overall algorithm of the Supplementary Material, for
+the output `t r` with `r` rounds: the first `m` from `1` to `5` at which the updated tree does not
+change, `t (4 + 4 m) = t (4 m)`, or `5` if it changes at each of them. -/
+def dynamicRepeatsTree (t : ℕ → Finset (Finset X)) : ℕ :=
+  (((List.range 5).map (· + 1)).find? fun m => decide (t (4 + 4 * m) = t (4 * m))).getD 5
+
+/-- The number of rounds that the rule of the Supplementary Material settles on. -/
+def dynamicRoundsTree (t : ℕ → Finset (Finset X)) : ℕ := 4 + 4 * dynamicRepeatsTree t
+
+/-- ASTRAL-Pro 2 with the dynamic heuristic of the main text for the number of rounds, over the
+sequence `G` of greedy trees. -/
+def astralPro2Dynamic (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Finset (Finset X)) :
     Finset (Finset X) :=
-  astralPro2 w x₀ b fun j : Fin (dynamicRounds fun r =>
-    quartetSupport w (astralPro2 w x₀ b fun j : Fin r => orders j)) => orders j
+  finalOf w x₀ G (dynamicRounds fun r => quartetSupport w (finalOf w x₀ G r))
+
+/-- ASTRAL-Pro 2 with the rule of the Supplementary Material for the number of rounds, over the
+sequence `G` of greedy trees. -/
+def astralPro2DynamicTree (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Finset (Finset X)) :
+    Finset (Finset X) :=
+  finalOf w x₀ G (dynamicRoundsTree (finalOf w x₀ G))
 
 /-- A tripartition `A | B | D`, as a triple. -/
 abbrev Tripartition (X : Type*) := Finset X × Finset X × Finset X
@@ -533,30 +581,36 @@ def greedyQueries (w : QuartetTree X → ℝ) : Finset X × Finset (Finset X) �
 def treeQueries (x₀ : X) (T : Finset (Finset X)) : Finset (Tripartition X) :=
   (rootedNodes (rootedAt T x₀)).image fun p => (p.2, p.1 \ p.2, p.1ᶜ)
 
-/-- The tripartitions that the interchanges ask for. -/
-def nniQueries (w : QuartetTree X → ℝ) (x₀ : X) : ℕ → Finset (Finset X) → Finset (Tripartition X)
+/-- The tripartitions that the interchanges ask for: at each step, those of the current tree and
+of all its neighbors, before the step continues from the successful move. -/
+def nniQueries (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) :
+    ℕ → Finset (Finset X) → Finset (Tripartition X)
   | 0, _ => ∅
   | b + 1, T =>
     treeQueries x₀ T ∪ (nniNeighbors T).biUnion (treeQueries x₀) ∪
-      if ∃ T' ∈ nniNeighbors T, quartetSupport w T < quartetSupport w T' then
-        nniQueries w x₀ b (bestNeighbor (quartetSupport w) T)
-      else ∅
+      match firstImproving (quartetSupport w) scan T with
+      | some T' => nniQueries w x₀ scan b T'
+      | none => ∅
 
 /-- The tripartitions that a round asks for. -/
-def roundQueries (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) : List X → Finset (Tripartition X)
+def roundQueries (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) :
+    List X → Finset (Tripartition X)
   | [] => ∅
   | x :: rest =>
-    greedyQueries w ({x}, {{x}}) rest ∪ nniQueries w x₀ b (unroot (greedyTree w (x :: rest)))
+    greedyQueries w ({x}, {{x}}) rest ∪ nniQueries w x₀ scan b (unroot (greedyTree w (x :: rest)))
 
 /-- The tripartitions that the final dynamic program asks for. -/
 def finalQueries (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) : Finset (Tripartition X) :=
   (finalNodes x₀ T).image fun p => (p.2, p.1 \ p.2, p.1ᶜ)
 
 /-- The tripartitions that a run of ASTRAL-Pro 2 with `r` rounds asks for. -/
-def runQueries (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ} (orders : Fin r → List X) :
-    Finset (Tripartition X) :=
-  (univ.biUnion fun j => roundQueries w x₀ b (orders j)) ∪
-    finalQueries x₀ fun j => greedyRound w b (orders j)
+def runQueries (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) {r : ℕ}
+    (orders : Fin r → List X) : Finset (Tripartition X) :=
+  (univ.biUnion fun j => roundQueries w x₀ scan b (orders j)) ∪
+    finalQueries x₀ fun j => greedyRound w scan b (orders j)
 
 end Search
 
@@ -584,17 +638,18 @@ theorem section1_extends (G : GeneFamilyTree S) (hG : IsHierarchy G.clusters)
   sorry
 
 /-- **The work grows linearly with the number of genes** (Section 1), given Theorem 3 of wASTRAL:
-for any number `k` of gene trees, a run with `r` rounds on orders of all the `n` species and a
-budget of `b` interchanges reads the weights of at most `1000 r (b + 2) n⁴` tripartitions; its
-output is the same for any weights that agree with the per-locus weights on them; and each
-per-locus weight is a sum of `k` weights, one per gene tree. -/
+for any number `k` of gene trees, a run with `r` rounds on orders of all the `n` species, a scan of
+the interchanges and a budget of `b` interchanges reads the weights of at most
+`1000 r (b + 2) n⁴` tripartitions; its output is the same for any weights that agree with the
+per-locus weights on them; and each per-locus weight is a sum of `k` weights, one per gene tree. -/
 theorem section1_linear (hT3 : Theorem3 S) {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (x₀ : S)
-    (b : ℕ) {r : ℕ} {orders : Fin r → List S} (hnd : ∀ j, (orders j).Nodup)
-    (hall : ∀ j x, x ∈ orders j) :
-    (runQueries (plWeight 𝒢) x₀ b orders).card ≤ 1000 * r * (b + 2) * Fintype.card S ^ 4 ∧
+    {scan : Finset (Finset S) → List (Finset (Finset S))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
+    {orders : Fin r → List S} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j) :
+    (runQueries (plWeight 𝒢) x₀ scan b orders).card ≤ 1000 * r * (b + 2) * Fintype.card S ^ 4 ∧
       (∀ w' : QuartetTree S → ℝ,
-        (∀ q ∈ runQueries (plWeight 𝒢) x₀ b orders, tripWeight w' q = tripWeight (plWeight 𝒢) q) →
-          astralPro2 w' x₀ b orders = astralPro2 (plWeight 𝒢) x₀ b orders) ∧
+        (∀ q ∈ runQueries (plWeight 𝒢) x₀ scan b orders,
+          tripWeight w' q = tripWeight (plWeight 𝒢) q) →
+          astralPro2 w' x₀ scan b orders = astralPro2 (plWeight 𝒢) x₀ scan b orders) ∧
       ∀ q : Tripartition S,
         tripWeight (plWeight 𝒢) q = ∑ g, tripWeight (fun s => (classWeight (𝒢 g) s : ℝ)) q := by
   sorry
@@ -612,39 +667,50 @@ theorem section2_place (hP1 : Proposition1 S) (hT3 : Theorem3 S) {k : ℕ}
         perLocusScoreTotalOn (insert i C) 𝒢 (placeBest (plWeight 𝒢) R C i) := by
   sorry
 
-/-- **The interchanges improve the per-locus score** (Section 2, step (ii)), given Proposition 1 of
-ASTRAL-Pro: from a binary tree `T`, with a budget of `b` moves, the interchanges make at most `b`
-moves, each to a neighboring tree of strictly larger per-locus score, and end on a binary tree; if
-they stop before the budget is spent, no neighbor of the last tree has a larger score. -/
+/-- **The interchanges improve the per-locus score** (Section 2, step (ii), and Supplementary
+Material, default greedy tree search, step 4: "perform NNI moves to improve the A-Pro objective
+score and stop when no improvement is possible or reaching m = O(√n) successful NNI moves. We
+examine NNIs of all previously unexplored branches in post-order and stop once we find a NNI move
+that improves the A-Pro objective score (i.e., a successful move)."), given Proposition 1 of
+ASTRAL-Pro: from a binary tree `T`, for a scan of the interchanges and a budget of `b` moves, the
+interchanges make at most `b` moves; each is the first successful move of the scan, to a
+neighboring tree of strictly larger per-locus score, the trees before it in the scan having no
+larger score than the current tree; they end on a binary tree; and if they stop before the budget
+is spent, no neighbor of the last tree has a larger score. -/
 theorem section2_nni (hP1 : Proposition1 S) {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
-    (h𝒢 : ∀ g, (𝒢 g).IsTagged) (b : ℕ) {T : Finset (Finset S)} (hT : IsBinaryTree T) :
+    (h𝒢 : ∀ g, (𝒢 g).IsTagged) {scan : Finset (Finset S) → List (Finset (Finset S))}
+    (hscan : IsNNIScan scan) (b : ℕ) {T : Finset (Finset S)} (hT : IsBinaryTree T) :
     let f := quartetSupport (plWeight 𝒢)
-    (nniPath f b T).head? = some T ∧ (nniPath f b T).getLast? = some (nniPhase f b T) ∧
-      (nniPath f b T).length ≤ b + 1 ∧
+    (nniPath f scan b T).head? = some T ∧
+      (nniPath f scan b T).getLast? = some (nniPhase f scan b T) ∧
+      (nniPath f scan b T).length ≤ b + 1 ∧
       List.IsChain (fun T₁ T₂ => T₂ ∈ nniNeighbors T₁ ∧
-        perLocusScoreTotal 𝒢 T₁ < perLocusScoreTotal 𝒢 T₂) (nniPath f b T) ∧
-      IsBinaryTree (nniPhase f b T) ∧
-      ((nniPath f b T).length ≤ b →
-        ∀ T' ∈ nniNeighbors (nniPhase f b T),
-          perLocusScoreTotal 𝒢 T' ≤ perLocusScoreTotal 𝒢 (nniPhase f b T)) := by
+        ∃ l₁ l₂, scan T₁ = l₁ ++ T₂ :: l₂ ∧ perLocusScoreTotal 𝒢 T₁ < perLocusScoreTotal 𝒢 T₂ ∧
+          ∀ T' ∈ l₁, perLocusScoreTotal 𝒢 T' ≤ perLocusScoreTotal 𝒢 T₁) (nniPath f scan b T) ∧
+      IsBinaryTree (nniPhase f scan b T) ∧
+      ((nniPath f scan b T).length ≤ b →
+        ∀ T' ∈ nniNeighbors (nniPhase f scan b T),
+          perLocusScoreTotal 𝒢 T' ≤ perLocusScoreTotal 𝒢 (nniPhase f scan b T)) := by
   sorry
 
 /-- **The final tree** (Section 2, steps (iii) and (iv)), given Proposition 1 of ASTRAL-Pro,
-Theorem 3 of wASTRAL and the correctness of its final dynamic program: for tagged gene trees and
-`r ≥ 1` rounds on orders of all the species, the output is a binary tree, each of its internal nodes
-is an internal node of one of the `r` greedy trees, its per-locus score is the largest among the
-binary trees with that property, and so at least that of each greedy tree. -/
+Theorem 3 of wASTRAL and the correctness of its final dynamic program: for tagged gene trees, a scan
+of the interchanges and `r ≥ 1` rounds on orders of all the species, the output is a binary tree,
+each of its internal nodes is an internal node of one of the `r` greedy trees, its per-locus score
+is the largest among the binary trees with that property, and so at least that of each greedy
+tree. -/
 theorem section2_dp (hP1 : Proposition1 S) (hT3 : Theorem3 S) (hDP : DynamicProgram S) {k : ℕ}
-    {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S) (b : ℕ) {r : ℕ}
+    {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S)
+    {scan : Finset (Finset S) → List (Finset (Finset S))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
     (hr : 0 < r) {orders : Fin r → List S} (hnd : ∀ j, (orders j).Nodup)
     (hall : ∀ j x, x ∈ orders j) :
-    let T := fun j => greedyRound (plWeight 𝒢) b (orders j)
-    IsBinaryTree (astralPro2 (plWeight 𝒢) x₀ b orders) ∧
-      NodesIn T (astralPro2 (plWeight 𝒢) x₀ b orders) ∧
+    let T := fun j => greedyRound (plWeight 𝒢) scan b (orders j)
+    IsBinaryTree (astralPro2 (plWeight 𝒢) x₀ scan b orders) ∧
+      NodesIn T (astralPro2 (plWeight 𝒢) x₀ scan b orders) ∧
       (∀ T', IsBinaryTree T' → NodesIn T T' →
-        perLocusScoreTotal 𝒢 T' ≤ perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ b orders)) ∧
+        perLocusScoreTotal 𝒢 T' ≤ perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ scan b orders)) ∧
       ∀ j, perLocusScoreTotal 𝒢 (T j) ≤
-        perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ b orders) := by
+        perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ scan b orders) := by
   sorry
 
 /-- **The final step for greedy trees from any strategy** (Section 2, steps (i) and (iv)), given
@@ -662,27 +728,54 @@ theorem section2_final (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k : ℕ}
       ∀ j, perLocusScoreTotal 𝒢 (T j) ≤ perLocusScoreTotal 𝒢 (finalTree (plWeight 𝒢) x₀ T) := by
   sorry
 
-/-- **The dynamic number of rounds** (Section 2, feature (ii)), given Proposition 1 of ASTRAL-Pro,
-Theorem 3 of wASTRAL and the correctness of its final dynamic program: for tagged gene trees and a
-sequence of orders of all the species, the heuristic settles on `8` to `24` rounds; its output is a
-binary tree whose per-locus score is at least that of the output with any smaller number of rounds
-and that of each greedy tree it uses; and if it stops before `24` rounds, the last four rounds did
-not improve the score. -/
-theorem section2_dynamic (hP1 : Proposition1 S) (hT3 : Theorem3 S) (hDP : DynamicProgram S)
-    {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S) (b : ℕ)
-    {orders : ℕ → List S} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j) :
-    let v := fun r => quartetSupport (plWeight 𝒢) (astralPro2 (plWeight 𝒢) x₀ b
-      fun j : Fin r => orders j)
-    let out := astralPro2Dynamic (plWeight 𝒢) x₀ b orders
+/-- **The dynamic number of rounds** (Section 2, feature (ii): "(a) start with four rounds and
+perform the DP algorithm to get an optimal score; (b) run another four rounds and perform DP using
+bipartitions from all previous rounds; (c) repeat step (b) until no improvement to the optimal score
+is obtained or step (b) has been repeated five times"), given Proposition 1 of ASTRAL-Pro and the
+correctness of wASTRAL's final dynamic program: for tagged gene trees and a sequence `G` of binary
+greedy trees (those of the rounds, `greedyRound (plWeight 𝒢) scan b (orders j)`, or built in any
+other way), the heuristic settles on `8` to `24` rounds; its output is a binary tree whose per-locus
+score is at least that of the output with any smaller number of rounds and that of each greedy tree
+it uses; every repetition of step (b) before the last improved the score; and if it stops before
+`24` rounds, the last four rounds did not improve the score. -/
+theorem section2_dynamic (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k : ℕ}
+    {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S)
+    {G : ℕ → Finset (Finset S)} (hG : ∀ j, IsBinaryTree (G j)) :
+    let t := finalOf (plWeight 𝒢) x₀ G
+    let v := fun r => quartetSupport (plWeight 𝒢) (t r)
+    let out := astralPro2Dynamic (plWeight 𝒢) x₀ G
     8 ≤ dynamicRounds v ∧ dynamicRounds v ≤ 24 ∧ IsBinaryTree out ∧
-      (∀ r, 0 < r → r ≤ dynamicRounds v →
-        perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ b fun j : Fin r => orders j) ≤
-          perLocusScoreTotal 𝒢 out) ∧
-      (∀ j < dynamicRounds v,
-        perLocusScoreTotal 𝒢 (greedyRound (plWeight 𝒢) b (orders j)) ≤ perLocusScoreTotal 𝒢 out) ∧
+      (∀ r, 0 < r → r ≤ dynamicRounds v → perLocusScoreTotal 𝒢 (t r) ≤ perLocusScoreTotal 𝒢 out) ∧
+      (∀ j < dynamicRounds v, perLocusScoreTotal 𝒢 (G j) ≤ perLocusScoreTotal 𝒢 out) ∧
+      (∀ m, 1 ≤ m → 4 + 4 * m < dynamicRounds v →
+        perLocusScoreTotal 𝒢 (t (4 * m)) < perLocusScoreTotal 𝒢 (t (4 + 4 * m))) ∧
       (dynamicRounds v < 24 →
-        perLocusScoreTotal 𝒢 out = perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ b
-          fun j : Fin (dynamicRounds v - 4) => orders j)) := by
+        perLocusScoreTotal 𝒢 out = perLocusScoreTotal 𝒢 (t (dynamicRounds v - 4))) := by
+  sorry
+
+/-- **The number of rounds of the Supplementary Material** (the overall optimization algorithm:
+"2. perform the default DP tree search procedure [...] again (i.e., with an additional r round) to
+get an updated tree with an enlarged set of tripartitions that also includes tripartitions from all
+previous rounds; 3. repeat step 2 until the updated tree does not change compared to the previous
+tree or step 2 is repeated 5 times"), given Proposition 1 of ASTRAL-Pro and the correctness of
+wASTRAL's final dynamic program: for tagged gene trees and a sequence `G` of binary greedy trees,
+with `r = 4` rounds at each step, the rule settles on `8` to `24` rounds; its output is a binary
+tree whose per-locus score is at least that of the output with any smaller number of rounds and that
+of each greedy tree it uses; every repetition of step 2 before the last changed the tree; if it
+stops before `24` rounds, its output is the tree of four rounds earlier; and the heuristic of the
+main text on the score (`section2_dynamic`) settles on no more rounds. -/
+theorem section2_dynamicTree (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k : ℕ}
+    {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S)
+    {G : ℕ → Finset (Finset S)} (hG : ∀ j, IsBinaryTree (G j)) :
+    let t := finalOf (plWeight 𝒢) x₀ G
+    let out := astralPro2DynamicTree (plWeight 𝒢) x₀ G
+    8 ≤ dynamicRoundsTree t ∧ dynamicRoundsTree t ≤ 24 ∧ IsBinaryTree out ∧
+      (∀ r, 0 < r → r ≤ dynamicRoundsTree t →
+        perLocusScoreTotal 𝒢 (t r) ≤ perLocusScoreTotal 𝒢 out) ∧
+      (∀ j < dynamicRoundsTree t, perLocusScoreTotal 𝒢 (G j) ≤ perLocusScoreTotal 𝒢 out) ∧
+      (∀ m, 1 ≤ m → 4 + 4 * m < dynamicRoundsTree t → t (4 + 4 * m) ≠ t (4 * m)) ∧
+      (dynamicRoundsTree t < 24 → out = t (dynamicRoundsTree t - 4)) ∧
+      dynamicRounds (fun r => quartetSupport (plWeight 𝒢) (t r)) ≤ dynamicRoundsTree t := by
   sorry
 
 /-- **Adding taxa onto a backbone tree** (Section 2, feature (iii)), given Theorem 3 of wASTRAL:

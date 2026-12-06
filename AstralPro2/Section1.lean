@@ -81,22 +81,23 @@ theorem tripartitionWeight_plWeight {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S
 
 /-- **The work grows linearly with the number of genes** (`sec1:linear`; Zhang, Mirarab 2022,
 Section 1), given Theorem 3 of wASTRAL: for any number `k` of gene trees, a run of ASTRAL-Pro 2 with
-`r` rounds on orders of all the `n` species and a budget of `b` interchanges asks for the weights
-of a set of at most `1000 r (b + 2) n⁴` tripartitions; its output is the same for any weights that
-agree with the per-locus weights on that set; and each per-locus weight is a sum of `k` weights,
-one per gene tree. So the run needs at most `1000 r (b + 2) n⁴ k` weights of one tripartition for
-one gene tree. -/
+`r` rounds on orders of all the `n` species, a scan of the interchanges and a budget of `b`
+interchanges asks for the weights of a set of at most `1000 r (b + 2) n⁴` tripartitions; its
+output is the same for any weights that agree with the per-locus weights on that set; and each
+per-locus weight is a sum of `k` weights, one per gene tree. So the run needs at most
+`1000 r (b + 2) n⁴ k` weights of one tripartition for one gene tree. -/
 theorem section1_linear (hT3 : Theorem3 S) {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (x₀ : S)
-    (b : ℕ) {r : ℕ} {orders : Fin r → List S} (hnd : ∀ j, (orders j).Nodup)
-    (hall : ∀ j x, x ∈ orders j) :
-    (runQueries (plWeight 𝒢) x₀ b orders).card ≤ 1000 * r * (b + 2) * Fintype.card S ^ 4 ∧
+    {scan : Finset (Finset S) → List (Finset (Finset S))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
+    {orders : Fin r → List S} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j) :
+    (runQueries (plWeight 𝒢) x₀ scan b orders).card ≤ 1000 * r * (b + 2) * Fintype.card S ^ 4 ∧
       (∀ w' : QuartetTree S → ℝ,
-        (∀ q ∈ runQueries (plWeight 𝒢) x₀ b orders, tripWeight w' q = tripWeight (plWeight 𝒢) q) →
-          astralPro2 w' x₀ b orders = astralPro2 (plWeight 𝒢) x₀ b orders) ∧
+        (∀ q ∈ runQueries (plWeight 𝒢) x₀ scan b orders,
+          tripWeight w' q = tripWeight (plWeight 𝒢) q) →
+          astralPro2 w' x₀ scan b orders = astralPro2 (plWeight 𝒢) x₀ scan b orders) ∧
       ∀ q : Tripartition S,
         tripWeight (plWeight 𝒢) q = ∑ g, tripWeight (fun s => (classWeight (𝒢 g) s : ℝ)) q :=
-  ⟨card_runQueries_le hT3 (plWeight 𝒢) x₀ b hnd hall,
-    fun _ h => astralPro2_congr hT3 x₀ b hnd hall h,
+  ⟨card_runQueries_le hT3 (plWeight 𝒢) x₀ hscan b hnd hall,
+    fun _ h => astralPro2_congr hT3 x₀ hscan b hnd hall h,
     fun q => tripartitionWeight_plWeight 𝒢 q.1 q.2.1 q.2.2⟩
 
 end AstralPro2

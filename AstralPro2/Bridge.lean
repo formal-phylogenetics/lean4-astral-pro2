@@ -344,51 +344,86 @@ theorem nniMove_eq (T : Finset (Finset X)) (A₁ A₂ B₁ : Finset X) :
 theorem nniNeighbors_eq (T : Finset (Finset X)) : nniNeighbors T = AstralPro2.nniNeighbors T :=
   rfl
 
-theorem bestNeighbor_eq (f : Finset (Finset X) → ℝ) (T : Finset (Finset X)) :
-    bestNeighbor f T = AstralPro2.bestNeighbor f T := by
-  unfold bestNeighbor AstralPro2.bestNeighbor
-  rfl
+theorem isNNIScan_iff (scan : Finset (Finset X) → List (Finset (Finset X))) :
+    IsNNIScan scan ↔ AstralPro2.IsNNIScan scan := Iff.rfl
 
-theorem nniPath_eq (f : Finset (Finset X) → ℝ) (b : ℕ) (T : Finset (Finset X)) :
-    nniPath f b T = AstralPro2.nniPath f b T := by
+omit [Fintype X] [DecidableEq X] in
+theorem firstImproving_eq (f : Finset (Finset X) → ℝ)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (T : Finset (Finset X)) :
+    firstImproving f scan T = AstralPro2.firstImproving f scan T := rfl
+
+omit [Fintype X] [DecidableEq X] in
+theorem nniPath_eq (f : Finset (Finset X) → ℝ)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) (T : Finset (Finset X)) :
+    nniPath f scan b T = AstralPro2.nniPath f scan b T := by
   induction b generalizing T with
   | zero => rfl
   | succ b ih =>
-    rw [nniPath, AstralPro2.nniPath, ih, bestNeighbor_eq]
-    rfl
+    cases h : AstralPro2.firstImproving f scan T with
+    | some T' =>
+      rw [AstralPro2.nniPath_succ_of_eq_some b h, nniPath, firstImproving_eq, h]
+      exact congrArg (T :: ·) (ih T')
+    | none =>
+      rw [AstralPro2.nniPath_succ_of_eq_none b h, nniPath, firstImproving_eq, h]
 
-theorem nniPhase_eq (f : Finset (Finset X) → ℝ) (b : ℕ) (T : Finset (Finset X)) :
-    nniPhase f b T = AstralPro2.nniPhase f b T := by
+omit [Fintype X] [DecidableEq X] in
+theorem nniPhase_eq (f : Finset (Finset X) → ℝ)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) (T : Finset (Finset X)) :
+    nniPhase f scan b T = AstralPro2.nniPhase f scan b T := by
   induction b generalizing T with
   | zero => rfl
   | succ b ih =>
-    rw [nniPhase, AstralPro2.nniPhase, ih, bestNeighbor_eq]
-    rfl
+    cases h : AstralPro2.firstImproving f scan T with
+    | some T' =>
+      rw [AstralPro2.nniPhase_succ_of_eq_some b h, nniPhase, firstImproving_eq, h]
+      exact ih T'
+    | none =>
+      rw [AstralPro2.nniPhase_succ_of_eq_none b h, nniPhase, firstImproving_eq, h]
 
-theorem greedyRound_eq (w : QuartetTree X → ℝ) (b : ℕ) (order : List X) :
-    greedyRound w b order = AstralPro2.greedyRound w b order := by
+theorem greedyRound_eq (w : QuartetTree X → ℝ)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) (order : List X) :
+    greedyRound w scan b order = AstralPro2.greedyRound w scan b order := by
   unfold greedyRound AstralPro2.greedyRound
   rw [greedyTree_eq, nniPhase_eq, funext (quartetSupport_eq w)]
   rfl
 
-theorem astralPro2_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ}
-    (orders : Fin r → List X) : astralPro2 w x₀ b orders = AstralPro2.astralPro2 w x₀ b orders := by
+theorem astralPro2_eq (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) {r : ℕ}
+    (orders : Fin r → List X) :
+    astralPro2 w x₀ scan b orders = AstralPro2.astralPro2 w x₀ scan b orders := by
   unfold astralPro2 AstralPro2.astralPro2
   rw [finalTree_eq]
   simp only [greedyRound_eq]
+
+theorem finalOf_eq (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Finset (Finset X)) (r : ℕ) :
+    finalOf w x₀ G r = AstralPro2.finalOf w x₀ G r :=
+  finalTree_eq _ _ _
 
 theorem dynamicRepeats_eq (v : ℕ → ℝ) : dynamicRepeats v = AstralPro2.dynamicRepeats v := rfl
 
 theorem dynamicRounds_eq (v : ℕ → ℝ) : dynamicRounds v = AstralPro2.dynamicRounds v := rfl
 
-theorem astralPro2Dynamic_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) (orders : ℕ → List X) :
-    astralPro2Dynamic w x₀ b orders = AstralPro2.astralPro2Dynamic w x₀ b orders := by
+omit [Fintype X] in
+theorem dynamicRepeatsTree_eq (t : ℕ → Finset (Finset X)) :
+    dynamicRepeatsTree t = AstralPro2.dynamicRepeatsTree t := rfl
+
+omit [Fintype X] in
+theorem dynamicRoundsTree_eq (t : ℕ → Finset (Finset X)) :
+    dynamicRoundsTree t = AstralPro2.dynamicRoundsTree t := rfl
+
+theorem astralPro2Dynamic_eq (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Finset (Finset X)) :
+    astralPro2Dynamic w x₀ G = AstralPro2.astralPro2Dynamic w x₀ G := by
   unfold astralPro2Dynamic AstralPro2.astralPro2Dynamic
-  have hv : (fun r => quartetSupport w (astralPro2 w x₀ b fun j : Fin r => orders j)) =
-      fun r => Phylogenetics.quartetSupport w (AstralPro2.astralPro2 w x₀ b fun j : Fin r =>
-        orders j) :=
-    funext fun r => by rw [quartetSupport_eq, astralPro2_eq]
-  rw [hv, astralPro2_eq]
+  have hv : (fun r => quartetSupport w (finalOf w x₀ G r)) =
+      fun r => Phylogenetics.quartetSupport w (AstralPro2.finalOf w x₀ G r) :=
+    funext fun r => by rw [quartetSupport_eq, finalOf_eq]
+  rw [hv, finalOf_eq]
+  rfl
+
+theorem astralPro2DynamicTree_eq (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Finset (Finset X)) :
+    astralPro2DynamicTree w x₀ G = AstralPro2.astralPro2DynamicTree w x₀ G := by
+  unfold astralPro2DynamicTree AstralPro2.astralPro2DynamicTree
+  rw [show finalOf w x₀ G = AstralPro2.finalOf w x₀ G from funext (finalOf_eq w x₀ G)]
   rfl
 
 omit [Fintype X] [DecidableEq X] in
@@ -409,17 +444,24 @@ theorem greedyQueries_eq (w : QuartetTree X → ℝ) (t : Finset X × Finset (Fi
 theorem treeQueries_eq (x₀ : X) (T : Finset (Finset X)) :
     treeQueries x₀ T = AstralPro2.treeQueries x₀ T := rfl
 
-theorem nniQueries_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) (T : Finset (Finset X)) :
-    nniQueries w x₀ b T = AstralPro2.nniQueries w x₀ b T := by
+theorem nniQueries_eq (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) (T : Finset (Finset X)) :
+    nniQueries w x₀ scan b T = AstralPro2.nniQueries w x₀ scan b T := by
   induction b generalizing T with
   | zero => rfl
   | succ b ih =>
-    rw [nniQueries, AstralPro2.nniQueries.eq_2 w, ih, funext (quartetSupport_eq w),
-      bestNeighbor_eq]
-    rfl
+    have hf : quartetSupport w = Phylogenetics.quartetSupport w := funext (quartetSupport_eq w)
+    cases h : AstralPro2.firstImproving (Phylogenetics.quartetSupport w) scan T with
+    | some T' =>
+      rw [AstralPro2.nniQueries_succ_of_eq_some b h, nniQueries, hf, firstImproving_eq, h]
+      exact congrArg (treeQueries x₀ T ∪ (nniNeighbors T).biUnion (treeQueries x₀) ∪ ·) (ih T')
+    | none =>
+      rw [AstralPro2.nniQueries_succ_of_eq_none b h, nniQueries, hf, firstImproving_eq, h]
+      exact union_empty _
 
-theorem roundQueries_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) (l : List X) :
-    roundQueries w x₀ b l = AstralPro2.roundQueries w x₀ b l := by
+theorem roundQueries_eq (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) (l : List X) :
+    roundQueries w x₀ scan b l = AstralPro2.roundQueries w x₀ scan b l := by
   cases l with
   | nil => rfl
   | cons x rest =>
@@ -430,8 +472,10 @@ theorem roundQueries_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) (l : Li
 theorem finalQueries_eq (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) :
     finalQueries x₀ T = AstralPro2.finalQueries x₀ T := rfl
 
-theorem runQueries_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ}
-    (orders : Fin r → List X) : runQueries w x₀ b orders = AstralPro2.runQueries w x₀ b orders := by
+theorem runQueries_eq (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) {r : ℕ}
+    (orders : Fin r → List X) :
+    runQueries w x₀ scan b orders = AstralPro2.runQueries w x₀ scan b orders := by
   unfold runQueries AstralPro2.runQueries
   simp only [roundQueries_eq, greedyRound_eq]
   rfl

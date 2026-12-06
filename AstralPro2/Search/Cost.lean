@@ -16,16 +16,17 @@ algorithm asks for the weights of a set of tripartitions (`runQueries`):
 
 * each placement, of `i` on a tree on `C`, those of the nodes of all placements, a node `(U, A)`
   standing for `A | U \ A | insert i C \ U` (`greedyQueries`);
-* each step of the nearest-neighbor interchanges, those of the nodes of the current tree and of its
-  neighbors, rooted at `x₀`, a node `(U, A)` standing for `A | U \ A | Uᶜ` (`nniQueries`);
+* each step of the nearest-neighbor interchanges, those of the nodes of the current tree and of all
+  its neighbors, rooted at `x₀`, a node `(U, A)` standing for `A | U \ A | Uᶜ`, before the step
+  continues from the successful move (`nniQueries`);
 * the final dynamic program, those of the nodes of the greedy trees (`finalQueries`).
 
 Its output depends on the weights only through these (`astralPro2_congr`), and there are at most
 `F(n, r, b) = 1000 r (b + 2) n⁴` of them for `n` species, `r` rounds and a budget of `b`
-interchanges (`card_runQueries_le`), however many gene trees there are. So the work of a run is
-at most `k F(n, r, b)` evaluations of the weight of a tripartition for one gene tree: linear in the
-number `k` of gene trees. The cost of one such evaluation, which ASTRAL-Pro 2 computes with counters
-on the gene tree, is not modelled.
+interchanges, in any scan order (`card_runQueries_le`), however many gene trees there are. So the
+work of a run is at most `k F(n, r, b)` evaluations of the weight of a tripartition for one gene
+tree: linear in the number `k` of gene trees. The cost of one such evaluation, which ASTRAL-Pro 2
+computes with counters on the gene tree, is not modelled.
 -/
 
 @[expose] public noncomputable section
@@ -61,20 +62,25 @@ def treeQueries (x₀ : X) (T : Finset (Finset X)) : Finset (Tripartition X) :=
   (rootedNodes (rootedAt T x₀)).image fun p => (p.2, p.1 \ p.2, p.1ᶜ)
 
 /-- The tripartitions that the nearest-neighbor interchanges ask for: at each step, those of the
-current tree and of its neighbors. -/
-def nniQueries (w : QuartetTree X → ℝ) (x₀ : X) : ℕ → Finset (Finset X) → Finset (Tripartition X)
+current tree and of all its neighbors; the step then continues from the successful move, if there
+is one. -/
+def nniQueries (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) :
+    ℕ → Finset (Finset X) → Finset (Tripartition X)
   | 0, _ => ∅
   | b + 1, T =>
     treeQueries x₀ T ∪ (nniNeighbors T).biUnion (treeQueries x₀) ∪
-      if ∃ T' ∈ nniNeighbors T, quartetSupport w T < quartetSupport w T' then
-        nniQueries w x₀ b (bestNeighbor (quartetSupport w) T)
-      else ∅
+      match firstImproving (quartetSupport w) scan T with
+      | some T' => nniQueries w x₀ scan b T'
+      | none => ∅
 
 /-- The tripartitions that a round asks for: its placements, then its interchanges. -/
-def roundQueries (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) : List X → Finset (Tripartition X)
+def roundQueries (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) :
+    List X → Finset (Tripartition X)
   | [] => ∅
   | x :: rest =>
-    greedyQueries w ({x}, {{x}}) rest ∪ nniQueries w x₀ b (unroot (greedyTree w (x :: rest)))
+    greedyQueries w ({x}, {{x}}) rest ∪ nniQueries w x₀ scan b (unroot (greedyTree w (x :: rest)))
 
 /-- The tripartitions that the final dynamic program asks for: those of the nodes of the greedy
 trees. -/
@@ -82,10 +88,11 @@ def finalQueries (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) : Finset
   (finalNodes x₀ T).image fun p => (p.2, p.1 \ p.2, p.1ᶜ)
 
 /-- The tripartitions that a run of ASTRAL-Pro 2 with `r` rounds asks for. -/
-def runQueries (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ} (orders : Fin r → List X) :
-    Finset (Tripartition X) :=
-  (univ.biUnion fun j => roundQueries w x₀ b (orders j)) ∪
-    finalQueries x₀ fun j => greedyRound w b (orders j)
+def runQueries (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) {r : ℕ}
+    (orders : Fin r → List X) : Finset (Tripartition X) :=
+  (univ.biUnion fun j => roundQueries w x₀ scan b (orders j)) ∪
+    finalQueries x₀ fun j => greedyRound w scan b (orders j)
 
 /-! ### Weights restricted to a set of species -/
 
@@ -336,38 +343,43 @@ theorem quartetSupport_congr_of {w w' : QuartetTree X → ℝ} {T : Finset (Fins
 /-! ### The nearest-neighbor interchanges -/
 
 omit [Fintype X] [DecidableEq X] in
-/-- The witness chosen for an existential depends only on the predicate. -/
-theorem exists_choose_congr {α : Sort*} {p q : α → Prop} (hpq : ∀ a, p a ↔ q a)
-    (hp : ∃ a, p a) (hq : ∃ a, q a) : hp.choose = hq.choose := by
-  have : p = q := funext fun a => propext (hpq a)
-  subst this
-  rfl
+/-- The successful move depends only on the scores of the tree and of the trees of its scan. -/
+theorem firstImproving_congr {f f' : Finset (Finset X) → ℝ}
+    {scan : Finset (Finset X) → List (Finset (Finset X))} {T : Finset (Finset X)}
+    (hT : f' T = f T) (h : ∀ T' ∈ scan T, f' T' = f T') :
+    firstImproving f' scan T = firstImproving f scan T := by
+  unfold firstImproving
+  generalize scan T = l at h ⊢
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    rw [List.find?_cons, List.find?_cons, ih fun T' hT' => h T' (List.mem_cons_of_mem _ hT'), hT,
+      h a List.mem_cons_self]
 
-/-- A best-scoring neighbor depends only on the scores of the neighbors. -/
-theorem bestNeighbor_congr {f f' : Finset (Finset X) → ℝ} {T : Finset (Finset X)}
-    (h : ∀ T' ∈ nniNeighbors T, f' T' = f T') : bestNeighbor f' T = bestNeighbor f T := by
-  unfold bestNeighbor
-  split_ifs with hne
-  · refine exists_choose_congr (fun x => ?_) _ _
-    constructor
-    · rintro ⟨hx, hmax⟩
-      exact ⟨hx, fun x' hx' => by rw [← h x' hx', ← h x hx]; exact hmax x' hx'⟩
-    · rintro ⟨hx, hmax⟩
-      exact ⟨hx, fun x' hx' => by rw [h x' hx', h x hx]; exact hmax x' hx'⟩
-  · rfl
+/-- With a successful move from `T`, the interchanges ask next for the tripartitions of the
+interchanges from it. -/
+theorem nniQueries_succ_of_eq_some {w : QuartetTree X → ℝ} {x₀ : X}
+    {scan : Finset (Finset X) → List (Finset (Finset X))} {T T' : Finset (Finset X)} (b : ℕ)
+    (h : firstImproving (quartetSupport w) scan T = some T') :
+    nniQueries w x₀ scan (b + 1) T =
+      treeQueries x₀ T ∪ (nniNeighbors T).biUnion (treeQueries x₀) ∪ nniQueries w x₀ scan b T' := by
+  rw [nniQueries, h]
 
-/-- A best-scoring neighbor of a tree with neighbors is one of them. -/
-theorem bestNeighbor_mem {f : Finset (Finset X) → ℝ} {T : Finset (Finset X)}
-    (h : (nniNeighbors T).Nonempty) : bestNeighbor f T ∈ nniNeighbors T := by
-  unfold bestNeighbor
-  rw [dite_eq_left h]
-  exact (exists_max_image _ f h).choose_spec.1
+/-- With no successful move from `T`, the interchanges ask only for the tripartitions of `T` and of
+its neighbors. -/
+theorem nniQueries_succ_of_eq_none {w : QuartetTree X → ℝ} {x₀ : X}
+    {scan : Finset (Finset X) → List (Finset (Finset X))} {T : Finset (Finset X)} (b : ℕ)
+    (h : firstImproving (quartetSupport w) scan T = none) :
+    nniQueries w x₀ scan (b + 1) T =
+      treeQueries x₀ T ∪ (nniNeighbors T).biUnion (treeQueries x₀) := by
+  rw [nniQueries, h, union_empty]
 
 /-- The interchanges read the weights only through the tripartitions they ask for. -/
-theorem nniPhase_congr {w w' : QuartetTree X → ℝ} (x₀ : X) :
+theorem nniPhase_congr {w w' : QuartetTree X → ℝ} (x₀ : X)
+    {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan) :
     ∀ (b : ℕ) {T : Finset (Finset X)}, IsBinaryTree T →
-      (∀ q ∈ nniQueries w x₀ b T, tripWeight w' q = tripWeight w q) →
-      nniPhase (quartetSupport w') b T = nniPhase (quartetSupport w) b T
+      (∀ q ∈ nniQueries w x₀ scan b T, tripWeight w' q = tripWeight w q) →
+      nniPhase (quartetSupport w') scan b T = nniPhase (quartetSupport w) scan b T
   | 0, _, _, _ => rfl
   | b + 1, T, hT, h => by
     have hq : ∀ q ∈ treeQueries x₀ T ∪ (nniNeighbors T).biUnion (treeQueries x₀),
@@ -375,34 +387,31 @@ theorem nniPhase_congr {w w' : QuartetTree X → ℝ} (x₀ : X) :
           rw [nniQueries]
           exact mem_union_left _ hq)
     have hself := quartetSupport_congr_of hT x₀ fun q hq' => hq q (mem_union_left _ hq')
-    have hnb : ∀ T' ∈ nniNeighbors T, quartetSupport w' T' = quartetSupport w T' :=
-      fun T' hT' => quartetSupport_congr_of (IsBinaryTree.of_mem_nniNeighbors hT hT') x₀
-        fun q hq' => hq q (mem_union_right _ (mem_biUnion.2 ⟨T', hT', hq'⟩))
-    have hiff : (∃ T' ∈ nniNeighbors T, quartetSupport w' T < quartetSupport w' T') ↔
-        (∃ T' ∈ nniNeighbors T, quartetSupport w T < quartetSupport w T') := by
-      rw [hself]
-      exact exists_congr fun T' => and_congr_right fun hT' => by rw [hnb T' hT']
-    rw [nniPhase, nniPhase]
-    by_cases hc : ∃ T' ∈ nniNeighbors T, quartetSupport w T < quartetSupport w T'
-    · rw [ite_eq_left (hiff.2 hc), ite_eq_left hc, bestNeighbor_congr hnb]
-      have hne : (nniNeighbors T).Nonempty := by
-        obtain ⟨T', hT', -⟩ := hc
-        exact ⟨T', hT'⟩
-      refine nniPhase_congr x₀ b (IsBinaryTree.of_mem_nniNeighbors hT (bestNeighbor_mem hne))
-        fun q hq' => h q ?_
-      rw [nniQueries, ite_eq_left hc]
+    have hnb : ∀ T' ∈ scan T, quartetSupport w' T' = quartetSupport w T' := fun T' hT' =>
+      have hT'n := (hscan T T').1 hT'
+      quartetSupport_congr_of (IsBinaryTree.of_mem_nniNeighbors hT hT'n) x₀
+        fun q hq' => hq q (mem_union_right _ (mem_biUnion.2 ⟨T', hT'n, hq'⟩))
+    have hfirst := firstImproving_congr hself hnb
+    cases hc : firstImproving (quartetSupport w) scan T with
+    | some T' =>
+      rw [nniPhase_succ_of_eq_some b (hfirst.trans hc), nniPhase_succ_of_eq_some b hc]
+      refine nniPhase_congr x₀ hscan b
+        (IsBinaryTree.of_mem_nniNeighbors hT (firstImproving_spec hscan hc).1) fun q hq' => h q ?_
+      rw [nniQueries_succ_of_eq_some b hc]
       exact mem_union_right _ hq'
-    · rw [ite_eq_right (mt hiff.1 hc), ite_eq_right hc]
+    | none =>
+      rw [nniPhase_succ_of_eq_none b (hfirst.trans hc), nniPhase_succ_of_eq_none b hc]
 
 /-- **The output depends on the weights only through the tripartitions asked for**: if two weights
 give the same weight to every tripartition that the run with `w` asks for, the runs return the same
 tree. -/
-theorem astralPro2_congr (hT3 : Theorem3 X) {w w' : QuartetTree X → ℝ} (x₀ : X) (b : ℕ) {r : ℕ}
+theorem astralPro2_congr (hT3 : Theorem3 X) {w w' : QuartetTree X → ℝ} (x₀ : X)
+    {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
     {orders : Fin r → List X} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j)
-    (h : ∀ q ∈ runQueries w x₀ b orders, tripWeight w' q = tripWeight w q) :
-    astralPro2 w' x₀ b orders = astralPro2 w x₀ b orders := by
+    (h : ∀ q ∈ runQueries w x₀ scan b orders, tripWeight w' q = tripWeight w q) :
+    astralPro2 w' x₀ scan b orders = astralPro2 w x₀ scan b orders := by
   have : Nonempty X := ⟨x₀⟩
-  have hround : ∀ j, greedyRound w' b (orders j) = greedyRound w b (orders j) := by
+  have hround : ∀ j, greedyRound w' scan b (orders j) = greedyRound w scan b (orders j) := by
     intro j
     obtain ⟨x, rest, hxr⟩ : ∃ x rest, orders j = x :: rest := by
       cases hj : orders j with
@@ -411,7 +420,7 @@ theorem astralPro2_congr (hT3 : Theorem3 X) {w w' : QuartetTree X → ℝ} (x₀
         rw [hj] at this
         exact absurd this List.not_mem_nil
       | cons x rest => exact ⟨x, rest, rfl⟩
-    have hrq : ∀ q ∈ roundQueries w x₀ b (x :: rest), tripWeight w' q = tripWeight w q :=
+    have hrq : ∀ q ∈ roundQueries w x₀ scan b (x :: rest), tripWeight w' q = tripWeight w q :=
       fun q hq => h q (mem_union_left _ (mem_biUnion.2 ⟨j, mem_univ _, hxr ▸ hq⟩))
     obtain ⟨hxrest, hnd'⟩ := List.nodup_cons.1 (hxr ▸ hnd j)
     have hgreedy : greedyTree w' (x :: rest) = greedyTree w (x :: rest) := by
@@ -424,9 +433,10 @@ theorem astralPro2_congr (hT3 : Theorem3 X) {w w' : QuartetTree X → ℝ} (x₀
         fun y => hxr ▸ hall j y).isBinaryTree_unroot
     unfold greedyRound
     rw [hxr, hgreedy]
-    exact nniPhase_congr x₀ b hTb fun q hq => hrq q (mem_union_right _ hq)
+    exact nniPhase_congr x₀ hscan b hTb fun q hq => hrq q (mem_union_right _ hq)
   unfold astralPro2 finalTree
-  have hfun : (fun j => greedyRound w' b (orders j)) = fun j => greedyRound w b (orders j) :=
+  have hfun : (fun j => greedyRound w' scan b (orders j)) =
+      fun j => greedyRound w scan b (orders j) :=
     funext hround
   rw [hfun, nodeTrace_congr_of (fun p hp => h _ (mem_union_right _ (mem_image.2 ⟨p, hp, rfl⟩)))]
 
@@ -509,12 +519,13 @@ theorem card_nniNeighbors_le (T : Finset (Finset X)) : (nniNeighbors T).card ≤
 
 /-- On `n ≥ 2` taxa, the interchanges with a budget of `b` moves from a binary tree ask for at
 most `325 b n⁴` tripartitions. -/
-theorem card_nniQueries_le (w : QuartetTree X → ℝ) (x₀ : X) (hX : 2 ≤ Fintype.card X) :
+theorem card_nniQueries_le (w : QuartetTree X → ℝ) (x₀ : X)
+    {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan)
+    (hX : 2 ≤ Fintype.card X) :
     ∀ (b : ℕ) {T : Finset (Finset X)}, IsBinaryTree T →
-      (nniQueries w x₀ b T).card ≤ b * (325 * Fintype.card X ^ 4)
+      (nniQueries w x₀ scan b T).card ≤ b * (325 * Fintype.card X ^ 4)
   | 0, _, _ => by simp [nniQueries]
   | b + 1, T, hT => by
-    rw [nniQueries]
     have h1 := card_treeQueries_le hT hX x₀
     have h2 : ((nniNeighbors T).biUnion (treeQueries x₀)).card ≤
         (nniNeighbors T).card * (5 * Fintype.card X) :=
@@ -529,14 +540,16 @@ theorem card_nniQueries_le (w : QuartetTree X → ℝ) (x₀ : X) (hX : 2 ≤ Fi
     have h4 : Fintype.card X ≤ Fintype.card X ^ 4 := Nat.le_self_pow (by norm_num) _
     have h5 := card_union_le (treeQueries x₀ T) ((nniNeighbors T).biUnion (treeQueries x₀))
     rw [add_mul, one_mul]
-    split_ifs with hc
-    · obtain ⟨T', hT', -⟩ := hc
-      have h6 := card_nniQueries_le w x₀ hX b
-        (IsBinaryTree.of_mem_nniNeighbors hT (bestNeighbor_mem (f := quartetSupport w) ⟨T', hT'⟩))
+    cases hc : firstImproving (quartetSupport w) scan T with
+    | some T' =>
+      rw [nniQueries_succ_of_eq_some b hc]
+      have h6 := card_nniQueries_le w x₀ hscan hX b
+        (IsBinaryTree.of_mem_nniNeighbors hT (firstImproving_spec hscan hc).1)
       have h7 := card_union_le (treeQueries x₀ T ∪ (nniNeighbors T).biUnion (treeQueries x₀))
-        (nniQueries w x₀ b (bestNeighbor (quartetSupport w) T))
+        (nniQueries w x₀ scan b T')
       omega
-    · rw [union_empty]
+    | none =>
+      rw [nniQueries_succ_of_eq_none b hc]
       omega
 
 /-- Placing the species of a list of length `m` on a binary tree, one by one, asks for at most
@@ -583,19 +596,20 @@ theorem card_greedyQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) :
     omega
 
 /-- **The number of tripartitions asked for does not depend on the gene trees**: a run with `r`
-rounds on orders of all the `n` species and a budget of `b` interchanges asks for at most
-`1000 r (b + 2) n⁴` of them, for any weights. -/
-theorem card_runQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ}
+rounds on orders of all the `n` species, a scan of the interchanges and a budget of `b`
+interchanges asks for at most `1000 r (b + 2) n⁴` of them, for any weights. -/
+theorem card_runQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) (x₀ : X)
+    {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
     {orders : Fin r → List X} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j) :
-    (runQueries w x₀ b orders).card ≤ 1000 * r * (b + 2) * Fintype.card X ^ 4 := by
+    (runQueries w x₀ scan b orders).card ≤ 1000 * r * (b + 2) * Fintype.card X ^ 4 := by
   have : Nonempty X := ⟨x₀⟩
   have hn1 : 1 ≤ Fintype.card X := Fintype.card_pos
-  have hround : ∀ j, (roundQueries w x₀ b (orders j)).card ≤
+  have hround : ∀ j, (roundQueries w x₀ scan b (orders j)).card ≤
       990 * (b + 2) * Fintype.card X ^ 4 := by
     intro j
     rcases Nat.lt_or_ge (Fintype.card X) 2 with hX | hX
     · have h1 : Fintype.card X = 1 := by omega
-      have h2 := card_le_univ (roundQueries w x₀ b (orders j))
+      have h2 := card_le_univ (roundQueries w x₀ scan b (orders j))
       have h8 : Fintype.card (Tripartition X) = 8 := by
         simp [Tripartition, Fintype.card_prod, Fintype.card_finset, h1]
       rw [h8] at h2
@@ -614,7 +628,7 @@ theorem card_runQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) (x₀ 
         (fun i hi hix => hxrest (mem_singleton.1 hix ▸ hi))
       have hTb : IsBinaryTree (unroot (greedyTree w (x :: rest))) :=
         (isBinaryClusterTree_greedyTree hT3 w hndj fun y => hxr ▸ hall j y).isBinaryTree_unroot
-      have hN := card_nniQueries_le w x₀ hX b hTb
+      have hN := card_nniQueries_le w x₀ hscan hX b hTb
       have hlen : rest.length ≤ Fintype.card X := by
         have := hndj.length_le_card
         rw [List.length_cons] at this
@@ -630,23 +644,23 @@ theorem card_runQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) (x₀ 
         nlinarith [Nat.zero_le (b * Fintype.card X ^ 4), Nat.zero_le (Fintype.card X ^ 4)]
       rw [hxr]
       show (greedyQueries w ({x}, {{x}}) rest ∪
-        nniQueries w x₀ b (unroot (greedyTree w (x :: rest)))).card ≤ _
+        nniQueries w x₀ scan b (unroot (greedyTree w (x :: rest)))).card ≤ _
       have hu := card_union_le (greedyQueries w ({x}, {{x}}) rest)
-        (nniQueries w x₀ b (unroot (greedyTree w (x :: rest))))
+        (nniQueries w x₀ scan b (unroot (greedyTree w (x :: rest))))
       omega
-  have hfinal : ∀ j, (rootedNodes (rootedAt (greedyRound w b (orders j)) x₀)).card ≤
+  have hfinal : ∀ j, (rootedNodes (rootedAt (greedyRound w scan b (orders j)) x₀)).card ≤
       10 * Fintype.card X ^ 4 := by
     intro j
     rcases Nat.lt_or_ge (Fintype.card X) 2 with hX | hX
     · have h1 : Fintype.card X = 1 := by omega
-      have h2 := card_le_univ (rootedNodes (rootedAt (greedyRound w b (orders j)) x₀))
+      have h2 := card_le_univ (rootedNodes (rootedAt (greedyRound w scan b (orders j)) x₀))
       have h4 : Fintype.card (Finset X × Finset X) = 4 := by
         simp [Fintype.card_prod, Fintype.card_finset, h1]
       rw [h4] at h2
       rw [h1]
       omega
     · have h1 := card_rootedNodes_rootedAt_le
-        (isBinaryTree_greedyRound hT3 w b (hnd j) (hall j)) hX x₀
+        (isBinaryTree_greedyRound hT3 hscan w b (hnd j) (hall j)) hX x₀
       have h4 : Fintype.card X ≤ Fintype.card X ^ 4 := Nat.le_self_pow (by norm_num) _
       omega
   unfold runQueries finalQueries finalNodes

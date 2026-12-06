@@ -392,33 +392,55 @@ def nniMove (T : Finset (Finset X)) (A₁ A₂ B₁ : Finset X) : Finset (Finset
 def nniNeighbors (T : Finset (Finset X)) : Finset (Finset (Finset X)) :=
   ((T ×ˢ T ×ˢ T).filter fun t => IsNNI T t.1 t.2.1 t.2.2).image fun t => nniMove T t.1 t.2.1 t.2.2
 
-/-- A best-scoring neighbor of `T` for the score `f` (or `T` itself if it has none). -/
-def bestNeighbor (f : Finset (Finset X) → ℝ) (T : Finset (Finset X)) : Finset (Finset X) :=
-  if h : (nniNeighbors T).Nonempty then (exists_max_image (nniNeighbors T) f h).choose else T
+/-- A scan of the nearest-neighbor interchanges: for each tree, the trees one interchange away, in
+the order in which the search examines them (the branches in post order, in the Supplementary
+Material). -/
+def IsNNIScan (scan : Finset (Finset X) → List (Finset (Finset X))) : Prop :=
+  ∀ T T', T' ∈ scan T ↔ T' ∈ nniNeighbors T
 
-/-- The trees visited by the interchanges, with the score `f` and the budget `b` of moves: while a
-neighbor scores higher and the budget lasts, move to a best-scoring neighbor. -/
-def nniPath (f : Finset (Finset X) → ℝ) : ℕ → Finset (Finset X) → List (Finset (Finset X))
+/-- The successful move from `T`: the first tree of the scan of `T` that scores higher. -/
+def firstImproving (f : Finset (Finset X) → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (T : Finset (Finset X)) : Option (Finset (Finset X)) :=
+  (scan T).find? fun T' => decide (f T < f T')
+
+/-- The trees visited by the interchanges, with the score `f`, the scan `scan` and the budget `b` of
+moves: while the budget lasts, move to the first tree of the scan that scores higher, and stop when
+there is none. -/
+def nniPath (f : Finset (Finset X) → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X))) :
+    ℕ → Finset (Finset X) → List (Finset (Finset X))
   | 0, T => [T]
   | b + 1, T =>
-    if ∃ T' ∈ nniNeighbors T, f T < f T' then T :: nniPath f b (bestNeighbor f T) else [T]
+    match firstImproving f scan T with
+    | some T' => T :: nniPath f scan b T'
+    | none => [T]
 
 /-- The tree on which the interchanges end. -/
-def nniPhase (f : Finset (Finset X) → ℝ) : ℕ → Finset (Finset X) → Finset (Finset X)
+def nniPhase (f : Finset (Finset X) → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X))) :
+    ℕ → Finset (Finset X) → Finset (Finset X)
   | 0, T => T
   | b + 1, T =>
-    if ∃ T' ∈ nniNeighbors T, f T < f T' then nniPhase f b (bestNeighbor f T) else T
+    match firstImproving f scan T with
+    | some T' => nniPhase f scan b T'
+    | none => T
 
 /-- One round of the greedy search, steps (i) and (ii) of ASTRAL-Pro 2: the greedy tree built by
-placing the species in the order `order`, then improved by at most `b` interchanges. -/
-def greedyRound (w : QuartetTree X → ℝ) (b : ℕ) (order : List X) : Finset (Finset X) :=
-  nniPhase (quartetSupport w) b (unroot (greedyTree w order))
+placing the species in the order `order`, then improved by at most `b` interchanges, examined in the
+order of the scan `scan`. -/
+def greedyRound (w : QuartetTree X → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (b : ℕ) (order : List X) : Finset (Finset X) :=
+  nniPhase (quartetSupport w) scan b (unroot (greedyTree w order))
 
 /-- ASTRAL-Pro 2 with `r` rounds, steps (iii) and (iv): the final step over the greedy trees of the
 rounds. -/
-def astralPro2 (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ} (orders : Fin r → List X) :
+def astralPro2 (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) {r : ℕ}
+    (orders : Fin r → List X) : Finset (Finset X) :=
+  finalTree w x₀ fun j => greedyRound w scan b (orders j)
+
+/-- The output of the final step over the first `r` trees of the sequence `G` of greedy trees. -/
+def finalOf (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Finset (Finset X)) (r : ℕ) :
     Finset (Finset X) :=
-  finalTree w x₀ fun j => greedyRound w b (orders j)
+  finalTree w x₀ fun j : Fin r => G j
 
 /-- The number of repetitions of step (b) in the dynamic heuristic: the first `m` from `1` to `5`
 with no improvement, `v (4 + 4 m) ≤ v (4 m)`, or `5` if each of them improves. -/
@@ -428,11 +450,26 @@ def dynamicRepeats (v : ℕ → ℝ) : ℕ :=
 /-- The number of rounds that the dynamic heuristic settles on. -/
 def dynamicRounds (v : ℕ → ℝ) : ℕ := 4 + 4 * dynamicRepeats v
 
-/-- ASTRAL-Pro 2 with the dynamic heuristic for the number of rounds. -/
-def astralPro2Dynamic (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) (orders : ℕ → List X) :
+/-- The number of repetitions of step 2 in the overall algorithm of the Supplementary Material, for
+the output `t r` with `r` rounds: the first `m` from `1` to `5` at which the updated tree does not
+change, `t (4 + 4 m) = t (4 m)`, or `5` if it changes at each of them. -/
+def dynamicRepeatsTree (t : ℕ → Finset (Finset X)) : ℕ :=
+  (((List.range 5).map (· + 1)).find? fun m => decide (t (4 + 4 * m) = t (4 * m))).getD 5
+
+/-- The number of rounds that the rule of the Supplementary Material settles on. -/
+def dynamicRoundsTree (t : ℕ → Finset (Finset X)) : ℕ := 4 + 4 * dynamicRepeatsTree t
+
+/-- ASTRAL-Pro 2 with the dynamic heuristic of the main text for the number of rounds, over the
+sequence `G` of greedy trees. -/
+def astralPro2Dynamic (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Finset (Finset X)) :
     Finset (Finset X) :=
-  astralPro2 w x₀ b fun j : Fin (dynamicRounds fun r =>
-    quartetSupport w (astralPro2 w x₀ b fun j : Fin r => orders j)) => orders j
+  finalOf w x₀ G (dynamicRounds fun r => quartetSupport w (finalOf w x₀ G r))
+
+/-- ASTRAL-Pro 2 with the rule of the Supplementary Material for the number of rounds, over the
+sequence `G` of greedy trees. -/
+def astralPro2DynamicTree (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Finset (Finset X)) :
+    Finset (Finset X) :=
+  finalOf w x₀ G (dynamicRoundsTree (finalOf w x₀ G))
 
 /-- A tripartition `A | B | D`, as a triple. -/
 abbrev Tripartition (X : Type*) := Finset X × Finset X × Finset X
@@ -453,30 +490,36 @@ def greedyQueries (w : QuartetTree X → ℝ) : Finset X × Finset (Finset X) �
 def treeQueries (x₀ : X) (T : Finset (Finset X)) : Finset (Tripartition X) :=
   (rootedNodes (rootedAt T x₀)).image fun p => (p.2, p.1 \ p.2, p.1ᶜ)
 
-/-- The tripartitions that the interchanges ask for. -/
-def nniQueries (w : QuartetTree X → ℝ) (x₀ : X) : ℕ → Finset (Finset X) → Finset (Tripartition X)
+/-- The tripartitions that the interchanges ask for: at each step, those of the current tree and
+of all its neighbors, before the step continues from the successful move. -/
+def nniQueries (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) :
+    ℕ → Finset (Finset X) → Finset (Tripartition X)
   | 0, _ => ∅
   | b + 1, T =>
     treeQueries x₀ T ∪ (nniNeighbors T).biUnion (treeQueries x₀) ∪
-      if ∃ T' ∈ nniNeighbors T, quartetSupport w T < quartetSupport w T' then
-        nniQueries w x₀ b (bestNeighbor (quartetSupport w) T)
-      else ∅
+      match firstImproving (quartetSupport w) scan T with
+      | some T' => nniQueries w x₀ scan b T'
+      | none => ∅
 
 /-- The tripartitions that a round asks for. -/
-def roundQueries (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) : List X → Finset (Tripartition X)
+def roundQueries (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) :
+    List X → Finset (Tripartition X)
   | [] => ∅
   | x :: rest =>
-    greedyQueries w ({x}, {{x}}) rest ∪ nniQueries w x₀ b (unroot (greedyTree w (x :: rest)))
+    greedyQueries w ({x}, {{x}}) rest ∪ nniQueries w x₀ scan b (unroot (greedyTree w (x :: rest)))
 
 /-- The tripartitions that the final dynamic program asks for. -/
 def finalQueries (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) : Finset (Tripartition X) :=
   (finalNodes x₀ T).image fun p => (p.2, p.1 \ p.2, p.1ᶜ)
 
 /-- The tripartitions that a run of ASTRAL-Pro 2 with `r` rounds asks for. -/
-def runQueries (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ} (orders : Fin r → List X) :
-    Finset (Tripartition X) :=
-  (univ.biUnion fun j => roundQueries w x₀ b (orders j)) ∪
-    finalQueries x₀ fun j => greedyRound w b (orders j)
+def runQueries (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X))) (b : ℕ) {r : ℕ}
+    (orders : Fin r → List X) : Finset (Tripartition X) :=
+  (univ.biUnion fun j => roundQueries w x₀ scan b (orders j)) ∪
+    finalQueries x₀ fun j => greedyRound w scan b (orders j)
 
 end Search
 

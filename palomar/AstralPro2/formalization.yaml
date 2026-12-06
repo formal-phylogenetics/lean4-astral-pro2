@@ -74,10 +74,10 @@ status:
   scope: >-
     Every mathematical claim of the paper's Sections 1 and 2 is formalized and proved, conditional
     on Proposition 1 of ASTRAL-Pro and on Theorem 3 and the final dynamic program of wASTRAL,
-    which their own formalizations, in progress, are to prove. The paper gives no proofs and its Supplementary Material
-    was not available, so the proofs are the formalization's own. Running time is measured by the
-    tripartitions whose weights a run reads; the cost of one weight is not modelled. The
-    experiments and implementation features are not formalized.
+    which their own formalizations, in progress, are to prove. Neither the paper nor its
+    Supplementary Material gives proofs, so the proofs are the formalization's own. Running time
+    is measured by the tripartitions whose weights a run reads; the cost of one weight is not
+    modelled. The experiments and implementation features are not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -107,9 +107,10 @@ fidelity:
     is measured by the tripartitions a run reads (E1). Proofs: the paper gives none; the proofs are
     the formalization's own. Readings: rooted trees as clusters and unrooted trees as split
     families; gene family trees on the gene copies Fin m; placements above every node of a rooted
-    tree; the final dynamic program rooted at a taxon; the random orders and the budget of
-    interchanges as parameters, each interchange to a best-scoring neighbor; the rooting and
-    tagging of gene trees taken as given.
+    tree; the final dynamic program rooted at a taxon; the random orders, the budget of
+    interchanges and the order in which the interchanges are examined as parameters, each move the
+    first interchange in that order that improves the score (the Supplementary Material's
+    successful move); the rooting and tagging of gene trees taken as given.
 
 review:
   status: "agent-reviewed"
@@ -140,7 +141,7 @@ alignment:
       lean: "AstralPro2Challenge.section2_nni"
       module: "AstralPro2.Challenge"
       status: "conditional"
-      note: "Given ASTRAL-Pro's Proposition 1: at most b moves, each increasing the per-locus score, ending on a binary tree, at a local optimum if they stop early."
+      note: "Given ASTRAL-Pro's Proposition 1: at most b moves, each the first interchange of the scan that increases the per-locus score, ending on a binary tree, at a local optimum if they stop early."
     - source: "Section 2, steps (iii) and (iv): the final tree"
       lean: "AstralPro2Challenge.section2_dp"
       module: "AstralPro2.Challenge"
@@ -155,7 +156,12 @@ alignment:
       lean: "AstralPro2Challenge.section2_dynamic"
       module: "AstralPro2.Challenge"
       status: "conditional"
-      note: "From 8 to 24 rounds; never below fewer rounds or a greedy tree used; stops early only without improvement."
+      note: "For any binary greedy trees: from 8 to 24 rounds; never below fewer rounds or a greedy tree used; continues while the score improves and stops early only without improvement."
+    - source: "Supplementary Material, overall optimization algorithm, step 3: the number of rounds"
+      lean: "AstralPro2Challenge.section2_dynamicTree"
+      module: "AstralPro2.Challenge"
+      status: "conditional"
+      note: "For any binary greedy trees: from 8 to 24 rounds; never below fewer rounds or a greedy tree used; continues while the output tree changes and stops early only when it does not; never fewer rounds than the rule on the score."
     - source: "Section 2, feature (iii): backbones"
       lean: "AstralPro2Challenge.section2_backbone"
       module: "AstralPro2.Challenge"
