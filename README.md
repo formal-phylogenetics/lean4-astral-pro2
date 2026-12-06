@@ -12,12 +12,13 @@ each greedy tree, and a dynamic program over the internal nodes of the greedy tr
 output.
 
 Every mathematical claim of the paper is formalized and proved. The formalization is
-**conditional**: three results of the two methods that ASTRAL-Pro 2 builds on are named hypotheses
-of the statements that use them, never axioms. They are Proposition 1 of ASTRAL-Pro (Zhang et al.
-2020: equivalent speciation-driven quartets have one topology), and Theorem 3 of wASTRAL (Zhang,
-Mirarab 2022: the placement step is optimal) with the correctness of its final dynamic program. Each
-belongs to the formalization of its own paper, which proves it, and this repository will require it
-once published. The paper gives no proofs; the proofs here are the formalization's own. The paper
+**conditional**: results of ASTRAL-Pro and wASTRAL, the methods that ASTRAL-Pro 2 builds on, are
+named hypotheses of the statements that use them, never axioms. They are Proposition 1 of ASTRAL-Pro (Zhang et al. 2020:
+equivalent speciation-driven quartets have one topology), and Theorem 3 of wASTRAL (Zhang, Mirarab
+2022: the placement step is optimal) with the correctness of its final dynamic program. Each belongs
+to the formalization of its own paper, lean4-astral-pro or lean4-wastral, both in progress; this
+repository will require them once they prove these results and are published. The paper gives no
+proofs; the proofs here are the formalization's own. The paper
 belongs to the hub
 [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree), in
 the collection rooted at
@@ -35,7 +36,7 @@ the collection rooted at
 | Section 2 (iii), (iv): the final tree is optimal among the trees whose nodes are nodes of the greedy trees | Proved, given Proposition 1 and wASTRAL's results; also for greedy trees built in any way, the divide-and-conquer variant included |
 | Section 2, feature (ii): the dynamic number of rounds | Proved, with the same hypotheses |
 | Section 2, feature (iii): placing taxa onto a backbone | Proved, given wASTRAL's Theorem 3 |
-| Section 2, feature (iv): polytomies resolved at random and tagged as duplications are ignored | Proved, with the polytomy itself tagged as duplication (E4) |
+| Section 2, feature (iv): polytomies resolved at random and tagged as duplications are ignored | Proved, with every node of the resolution, the polytomy included, tagged as duplication (E4) |
 | Section 2: experiments, implementation | Not mathematical claims |
 
 ## Main results
@@ -59,14 +60,15 @@ The theorems marked ✓ are compared with their statements in the Challenge
 ## Findings
 
 The paper is a two-page Applications Note with no proofs, and its claims hold. The audit
-([`docs/AstralPro2/REPORT.md`](docs/AstralPro2/REPORT.md)) records two imprecise claims, two gaps and a typo in a reference:
+([`docs/AstralPro2/REPORT.md`](docs/AstralPro2/REPORT.md)) records imprecise claims, gaps and typos:
 
 | | Finding |
 | --- | --- |
-| E1 | "From quadratic to linear": the linear growth of ASTRAL-Pro 2 is proved; ASTRAL-Pro's running time is not quadratic in the number of genes in the worst case. |
+| E1 | "From quadratic to linear": the linear growth of ASTRAL-Pro 2 is proved; ASTRAL-Pro's proven bound is super-quadratic in the number of genes, and "quadratic" describes the observed growth. |
 | E2 | The score of a tree on the species placed so far is not defined; it counts the classes of SQs on those species, with the tags of the whole gene tree. |
 | E3 | The final step constrains the internal nodes of the output in step (iv), and bipartitions in feature (ii). |
-| E4 | Polytomies are ignored only if the polytomy itself, and not only the nodes of its resolution, is tagged as duplication, as ASTER does; otherwise the score depends on the random resolution. |
+| E4 | Polytomies are ignored only if every node of the resolution, the polytomy itself included, is tagged as duplication; under narrower readings of "resolved nodes" the score depends on the random resolution. ASTER does so except at a root that its rooting step places inside a resolved polytomy. |
+| E5 | Typos: a reference's arXiv number, two slips of wording, and a memory figure given as 80 GB and 84 GB. |
 
 ## Layout
 

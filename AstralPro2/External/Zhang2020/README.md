@@ -16,6 +16,6 @@ A gene family tree is given by its clusters on the gene copies `Fin m` (the pape
 `ℒ_G = {1, …, m_G}`), with the species `α_G` of each copy and the tag of each node. The topology of a
 quartet `Q` in `G` is read from its cherries, the sets `U ∩ Q` with two elements for `U` a cluster.
 
-Proposition 1 is a result of ASTRAL-Pro, whose formalization, lean4-astral-pro, proves it. Until
-that repository is published, Proposition 1 is a hypothesis here; then this repository requires it
-and proves the statement from its theorem.
+Proposition 1 is a result of ASTRAL-Pro, which its formalization, lean4-astral-pro, in progress, is
+to prove. Until that repository proves it and is published, Proposition 1 is a hypothesis here;
+then this repository requires it and proves the statement from its theorem.

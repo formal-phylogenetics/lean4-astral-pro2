@@ -52,7 +52,7 @@ sources:
     type: "article"
     location: "Mol. Biol. Evol. 37(11) (2020) 3292-3307, https://doi.org/10.1093/molbev/msaa139"
     relationship: "background"
-    note: "Definitions 1 to 5 (tagged gene trees, speciation-driven quartets, the anchor LCA, the per-locus quartet score), restated in AstralPro2/External/Zhang2020, and Proposition 1, a named hypothesis: its formalization, lean4-astral-pro, proves it."
+    note: "Definitions 1 to 5 (tagged gene trees, speciation-driven quartets, the anchor LCA, the per-locus quartet score), restated in AstralPro2/External/Zhang2020, and Proposition 1, a named hypothesis: its formalization, lean4-astral-pro, in progress, is to prove it."
   - title: "Weighting by gene tree uncertainty improves accuracy of quartet-based species trees"
     authors:
       - "Chao Zhang"
@@ -60,7 +60,7 @@ sources:
     type: "article"
     location: "Mol. Biol. Evol. 39(12) (2022) msac215, https://doi.org/10.1093/molbev/msac215"
     relationship: "background"
-    note: "The placement-based search that ASTRAL-Pro 2 adopts (Supplementary Algorithms S1 and S2), restated in AstralPro2/External/ZhangMirarab2022, with Theorem 3 and the correctness of the final dynamic program as named hypotheses: its formalization, lean4-wastral, proves them."
+    note: "The placement-based search that ASTRAL-Pro 2 adopts (Supplementary Algorithms S1 and S2), restated in AstralPro2/External/ZhangMirarab2022, with Theorem 3 and the correctness of the final dynamic program as named hypotheses: its formalization, lean4-wastral, in progress, is to prove them."
 
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
@@ -74,7 +74,7 @@ status:
   scope: >-
     Every mathematical claim of the paper's Sections 1 and 2 is formalized and proved, conditional
     on Proposition 1 of ASTRAL-Pro and on Theorem 3 and the final dynamic program of wASTRAL,
-    which their own formalizations prove. The paper gives no proofs and its Supplementary Material
+    which their own formalizations, in progress, are to prove. The paper gives no proofs and its Supplementary Material
     was not available, so the proofs are the formalization's own. Running time is measured by the
     tripartitions whose weights a run reads; the cost of one weight is not modelled. The
     experiments and implementation features are not formalized.
@@ -102,7 +102,8 @@ fidelity:
     placed so far counts the classes of speciation-driven quartets on those species, with the tags
     of the whole gene tree (E2); the final step constrains the internal nodes of the output, as step
     (iv) says, not its bipartitions (E3); polytomies are resolved with every node of the
-    resolution, the polytomy included, tagged as duplication, as ASTER does (E4); the running time
+    resolution, the polytomy included, tagged as duplication, the reading under which they are
+    ignored (E4); the running time
     is measured by the tripartitions a run reads (E1). Proofs: the paper gives none; the proofs are
     the formalization's own. Readings: rooted trees as clusters and unrooted trees as split
     families; gene family trees on the gene copies Fin m; placements above every node of a rooted

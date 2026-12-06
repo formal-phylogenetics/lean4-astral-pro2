@@ -13,11 +13,12 @@ A gene tree `G` with polytomies is a hierarchy of clusters, not necessarily bina
 its nodes. A resolution is a binary hierarchy `H` containing the clusters of `G`. The tags of the
 resolution (`resolveTags G H`) keep those of the binary nodes of `G` (the clusters of `G` with two
 children in `G`) and tag every other node of `H` as duplication: the nodes that the resolution
-creates and the polytomies of `G` themselves, as ASTER's implementation of ASTRAL-Pro 2 does
-(each node of the random binary resolution of a polytomy is marked, and a marked node is a
-duplication). The per-locus quartet score does not depend on the resolution
-(`perLocusScoreOn_resolveTags`): every SQ of a resolution has the LCAs of its triples at binary
-nodes of `G` (`isSQ_resolveTags`), where all resolutions agree.
+creates and the polytomies of `G` themselves. This is the reading of "resolved nodes" under which
+the paper's "hence ignores them" holds: the per-locus quartet score does not depend on the
+resolution (`perLocusScoreOn_resolveTags`), since every SQ of a resolution has the LCAs of its
+triples at binary nodes of `G` (`isSQ_resolveTags`), where all resolutions agree. ASTER's
+implementation of ASTRAL-Pro 2 marks every node of the random resolution of a polytomy as a
+duplication, except a root that its rooting step, applied after the resolution, places inside it.
 
 Tagging the polytomy itself as duplication matters: if it kept a speciation tag, a polytomy with
 four leaves of four species would give an SQ whose topology is that of the random resolution.
