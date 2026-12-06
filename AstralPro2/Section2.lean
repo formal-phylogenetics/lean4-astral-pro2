@@ -2,6 +2,7 @@ module
 
 public import AstralPro2.Search.Algorithm
 public import AstralPro2.Score.Polytomy
+public import AstralPro2.Score.Total
 
 /-!
 # Section 2 (New features and results)
@@ -49,7 +50,8 @@ theorem section2_place (hP1 : Proposition1 S) (hT3 : Theorem3 S) {k : ℕ}
     placeBest (plWeight 𝒢) R C i ∈ placements R i ∧
       ∀ P ∈ placements R i, perLocusScoreTotalOn (insert i C) 𝒢 P ≤
         perLocusScoreTotalOn (insert i C) 𝒢 (placeBest (plWeight 𝒢) R C i) := by
-  sorry
+  obtain ⟨hmem, hle⟩ := hT3 (plWeight 𝒢) 𝒞 C R i hR hi
+  exact ⟨hmem, fun P hP => (perLocusScoreTotalOn_le_iff hP1 h𝒢 _ _ _).2 (hle P hP)⟩
 
 /-- **The nearest-neighbor interchanges improve the per-locus score** (`sec2:nni`; Zhang, Mirarab
 2022, Section 2, step (ii)), given Proposition 1 of Zhang et al. 2020: from a binary tree `T`, with
@@ -67,7 +69,11 @@ theorem section2_nni (hP1 : Proposition1 S) {k : ℕ} {𝒢 : Fin k → GeneFami
       ((nniPath f b T).length ≤ b →
         ∀ T' ∈ nniNeighbors (nniPhase f b T),
           perLocusScoreTotal 𝒢 T' ≤ perLocusScoreTotal 𝒢 (nniPhase f b T)) := by
-  sorry
+  intro f
+  obtain ⟨hhead, hlast, hlen, hchain, hbin, hopt⟩ := nniPath_spec f b hT
+  refine ⟨hhead, hlast, hlen, hchain.imp fun T₁ T₂ h =>
+    ⟨h.1, (perLocusScoreTotal_lt_iff hP1 h𝒢 _ _).2 h.2⟩, hbin, fun hl T' hT' =>
+    (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hopt hl T' hT')⟩
 
 /-- **The final tree** (`sec2:dp`; Zhang, Mirarab 2022, Section 2, steps (iii) and (iv)), given
 Proposition 1 of Zhang et al. 2020, Theorem 3 of wASTRAL and the correctness of its final dynamic
@@ -86,7 +92,10 @@ theorem section2_dp (hP1 : Proposition1 S) (hT3 : Theorem3 S) (hDP : DynamicProg
         perLocusScoreTotal 𝒢 T' ≤ perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ b orders)) ∧
       ∀ j, perLocusScoreTotal 𝒢 (T j) ≤
         perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ b orders) := by
-  sorry
+  intro T
+  obtain ⟨hbin, hnodes, hopt, hgreedy⟩ := astralPro2_spec hT3 hDP (plWeight 𝒢) x₀ b hr hnd hall
+  exact ⟨hbin, hnodes, fun T' hT' hN => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hopt T' hT' hN),
+    fun j => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hgreedy j)⟩
 
 /-- **The dynamic number of rounds** (`feat:dynamic-r`; Zhang, Mirarab 2022, Section 2,
 feature (ii)), given Proposition 1 of Zhang et al. 2020, Theorem 3 of wASTRAL and the correctness of
@@ -110,7 +119,12 @@ theorem section2_dynamic (hP1 : Proposition1 S) (hT3 : Theorem3 S) (hDP : Dynami
       (dynamicRounds v < 24 →
         perLocusScoreTotal 𝒢 out = perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ b
           fun j : Fin (dynamicRounds v - 4) => orders j)) := by
-  sorry
+  intro v out
+  obtain ⟨h8, h24, hbin, hmono, hgreedy, hstop⟩ :=
+    astralPro2Dynamic_spec hT3 hDP (plWeight 𝒢) x₀ b hnd hall
+  exact ⟨h8, h24, hbin, fun r hr hle => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hmono r hr hle),
+    fun j hj => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hgreedy j hj),
+    fun h => (perLocusScoreTotal_eq_iff hP1 h𝒢 _ _).2 (hstop h)⟩
 
 /-- **Adding taxa onto a backbone tree** (`feat:backbone`; Zhang, Mirarab 2022, Section 2,
 feature (iii)), given Theorem 3 of wASTRAL: placing species onto a binary backbone tree `R₀` on the
@@ -120,8 +134,9 @@ theorem section2_backbone (hT3 : Theorem3 S) (w : QuartetTree S → ℝ) {𝒞 :
     {C₀ : Finset S} {R₀ : Finset (Finset S)} (hR₀ : IsBinaryClusterTree 𝒞 C₀ R₀) {l : List S}
     (hl : l.Nodup) (hdisj : ∀ i ∈ l, i ∉ C₀) :
     IsBinaryClusterTree univ (C₀ ∪ l.toFinset) (greedyFrom w (C₀, R₀) l).2 ∧
-      restrictTo C₀ (greedyFrom w (C₀, R₀) l).2 = R₀ := by
-  sorry
+      restrictTo C₀ (greedyFrom w (C₀, R₀) l).2 = R₀ :=
+  ⟨(AstralPro2.IsBinaryClusterTree.greedyFrom hT3 w hR₀ hl hdisj).2,
+    restrict_greedyFrom hT3 w hR₀ hl hdisj⟩
 
 /-- **Polytomies** (`feat:polytomy`; Zhang, Mirarab 2022, Section 2, feature (iv)): a gene tree with
 polytomies, resolved into any binary tree whose new nodes and polytomies are tagged as

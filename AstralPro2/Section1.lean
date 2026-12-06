@@ -2,7 +2,7 @@ module
 
 public import AstralPro2.Score.SingleCopy
 public import AstralPro2.Search.Cost
-public import AstralPro2.Score.Weights
+public import AstralPro2.Score.Total
 
 /-!
 # Section 1 (Introduction)
@@ -59,14 +59,19 @@ theorem section1_exact (hP1 : Proposition1 S) {k : ℕ} {𝒢 : Fin k → GeneFa
     IsBinaryTree (astralTree (plWeight 𝒢) 𝒞) ∧ astralTree (plWeight 𝒢) 𝒞 ⊆ 𝒞 ∧
       ∀ T, IsBinaryTree T → T ⊆ 𝒞 →
         perLocusScoreTotal 𝒢 T ≤ perLocusScoreTotal 𝒢 (astralTree (plWeight 𝒢) 𝒞) := by
-  sorry
+  have h := astralTree_isAstralOptimal (plWeight 𝒢) h𝒞 hne
+  exact ⟨h.isBinaryTree, h.subset, fun T hT hsub =>
+    (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (h.le T hT hsub)⟩
 
 /-- The weight of a tripartition for the per-locus score is the sum over the gene trees of its
 weight for each gene tree. -/
 theorem tripartitionWeight_plWeight {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (A B D : Finset S) :
     tripartitionWeight (plWeight 𝒢) A B D =
       ∑ g, tripartitionWeight (fun s => (classWeight (𝒢 g) s : ℝ)) A B D := by
-  sorry
+  unfold tripartitionWeight plWeight
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  split_ifs <;> simp
 
 /-- **The work grows linearly with the number of genes** (`sec1:linear`; Zhang, Mirarab 2022,
 Section 1), given Theorem 3 of wASTRAL: for any number `k` of gene trees, a run of ASTRAL-Pro 2 with
@@ -83,7 +88,9 @@ theorem section1_linear (hT3 : Theorem3 S) {k : ℕ} (𝒢 : Fin k → GeneFamil
         (∀ q ∈ runQueries (plWeight 𝒢) x₀ b orders, tripWeight w' q = tripWeight (plWeight 𝒢) q) →
           astralPro2 w' x₀ b orders = astralPro2 (plWeight 𝒢) x₀ b orders) ∧
       ∀ q : Tripartition S,
-        tripWeight (plWeight 𝒢) q = ∑ g, tripWeight (fun s => (classWeight (𝒢 g) s : ℝ)) q := by
-  sorry
+        tripWeight (plWeight 𝒢) q = ∑ g, tripWeight (fun s => (classWeight (𝒢 g) s : ℝ)) q :=
+  ⟨card_runQueries_le hT3 (plWeight 𝒢) x₀ b hnd hall,
+    fun _ h => astralPro2_congr hT3 x₀ b hnd hall h,
+    fun q => tripartitionWeight_plWeight 𝒢 q.1 q.2.1 q.2.2⟩
 
 end AstralPro2

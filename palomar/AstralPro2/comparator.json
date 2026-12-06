@@ -1,0 +1,17 @@
+{
+  "challenge_module": "AstralPro2.Challenge",
+  "solution_module": "AstralPro2.Solution",
+  "theorem_names": [
+    "AstralPro2Challenge.section1_extends",
+    "AstralPro2Challenge.section1_linear",
+    "AstralPro2Challenge.section2_place",
+    "AstralPro2Challenge.section2_nni",
+    "AstralPro2Challenge.section2_dp",
+    "AstralPro2Challenge.section2_dynamic",
+    "AstralPro2Challenge.section2_backbone",
+    "AstralPro2Challenge.section2_polytomy"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

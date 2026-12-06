@@ -60,8 +60,8 @@ def astralPro2 (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ} (order
 /-- A greedy round on an order of all the species gives a binary tree. -/
 theorem isBinaryTree_greedyRound [Nonempty X] (hT3 : Theorem3 X) (w : QuartetTree X → ℝ)
     (b : ℕ) {order : List X} (hnd : order.Nodup) (hall : ∀ x, x ∈ order) :
-    IsBinaryTree (greedyRound w b order) := by
-  sorry
+    IsBinaryTree (greedyRound w b order) :=
+  (nniPath_spec _ b (isBinaryClusterTree_greedyTree hT3 w hnd hall).isBinaryTree_unroot).2.2.2.2.1
 
 /-- **ASTRAL-Pro 2 with `r` rounds** (Zhang, Mirarab 2022, Section 2, steps (i) to (iv)), given
 Theorem 3 of wASTRAL and the correctness of its final dynamic program, for `r ≥ 1` rounds on orders
@@ -77,7 +77,11 @@ theorem astralPro2_spec (hT3 : Theorem3 X) (hDP : DynamicProgram X) (w : Quartet
         quartetSupport w T ≤ quartetSupport w (astralPro2 w x₀ b orders)) ∧
       ∀ j, quartetSupport w (greedyRound w b (orders j)) ≤
         quartetSupport w (astralPro2 w x₀ b orders) := by
-  sorry
+  have : Nonempty X := ⟨x₀⟩
+  obtain ⟨h1, h2, h3⟩ := hDP w x₀ r (fun j => greedyRound w b (orders j)) hr
+    fun j => isBinaryTree_greedyRound hT3 w b (hnd j) (hall j)
+  exact ⟨h1, h2, h3, fun j => h3 _ (isBinaryTree_greedyRound hT3 w b (hnd j) (hall j))
+    fun _ hP => ⟨j, hP⟩⟩
 
 /-- **More rounds do not lower the optimal score**: with the orders of a sequence of rounds, the
 output with the first `r` rounds scores at most as well as the output with the first `r'`, for
@@ -88,12 +92,65 @@ theorem astralPro2_mono (hT3 : Theorem3 X) (hDP : DynamicProgram X) (w : Quartet
     (hrr' : r ≤ r') :
     quartetSupport w (astralPro2 w x₀ b fun j : Fin r => orders j) ≤
       quartetSupport w (astralPro2 w x₀ b fun j : Fin r' => orders j) := by
-  sorry
+  obtain ⟨h1, h2, -⟩ := astralPro2_spec hT3 hDP w x₀ b hr (orders := fun j : Fin r => orders j)
+    (fun j => hnd j) fun j => hall j
+  refine (astralPro2_spec hT3 hDP w x₀ b (hr.trans_le hrr') (orders := fun j : Fin r' => orders j)
+    (fun j => hnd j) fun j => hall j).2.2.1 _ h1 fun P hP => ?_
+  obtain ⟨j, hj⟩ := h2 P hP
+  exact ⟨⟨j, j.2.trans_le hrr'⟩, hj⟩
 
 /-- The number of repetitions of step (b) in the dynamic heuristic: the first `m` from `1` to `5`
 with no improvement, `v (4 + 4 m) ≤ v (4 m)`, or `5` if each of them improves. -/
 def dynamicRepeats (v : ℕ → ℝ) : ℕ :=
   (((List.range 5).map (· + 1)).find? fun m => decide (v (4 + 4 * m) ≤ v (4 * m))).getD 5
+
+/-- The number of repetitions of step (b) is from `1` to `5`; every repetition before the last
+improved the optimal score; and if there are fewer than `5`, the last one did not improve it. -/
+theorem dynamicRepeats_spec (v : ℕ → ℝ) :
+    1 ≤ dynamicRepeats v ∧ dynamicRepeats v ≤ 5 ∧
+      (∀ m, 1 ≤ m → m < dynamicRepeats v → v (4 * m) < v (4 + 4 * m)) ∧
+      (dynamicRepeats v < 5 → v (4 + 4 * dynamicRepeats v) ≤ v (4 * dynamicRepeats v)) := by
+  have h : (List.range 5).map (· + 1) = [1, 2, 3, 4, 5] := by decide
+  unfold dynamicRepeats
+  rw [h]
+  simp only [List.find?_cons, List.find?_nil]
+  by_cases h1 : v (4 + 4 * 1) ≤ v (4 * 1)
+  · simp only [decide_eq_true h1, Option.getD_some]
+    exact ⟨le_rfl, by norm_num, fun m hm hm' => by omega, fun _ => h1⟩
+  simp only [decide_eq_false h1]
+  by_cases h2 : v (4 + 4 * 2) ≤ v (4 * 2)
+  · simp only [decide_eq_true h2, Option.getD_some]
+    refine ⟨by norm_num, by norm_num, fun m hm hm' => ?_, fun _ => h2⟩
+    obtain rfl : m = 1 := by omega
+    exact lt_of_not_ge h1
+  simp only [decide_eq_false h2]
+  by_cases h3 : v (4 + 4 * 3) ≤ v (4 * 3)
+  · simp only [decide_eq_true h3, Option.getD_some]
+    refine ⟨by norm_num, by norm_num, fun m hm hm' => ?_, fun _ => h3⟩
+    obtain rfl | rfl : m = 1 ∨ m = 2 := by omega
+    · exact lt_of_not_ge h1
+    · exact lt_of_not_ge h2
+  simp only [decide_eq_false h3]
+  by_cases h4 : v (4 + 4 * 4) ≤ v (4 * 4)
+  · simp only [decide_eq_true h4, Option.getD_some]
+    refine ⟨by norm_num, by norm_num, fun m hm hm' => ?_, fun _ => h4⟩
+    obtain rfl | rfl | rfl : m = 1 ∨ m = 2 ∨ m = 3 := by omega
+    · exact lt_of_not_ge h1
+    · exact lt_of_not_ge h2
+    · exact lt_of_not_ge h3
+  simp only [decide_eq_false h4]
+  have key : ∀ m, 1 ≤ m → m < 5 → v (4 * m) < v (4 + 4 * m) := by
+    intro m hm hm'
+    obtain rfl | rfl | rfl | rfl : m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 := by omega
+    · exact lt_of_not_ge h1
+    · exact lt_of_not_ge h2
+    · exact lt_of_not_ge h3
+    · exact lt_of_not_ge h4
+  by_cases h5 : v (4 + 4 * 5) ≤ v (4 * 5)
+  · simp only [decide_eq_true h5, Option.getD_some]
+    exact ⟨by norm_num, le_rfl, key, fun h => absurd h (lt_irrefl 5)⟩
+  · simp only [decide_eq_false h5, Option.getD_none]
+    exact ⟨by norm_num, le_rfl, key, fun h => absurd h (lt_irrefl 5)⟩
 
 /-- The number of rounds that the dynamic heuristic settles on: four, and four more for each
 repetition of step (b). -/
@@ -106,7 +163,12 @@ theorem dynamicRounds_spec (v : ℕ → ℝ) :
     8 ≤ dynamicRounds v ∧ dynamicRounds v ≤ 24 ∧ 4 ∣ dynamicRounds v ∧
       (∀ m, 1 ≤ m → 4 + 4 * m < dynamicRounds v → v (4 * m) < v (4 + 4 * m)) ∧
       (dynamicRounds v < 24 → v (dynamicRounds v) ≤ v (dynamicRounds v - 4)) := by
-  sorry
+  obtain ⟨h1, h2, h3, h4⟩ := dynamicRepeats_spec v
+  unfold dynamicRounds
+  refine ⟨by omega, by omega, ⟨1 + dynamicRepeats v, by ring⟩, fun m hm hm' => h3 m hm (by omega),
+    fun h => ?_⟩
+  rw [show 4 + 4 * dynamicRepeats v - 4 = 4 * dynamicRepeats v by omega]
+  exact h4 (by omega)
 
 /-- ASTRAL-Pro 2 with the dynamic heuristic for `r`: the optimal score with `r` rounds is that of
 the output with the first `r` orders, and the heuristic settles on `dynamicRounds` of it. -/
@@ -130,6 +192,14 @@ theorem astralPro2Dynamic_spec (hT3 : Theorem3 X) (hDP : DynamicProgram X)
         quartetSupport w (astralPro2Dynamic w x₀ b orders)) ∧
       (dynamicRounds v < 24 →
         quartetSupport w (astralPro2Dynamic w x₀ b orders) = v (dynamicRounds v - 4)) := by
-  sorry
+  intro v
+  obtain ⟨h8, h24, -, -, hstop⟩ := dynamicRounds_spec v
+  have hpos : 0 < dynamicRounds v := by omega
+  obtain ⟨hbin, -, -, hgreedy⟩ := astralPro2_spec hT3 hDP w x₀ b hpos
+    (orders := fun j : Fin (dynamicRounds v) => orders j) (fun j => hnd j) fun j => hall j
+  have hmono : ∀ r, 0 < r → r ≤ dynamicRounds v → v r ≤ v (dynamicRounds v) :=
+    fun r hr hrn => astralPro2_mono hT3 hDP w x₀ b hnd hall hr hrn
+  refine ⟨h8, h24, hbin, hmono, fun j hj => hgreedy ⟨j, hj⟩, fun h => ?_⟩
+  exact le_antisymm (hstop h) (hmono _ (by omega) (Nat.sub_le _ _))
 
 end AstralPro2

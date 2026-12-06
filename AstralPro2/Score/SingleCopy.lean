@@ -31,6 +31,13 @@ theorem perLocusScore_singleCopy (G : GeneFamilyTree S) (hinj : Function.Injecti
     (hspec : ∀ U, G.isSpeciation U = true) (T : Finset (Finset S)) :
     G.perLocusScore T =
       (univ.filter fun Q : Finset (Fin G.m) => Q.card = 4 ∧ G.Matches T Q).card := by
-  sorry
+  have hSQ : ∀ Q : Finset (Fin G.m), G.IsSQ Q ↔ Q.card = 4 := by
+    intro Q
+    refine ⟨fun h => h.1, fun h => ⟨h, ?_, fun _ _ _ => hspec _⟩⟩
+    rw [GeneFamilyTree.speciesOf, card_image_of_injective _ hinj, h]
+  rw [GeneFamilyTree.perLocusScore, card_image_of_injOn]
+  · simp only [hSQ]
+  · intro Q₁ _ Q₂ _ h
+    exact image_injective hinj (Prod.ext_iff.1 h).1
 
 end AstralPro2
