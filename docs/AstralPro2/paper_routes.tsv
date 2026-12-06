@@ -6,20 +6,20 @@
 # The results used are those on which the paper's text rests: ASTRAL-Pro's per-locus quartet score (Zhang et al.
 # 2020; labels astral-pro:, its repository's id) and the search of wASTRAL (Zhang, Mirarab 2022; labels wastral:),
 # which ASTRAL-Pro 2 adopts.
-astral-pro:def:1	definition	0
-astral-pro:def:2	definition	0
-astral-pro:def:3	definition	0
-astral-pro:def:4	definition	0
-astral-pro:def:5	definition	0
-astral-pro:prop:1	proposition	0
+astral-pro:def1	definition	0
+astral-pro:def2	definition	0
+astral-pro:def3	definition	0
+astral-pro:def4	definition	0
+astral-pro:def5	definition	0
+astral-pro:prop1	proposition	0
 wastral:thm:3	theorem	0
 wastral:dp	claim	0
-sec1:extends	claim	0	astral-pro:def:5
-sec1:exact	claim	0	astral-pro:prop:1
+sec1:extends	claim	0	astral-pro:def5
+sec1:exact	claim	0	astral-pro:prop1
 sec1:linear	claim	0	wastral:thm:3
-sec2:place	claim	0	astral-pro:prop:1	wastral:thm:3
-sec2:nni	claim	0	astral-pro:prop:1
-sec2:dp	claim	0	astral-pro:prop:1	wastral:thm:3	wastral:dp
+sec2:place	claim	0	astral-pro:prop1	wastral:thm:3
+sec2:nni	claim	0	astral-pro:prop1
+sec2:dp	claim	0	astral-pro:prop1	wastral:thm:3	wastral:dp
 feat:dynamic-r	claim	0	sec2:dp
 feat:backbone	claim	0	wastral:thm:3
-feat:polytomy	claim	0	astral-pro:def:5
+feat:polytomy	claim	0	astral-pro:def5

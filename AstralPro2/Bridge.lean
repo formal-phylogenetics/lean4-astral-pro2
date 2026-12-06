@@ -1,0 +1,434 @@
+module
+
+public import AstralPro2.Defs
+public import AstralPro2.Score.Polytomy
+public import AstralPro2.Search.Cost
+
+/-! # The Challenge's definitions agree with those of the library
+
+The Challenge states its theorems with the definitions of `AstralPro2.Defs`, a module that imports
+only Mathlib, in the namespace `AstralPro2Challenge`. The library states the paper's results with
+the definitions of `Phylogenetics`, of `External.Zhang2020`, of `External.ZhangMirarab2022` and of
+its own modules, which have the same text. This module proves that each definition of the
+Challenge equals, or is equivalent to, the one of the library, so that the Solution can apply the
+library's theorems to the Challenge's statements.
+
+* Trees and quartet trees: the definitions of `Phylogenetics`, by `rfl` except for the structure
+  `IsVertexPartition` and the inductive `IsBinaryClusterTree`.
+* Gene family trees: `GeneFamilyTree.toLib` is the gene family tree of `External.Zhang2020` with the
+  same fields, and every function of a gene tree agrees through it.
+* The search: the recursions `nodeValue` and `nodeTrace`, by strong induction on the number of
+  taxa, then the placements, the interchanges, the rounds, the runs and the tripartitions they ask
+  for.
+-/
+
+@[expose] public noncomputable section
+
+namespace AstralPro2Challenge
+
+open Finset
+open scoped Classical
+
+/-! ### Trees and quartet trees -/
+
+section Trees
+
+variable {X : Type*} [Fintype X] [DecidableEq X]
+
+omit [DecidableEq X] in
+theorem isHierarchy_iff (H : Finset (Finset X)) : IsHierarchy H ↔ Phylogenetics.IsHierarchy H :=
+  Iff.rfl
+
+theorem childClusters_eq (H : Finset (Finset X)) (A : Finset X) :
+    childClusters H A = Phylogenetics.childClusters H A := rfl
+
+theorem unroot_eq {L : Type*} [Fintype L] [DecidableEq L] (G : Finset (Finset L)) :
+    unroot G = Phylogenetics.unroot G := rfl
+
+theorem isBinaryHierarchy_iff {L : Type*} [Fintype L] [DecidableEq L] (G : Finset (Finset L)) :
+    IsBinaryHierarchy G ↔ Phylogenetics.IsBinaryHierarchy G := Iff.rfl
+
+theorem isBinaryTree_iff (T : Finset (Finset X)) : IsBinaryTree T ↔ Phylogenetics.IsBinaryTree T :=
+  Iff.rfl
+
+theorem lca_eq (H : Finset (Finset X)) (T : Finset X) : lca H T = Phylogenetics.lca H T := rfl
+
+theorem rootedAt_eq (T : Finset (Finset X)) (r : X) :
+    rootedAt T r = Phylogenetics.rootedAt T r := rfl
+
+theorem isVertexPartition_iff (T P : Finset (Finset X)) :
+    IsVertexPartition T P ↔ Phylogenetics.IsVertexPartition T P := by
+  constructor
+  · rintro ⟨h1, h2, h3, h4, h5⟩
+    exact ⟨h1, h2, h3, h4, h5⟩
+  · rintro ⟨h1, h2, h3, h4, h5⟩
+    exact ⟨h1, h2, h3, h4, h5⟩
+
+omit [Fintype X] [DecidableEq X] in
+theorem isQuartetTree_iff (s : Finset (Finset X)) :
+    IsQuartetTree s ↔ Phylogenetics.IsQuartetTree s := Iff.rfl
+
+omit [Fintype X] in
+theorem quartetTree_eq : QuartetTree X = Phylogenetics.QuartetTree X := rfl
+
+omit [Fintype X] in
+theorem QuartetTree.taxa_eq (s : QuartetTree X) : s.taxa = Phylogenetics.QuartetTree.taxa s :=
+  rfl
+
+omit [Fintype X] in
+theorem displays_iff (T : Finset (Finset X)) (s : QuartetTree X) :
+    Displays T s ↔ Phylogenetics.Displays T s := Iff.rfl
+
+theorem quartetSupport_eq (w : QuartetTree X → ℝ) (T : Finset (Finset X)) :
+    quartetSupport w T = Phylogenetics.quartetSupport w T := by
+  unfold quartetSupport Phylogenetics.quartetSupport
+  congr 1
+
+omit [Fintype X] in
+theorem isSplitBy_iff (A B C : Finset X) (s : QuartetTree X) :
+    IsSplitBy A B C s ↔ Phylogenetics.IsSplitBy A B C s := Iff.rfl
+
+omit [Fintype X] in
+theorem isAnchoredAt_iff (A B C : Finset X) (s : QuartetTree X) :
+    IsAnchoredAt A B C s ↔ Phylogenetics.IsAnchoredAt A B C s := Iff.rfl
+
+theorem tripartitionWeight_eq (w : QuartetTree X → ℝ) (A B C : Finset X) :
+    tripartitionWeight w A B C = Phylogenetics.tripartitionWeight w A B C := by
+  unfold tripartitionWeight Phylogenetics.tripartitionWeight
+  congr 1
+
+omit [Fintype X] in
+theorem isBinaryClusterTree_iff (𝒞 : Finset (Finset X)) (C : Finset X) (R : Finset (Finset X)) :
+    IsBinaryClusterTree 𝒞 C R ↔ Phylogenetics.IsBinaryClusterTree 𝒞 C R := by
+  constructor
+  · intro h
+    induction h with
+    | leaf x => exact .leaf x
+    | node hA hB hAB _ _ ih₁ ih₂ => exact .node hA hB hAB ih₁ ih₂
+  · intro h
+    induction h with
+    | leaf x => exact .leaf x
+    | node hA hB hAB _ _ ih₁ ih₂ => exact .node hA hB hAB ih₁ ih₂
+
+end Trees
+
+/-! ### Gene family trees -/
+
+section GeneTrees
+
+namespace GeneFamilyTree
+
+variable {S : Type*}
+
+/-- The gene family tree of `External.Zhang2020` with the same fields. -/
+def toLib (G : GeneFamilyTree S) : External.Zhang2020.GeneFamilyTree S where
+  m := G.m
+  clusters := G.clusters
+  species := G.species
+  isSpeciation := G.isSpeciation
+
+/-- The gene family tree of the Challenge with the same fields as a gene family tree of
+`External.Zhang2020`. -/
+def ofLib (G : External.Zhang2020.GeneFamilyTree S) : GeneFamilyTree S where
+  m := G.m
+  clusters := G.clusters
+  species := G.species
+  isSpeciation := G.isSpeciation
+
+@[simp] theorem toLib_m (G : GeneFamilyTree S) : G.toLib.m = G.m := rfl
+
+@[simp] theorem toLib_clusters (G : GeneFamilyTree S) : G.toLib.clusters = G.clusters := rfl
+
+@[simp] theorem toLib_species (G : GeneFamilyTree S) : G.toLib.species = G.species := rfl
+
+@[simp] theorem toLib_isSpeciation (G : GeneFamilyTree S) :
+    G.toLib.isSpeciation = G.isSpeciation := rfl
+
+theorem toLib_ofLib (G : External.Zhang2020.GeneFamilyTree S) : (ofLib G).toLib = G := rfl
+
+theorem ofLib_toLib (G : GeneFamilyTree S) : ofLib G.toLib = G := rfl
+
+variable [DecidableEq S] (G : GeneFamilyTree S)
+
+theorem speciesOf_eq (A : Finset (Fin G.m)) : G.speciesOf A = G.toLib.speciesOf A := rfl
+
+theorem isTagged_iff : G.IsTagged ↔ G.toLib.IsTagged := Iff.rfl
+
+theorem isSQ_iff (Q : Finset (Fin G.m)) : G.IsSQ Q ↔ G.toLib.IsSQ Q := Iff.rfl
+
+omit [DecidableEq S] in
+theorem anchors_eq (Q : Finset (Fin G.m)) : G.anchors Q = G.toLib.anchors Q := rfl
+
+omit [DecidableEq S] in
+theorem anchorLCA_eq (Q : Finset (Fin G.m)) : G.anchorLCA Q = G.toLib.anchorLCA Q := rfl
+
+theorem equivalent_iff (Q₁ Q₂ : Finset (Fin G.m)) :
+    G.Equivalent Q₁ Q₂ ↔ G.toLib.Equivalent Q₁ Q₂ := Iff.rfl
+
+theorem classOf_eq (Q : Finset (Fin G.m)) : G.classOf Q = G.toLib.classOf Q := rfl
+
+omit [DecidableEq S] in
+theorem cherries_eq (Q : Finset (Fin G.m)) : G.cherries Q = G.toLib.cherries Q := rfl
+
+theorem matches_iff (T : Finset (Finset S)) (Q : Finset (Fin G.m)) :
+    G.Matches T Q ↔ G.toLib.Matches T Q := Iff.rfl
+
+theorem perLocusScore_eq (T : Finset (Finset S)) : G.perLocusScore T = G.toLib.perLocusScore T :=
+  rfl
+
+end GeneFamilyTree
+
+variable {S : Type*} [DecidableEq S]
+
+theorem perLocusScoreTotal_eq {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (T : Finset (Finset S)) :
+    perLocusScoreTotal 𝒢 T = External.Zhang2020.perLocusScoreTotal (fun g => (𝒢 g).toLib) T :=
+  rfl
+
+theorem proposition1_iff (S : Type*) [DecidableEq S] :
+    Proposition1 S ↔ External.Zhang2020.Proposition1 S :=
+  ⟨fun h G => h (GeneFamilyTree.ofLib G), fun h G => h G.toLib⟩
+
+theorem perLocusScoreOn_eq (C : Finset S) (G : GeneFamilyTree S) (T : Finset (Finset S)) :
+    perLocusScoreOn C G T = AstralPro2.perLocusScoreOn C G.toLib T := rfl
+
+theorem perLocusScoreTotalOn_eq {k : ℕ} (C : Finset S) (𝒢 : Fin k → GeneFamilyTree S)
+    (T : Finset (Finset S)) :
+    perLocusScoreTotalOn C 𝒢 T = AstralPro2.perLocusScoreTotalOn C (fun g => (𝒢 g).toLib) T :=
+  rfl
+
+theorem hasTopology_iff (G : GeneFamilyTree S) (Q : Finset (Fin G.m)) (s : QuartetTree S) :
+    HasTopology G Q s ↔ AstralPro2.HasTopology G.toLib Q s := Iff.rfl
+
+theorem classWeight_eq (G : GeneFamilyTree S) (s : QuartetTree S) :
+    classWeight G s = AstralPro2.classWeight G.toLib s := rfl
+
+theorem plWeight_eq {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) :
+    plWeight 𝒢 = AstralPro2.plWeight fun g => (𝒢 g).toLib := rfl
+
+omit [DecidableEq S] in
+theorem resolveTags_toLib (G : GeneFamilyTree S) (H : Finset (Finset (Fin G.m))) :
+    (resolveTags G H).toLib = AstralPro2.resolveTags G.toLib H := rfl
+
+end GeneTrees
+
+/-! ### The search -/
+
+section Search
+
+variable {X : Type*} [Fintype X] [DecidableEq X]
+
+theorem rootedNodes_eq (R : Finset (Finset X)) :
+    rootedNodes R = External.ZhangMirarab2022.rootedNodes R := rfl
+
+theorem nodeSplits_eq (𝒩 : Finset (Finset X × Finset X)) (C : Finset X) :
+    nodeSplits 𝒩 C = External.ZhangMirarab2022.nodeSplits 𝒩 C := rfl
+
+/-- The recursion of the Challenge is that of wASTRAL's dynamic program. -/
+theorem nodeValue_eq (w : QuartetTree X → ℝ) (𝒩 : Finset (Finset X × Finset X)) (C : Finset X) :
+    nodeValue w 𝒩 C = External.ZhangMirarab2022.nodeValue w 𝒩 C := by
+  induction h : #C using Nat.strong_induction_on generalizing C with
+  | _ n ih =>
+    rw [nodeValue, External.ZhangMirarab2022.nodeValue.eq_1 w]
+    split_ifs
+    · rfl
+    · refine Finset.sup_congr rfl fun A _ => ?_
+      rw [ih _ (h ▸ card_lt_of_mem_nodeSplits A.2) A.1 rfl,
+        ih _ (h ▸ card_sdiff_lt_of_mem_nodeSplits A.2) _ rfl, tripartitionWeight_eq]
+
+theorem nodeOptimalSplits_eq (w : QuartetTree X → ℝ) (𝒩 : Finset (Finset X × Finset X))
+    (C : Finset X) :
+    nodeOptimalSplits w 𝒩 C = External.ZhangMirarab2022.nodeOptimalSplits w 𝒩 C := by
+  unfold nodeOptimalSplits External.ZhangMirarab2022.nodeOptimalSplits
+  refine filter_congr fun A _ => ?_
+  rw [nodeValue_eq, nodeValue_eq, nodeValue_eq, tripartitionWeight_eq]
+
+omit [Fintype X] [DecidableEq X] in
+/-- The elements chosen from equal nonempty sets are equal. -/
+private theorem choose_eq_choose {s t : Finset (Finset X)} (e : s = t) (hs : s.Nonempty)
+    (ht : t.Nonempty) : hs.choose = ht.choose := by
+  subst e
+  rfl
+
+/-- Backtracking in the Challenge is backtracking in wASTRAL's dynamic program. -/
+theorem nodeTrace_eq (w : QuartetTree X → ℝ) (𝒩 : Finset (Finset X × Finset X)) (C : Finset X) :
+    nodeTrace w 𝒩 C = External.ZhangMirarab2022.nodeTrace w 𝒩 C := by
+  induction h : #C using Nat.strong_induction_on generalizing C with
+  | _ n ih =>
+    rw [nodeTrace, External.ZhangMirarab2022.nodeTrace.eq_1 w]
+    have hs := nodeOptimalSplits_eq w 𝒩 C
+    by_cases h1 : (nodeOptimalSplits w 𝒩 C).Nonempty
+    · have h2 : (External.ZhangMirarab2022.nodeOptimalSplits w 𝒩 C).Nonempty := hs ▸ h1
+      have hA := (mem_filter.1 h2.choose_spec).1
+      rw [dite_eq_left h1, dite_eq_left h2, choose_eq_choose hs h1 h2,
+        ih _ (h ▸ External.ZhangMirarab2022.card_lt_of_mem_nodeSplits hA) _ rfl,
+        ih _ (h ▸ External.ZhangMirarab2022.card_sdiff_lt_of_mem_nodeSplits hA) _ rfl]
+    · have h2 : ¬ (External.ZhangMirarab2022.nodeOptimalSplits w 𝒩 C).Nonempty := hs ▸ h1
+      rw [dite_eq_right h1, dite_eq_right h2]
+
+omit [Fintype X] in
+theorem restrictWeight_eq (C : Finset X) (w : QuartetTree X → ℝ) :
+    restrictWeight C w = External.ZhangMirarab2022.restrictWeight C w := rfl
+
+omit [Fintype X] in
+theorem place_eq (R : Finset (Finset X)) (U : Finset X) (i : X) :
+    place R U i = External.ZhangMirarab2022.place R U i := rfl
+
+omit [Fintype X] in
+theorem placements_eq (R : Finset (Finset X)) (i : X) :
+    placements R i = External.ZhangMirarab2022.placements R i := rfl
+
+theorem placementNodes_eq (R : Finset (Finset X)) (i : X) :
+    placementNodes R i = External.ZhangMirarab2022.placementNodes R i := rfl
+
+theorem placeBest_eq (w : QuartetTree X → ℝ) (R : Finset (Finset X)) (C : Finset X) (i : X) :
+    placeBest w R C i = External.ZhangMirarab2022.placeBest w R C i :=
+  nodeTrace_eq _ _ _
+
+theorem theorem3_iff (X : Type*) [Fintype X] [DecidableEq X] :
+    Theorem3 X ↔ External.ZhangMirarab2022.Theorem3 X := by
+  unfold Theorem3 External.ZhangMirarab2022.Theorem3
+  simp only [isBinaryClusterTree_iff, placeBest_eq, quartetSupport_eq]
+  exact Iff.rfl
+
+theorem finalNodes_eq (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) :
+    finalNodes x₀ T = External.ZhangMirarab2022.finalNodes x₀ T := rfl
+
+theorem finalTree_eq (w : QuartetTree X → ℝ) (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) :
+    finalTree w x₀ T = External.ZhangMirarab2022.finalTree w x₀ T := by
+  unfold finalTree External.ZhangMirarab2022.finalTree
+  rw [nodeTrace_eq]
+  rfl
+
+theorem nodesIn_iff {r : ℕ} (T : Fin r → Finset (Finset X)) (T' : Finset (Finset X)) :
+    NodesIn T T' ↔ External.ZhangMirarab2022.NodesIn T T' :=
+  forall_congr' fun P => imp_congr (isVertexPartition_iff T' P)
+    (exists_congr fun j => isVertexPartition_iff (T j) P)
+
+theorem dynamicProgram_iff (X : Type*) [Fintype X] [DecidableEq X] :
+    DynamicProgram X ↔ External.ZhangMirarab2022.DynamicProgram X := by
+  unfold DynamicProgram External.ZhangMirarab2022.DynamicProgram
+  simp only [finalTree_eq, nodesIn_iff, quartetSupport_eq]
+  exact Iff.rfl
+
+theorem greedyFrom_eq (w : QuartetTree X → ℝ) (t : Finset X × Finset (Finset X)) (l : List X) :
+    greedyFrom w t l = AstralPro2.greedyFrom w t l := by
+  induction l generalizing t with
+  | nil => rfl
+  | cons i rest ih =>
+    obtain ⟨C, R⟩ := t
+    rw [greedyFrom, AstralPro2.greedyFrom.eq_2 w, ih, placeBest_eq]
+
+theorem greedyTree_eq (w : QuartetTree X → ℝ) (l : List X) :
+    greedyTree w l = AstralPro2.greedyTree w l := by
+  cases l with
+  | nil => rfl
+  | cons x rest => rw [greedyTree, AstralPro2.greedyTree.eq_2 w, greedyFrom_eq]
+
+omit [Fintype X] in
+theorem restrictTo_eq (C : Finset X) (R : Finset (Finset X)) :
+    restrictTo C R = AstralPro2.restrictTo C R := rfl
+
+theorem isNNI_iff (T : Finset (Finset X)) (A₁ A₂ B₁ : Finset X) :
+    IsNNI T A₁ A₂ B₁ ↔ AstralPro2.IsNNI T A₁ A₂ B₁ := Iff.rfl
+
+theorem nniMove_eq (T : Finset (Finset X)) (A₁ A₂ B₁ : Finset X) :
+    nniMove T A₁ A₂ B₁ = AstralPro2.nniMove T A₁ A₂ B₁ := rfl
+
+theorem nniNeighbors_eq (T : Finset (Finset X)) : nniNeighbors T = AstralPro2.nniNeighbors T :=
+  rfl
+
+theorem bestNeighbor_eq (f : Finset (Finset X) → ℝ) (T : Finset (Finset X)) :
+    bestNeighbor f T = AstralPro2.bestNeighbor f T := by
+  unfold bestNeighbor AstralPro2.bestNeighbor
+  rfl
+
+theorem nniPath_eq (f : Finset (Finset X) → ℝ) (b : ℕ) (T : Finset (Finset X)) :
+    nniPath f b T = AstralPro2.nniPath f b T := by
+  induction b generalizing T with
+  | zero => rfl
+  | succ b ih =>
+    rw [nniPath, AstralPro2.nniPath, ih, bestNeighbor_eq]
+    rfl
+
+theorem nniPhase_eq (f : Finset (Finset X) → ℝ) (b : ℕ) (T : Finset (Finset X)) :
+    nniPhase f b T = AstralPro2.nniPhase f b T := by
+  induction b generalizing T with
+  | zero => rfl
+  | succ b ih =>
+    rw [nniPhase, AstralPro2.nniPhase, ih, bestNeighbor_eq]
+    rfl
+
+theorem greedyRound_eq (w : QuartetTree X → ℝ) (b : ℕ) (order : List X) :
+    greedyRound w b order = AstralPro2.greedyRound w b order := by
+  unfold greedyRound AstralPro2.greedyRound
+  rw [greedyTree_eq, nniPhase_eq, funext (quartetSupport_eq w)]
+  rfl
+
+theorem astralPro2_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ}
+    (orders : Fin r → List X) : astralPro2 w x₀ b orders = AstralPro2.astralPro2 w x₀ b orders := by
+  unfold astralPro2 AstralPro2.astralPro2
+  rw [finalTree_eq]
+  simp only [greedyRound_eq]
+
+theorem dynamicRepeats_eq (v : ℕ → ℝ) : dynamicRepeats v = AstralPro2.dynamicRepeats v := rfl
+
+theorem dynamicRounds_eq (v : ℕ → ℝ) : dynamicRounds v = AstralPro2.dynamicRounds v := rfl
+
+theorem astralPro2Dynamic_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) (orders : ℕ → List X) :
+    astralPro2Dynamic w x₀ b orders = AstralPro2.astralPro2Dynamic w x₀ b orders := by
+  unfold astralPro2Dynamic AstralPro2.astralPro2Dynamic
+  have hv : (fun r => quartetSupport w (astralPro2 w x₀ b fun j : Fin r => orders j)) =
+      fun r => Phylogenetics.quartetSupport w (AstralPro2.astralPro2 w x₀ b fun j : Fin r =>
+        orders j) :=
+    funext fun r => by rw [quartetSupport_eq, astralPro2_eq]
+  rw [hv, astralPro2_eq]
+  rfl
+
+omit [Fintype X] [DecidableEq X] in
+theorem tripartition_eq : Tripartition X = AstralPro2.Tripartition X := rfl
+
+theorem tripWeight_eq (w : QuartetTree X → ℝ) (q : Tripartition X) :
+    tripWeight w q = AstralPro2.tripWeight w q := tripartitionWeight_eq _ _ _ _
+
+theorem greedyQueries_eq (w : QuartetTree X → ℝ) (t : Finset X × Finset (Finset X))
+    (l : List X) : greedyQueries w t l = AstralPro2.greedyQueries w t l := by
+  induction l generalizing t with
+  | nil => rfl
+  | cons i rest ih =>
+    obtain ⟨C, R⟩ := t
+    rw [greedyQueries, AstralPro2.greedyQueries.eq_2 w, ih, placeBest_eq]
+    rfl
+
+theorem treeQueries_eq (x₀ : X) (T : Finset (Finset X)) :
+    treeQueries x₀ T = AstralPro2.treeQueries x₀ T := rfl
+
+theorem nniQueries_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) (T : Finset (Finset X)) :
+    nniQueries w x₀ b T = AstralPro2.nniQueries w x₀ b T := by
+  induction b generalizing T with
+  | zero => rfl
+  | succ b ih =>
+    rw [nniQueries, AstralPro2.nniQueries.eq_2 w, ih, funext (quartetSupport_eq w),
+      bestNeighbor_eq]
+    rfl
+
+theorem roundQueries_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) (l : List X) :
+    roundQueries w x₀ b l = AstralPro2.roundQueries w x₀ b l := by
+  cases l with
+  | nil => rfl
+  | cons x rest =>
+    rw [roundQueries, AstralPro2.roundQueries.eq_2 w, greedyQueries_eq, greedyTree_eq,
+      nniQueries_eq]
+    rfl
+
+theorem finalQueries_eq (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) :
+    finalQueries x₀ T = AstralPro2.finalQueries x₀ T := rfl
+
+theorem runQueries_eq (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ}
+    (orders : Fin r → List X) : runQueries w x₀ b orders = AstralPro2.runQueries w x₀ b orders := by
+  unfold runQueries AstralPro2.runQueries
+  simp only [roundQueries_eq, greedyRound_eq]
+  rfl
+
+end Search
+
+end AstralPro2Challenge
