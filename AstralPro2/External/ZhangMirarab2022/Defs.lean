@@ -17,8 +17,8 @@ combines the greedy trees of several rounds by a dynamic program over their trip
 constrained by nodes: a rooted node `(C, A)`, the cluster `C` with its child `A`, stands for the
 tripartition `A | C \ A | Cᶜ`.
 
-* `rootedNodes`, `IsNodeTree`, `nodeValue`, `nodeTrace`: the recursion over the allowed nodes and
-  its backtracking (`OptimalTreeDP`).
+* `rootedNodes`, `nodeValue`, `nodeTrace`: the recursion over the allowed nodes and its
+  backtracking (`OptimalTreeDP`).
 * `restrictWeight`: the weights restricted to the quartets on the species placed so far
   (Algorithm S1 scores `W(A ∩ L_G | B ∩ L_G | C ∩ L_G, G)`).
 * `place`, `placements`, `placementNodes`, `placeBest`: placing a species above a node of a rooted
@@ -49,14 +49,6 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 one of its children `A`. A binary node appears twice, once with each child. -/
 def rootedNodes (R : Finset (Finset X)) : Finset (Finset X × Finset X) :=
   R.biUnion fun U => (childClusters R U).image fun A => (U, A)
-
-/-- `R` is a binary rooted tree on the taxa `C`, given by its clusters, whose nodes all lie in the
-set of nodes `𝒩`. -/
-inductive IsNodeTree (𝒩 : Finset (Finset X × Finset X)) : Finset X → Finset (Finset X) → Prop
-  | leaf (x : X) : IsNodeTree 𝒩 {x} {{x}}
-  | node {A B : Finset X} {RA RB : Finset (Finset X)} (hA : (A ∪ B, A) ∈ 𝒩) (hB : (A ∪ B, B) ∈ 𝒩)
-      (hAB : Disjoint A B) (hRA : IsNodeTree 𝒩 A RA) (hRB : IsNodeTree 𝒩 B RB) :
-      IsNodeTree 𝒩 (A ∪ B) (insert (A ∪ B) (RA ∪ RB))
 
 /-- The allowed splits of `C`: the nonempty `A ⊂ C` such that `(C, A)` and `(C, C \ A)` are nodes of
 `𝒩`. -/
