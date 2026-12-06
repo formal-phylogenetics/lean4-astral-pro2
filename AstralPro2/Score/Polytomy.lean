@@ -32,7 +32,7 @@ namespace AstralPro2
 
 open Phylogenetics External.Zhang2020
 
-variable {S : Type*} [Fintype S] [DecidableEq S]
+variable {S : Type*} [DecidableEq S]
 
 /-- The resolution `H` of the gene tree `G`, with the tags of ASTRAL-Pro 2: a node of `H` is a
 speciation exactly when it is a node of `G` with two children in `G` tagged as speciation there;
@@ -177,7 +177,7 @@ end Refinement
 
 /-! ### The tags of a resolution -/
 
-omit [Fintype S] [DecidableEq S] in
+omit [DecidableEq S] in
 /-- A node of a resolution is a speciation exactly when it is a node of `G` with two children in
 `G` tagged as speciation in `G`. -/
 theorem resolveTags_isSpeciation_eq_true {G : GeneFamilyTree S} {H : Finset (Finset (Fin G.m))}
@@ -185,7 +185,6 @@ theorem resolveTags_isSpeciation_eq_true {G : GeneFamilyTree S} {H : Finset (Fin
       (U ∈ G.clusters ∧ #(childClusters G.clusters U) = 2) ∧ G.isSpeciation U = true := by
   simp [resolveTags]
 
-omit [Fintype S] in
 /-- The tags of a resolution satisfy Definition 1 of Zhang et al. 2020 when those of the binary
 nodes of `G` do. -/
 theorem isTagged_resolveTags {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters)
@@ -202,7 +201,6 @@ theorem isTagged_resolveTags {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters
   rw [hch] at hA hB
   exact htag U hUG h2 hs A hA B hB hAB
 
-omit [Fintype S] in
 /-- **The resolved nodes are ignored**: in a resolution of `G`, the LCA of any three gene copies of
 an SQ is a cluster of `G` with two children in `G`, and the same cluster in every resolution. -/
 theorem isSQ_resolveTags {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters)
@@ -333,7 +331,7 @@ theorem anchorLCA_resolveTags_eq {G : GeneFamilyTree S} (hG : IsHierarchy G.clus
     exact inter_subset_right
   have hR3 := three_le_card_sup_filter_image_inter hH₁ hQ.1
   obtain ⟨T, hTR, hT, hTeq⟩ := exists_card_eq_three_lca_eq hG hR3
-  have h2 := card_childClusters_lca_of_isSQ_resolveTags hG hQ (hTR.trans hRQ) hT
+  have h2 := card_childClusters_lca_of_isSQ_resolveTags hG hsub₁ hQ (hTR.trans hRQ) hT
   rw [hTeq] at h2
   have hRne := card_pos.1 (by omega : 0 < #(((H₁.image (· ∩ Q)).filter
     fun P => 2 ≤ P.card ∧ P.card ≤ 3).sup id))
