@@ -9,8 +9,8 @@ terms, what ASTRAL-Pro 2's claims use:
 
 | Source | Lean | Status |
 | --- | --- | --- |
-| Definitions 1-5: tagged gene family trees, speciation-driven quartets (SQs), the anchor LCA `ψ_G(Q)`, equivalent SQs, the per-locus quartet score `q(S, G)` | `External.Zhang2020.GeneFamilyTree`, `.IsTagged`, `.IsSQ`, `.anchors`, `.anchorLCA`, `.Equivalent`, `.Matches`, `.perLocusScore`, `perLocusScoreTotal` | definitions |
-| Proposition 1: equivalent SQs have the same topology, mapped to species | `External.Zhang2020.Proposition1` (a statement) | assumed: a named hypothesis of the statements whose proofs use it |
+| Definitions 1-5: tagged gene family trees, speciation-driven quartets (SQs), the anchor LCA `ψ_G(Q)`, equivalent SQs, the per-locus quartet score `q(S, G)` | [`External.Zhang2020.GeneFamilyTree`](Defs.lean#L49), `.IsTagged`, `.IsSQ`, `.anchors`, `.anchorLCA`, `.Equivalent`, `.Matches`, `.perLocusScore`, [`perLocusScoreTotal`](../../../palomar/AstralPro2/Challenge.lean#L280) | definitions |
+| Proposition 1: equivalent SQs have the same topology, mapped to species | [`External.Zhang2020.Proposition1`](Defs.lean#L132) (a statement) | assumed: a named hypothesis of the statements whose proofs use it |
 
 A gene family tree is given by its clusters on the gene copies `Fin m` (the paper's
 `ℒ_G = {1, …, m_G}`), with the species `α_G` of each copy and the tag of each node. The topology of a

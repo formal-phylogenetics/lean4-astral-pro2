@@ -1,0 +1,167 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "ASTRAL-Pro 2: ultrafast species tree reconstruction from multi-copy gene family trees"
+  description: >-
+    A formalization of C. Zhang and S. Mirarab, "ASTRAL-Pro 2: ultrafast species tree
+    reconstruction from multi-copy gene family trees", Bioinformatics 38(21) (2022) 4949-4950.
+    ASTRAL-Pro 2 estimates a species tree from gene family trees, in which a species may have
+    several gene copies, by maximizing ASTRAL-Pro's per-locus quartet score with wASTRAL's
+    placement-based search: species placed one by one at their best place, nearest-neighbor
+    interchanges, and a dynamic program over the internal nodes of the greedy trees.
+
+
+    Proved: on single-copy gene trees with only speciations the per-locus score is ASTRAL's
+    quartet score; ASTRAL's dynamic program with the per-locus weights computes ASTRAL-Pro's
+    objective exactly; a run reads the weights of a number of tripartitions that does not depend on
+    the gene trees, each a sum over the gene trees, so its work is linear in their number; each
+    placement maximizes the per-locus score; the interchanges improve it; the output is optimal
+    among the binary trees whose internal nodes are those of the greedy trees, for greedy trees
+    built in any way; the dynamic number of rounds settles on 8 to 24; placing taxa onto a backbone
+    keeps it; and the per-locus score does not depend on how polytomies are resolved when every
+    node of the resolution is tagged as a duplication. The formalization is conditional on three
+    results of the methods it builds on, named hypotheses of the statements that use them:
+    Proposition 1 of ASTRAL-Pro, and Theorem 3 and the final dynamic program of wASTRAL.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS"]
+  msc2020: ["92D15", "68W40", "05C05"]
+
+sources:
+  - title: "ASTRAL-Pro 2: ultrafast species tree reconstruction from multi-copy gene family trees"
+    authors:
+      - "Chao Zhang"
+      - "Siavash Mirarab"
+    id: "doi:10.1093/bioinformatics/btac620"
+    type: "article"
+    location: "Bioinformatics 38(21) (2022) 4949-4950, https://doi.org/10.1093/bioinformatics/btac620"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "ASTRAL-Pro: quartet-based species-tree inference despite paralogy"
+    authors:
+      - "Chao Zhang"
+      - "Celine Scornavacca"
+      - "Erin K. Molloy"
+      - "Siavash Mirarab"
+    type: "article"
+    location: "Mol. Biol. Evol. 37(11) (2020) 3292-3307, https://doi.org/10.1093/molbev/msaa139"
+    relationship: "background"
+    note: "Definitions 1 to 5 (tagged gene trees, speciation-driven quartets, the anchor LCA, the per-locus quartet score), restated in AstralPro2/External/Zhang2020, and Proposition 1, a named hypothesis: its formalization, lean4-astral-pro, proves it."
+  - title: "Weighting by gene tree uncertainty improves accuracy of quartet-based species trees"
+    authors:
+      - "Chao Zhang"
+      - "Siavash Mirarab"
+    type: "article"
+    location: "Mol. Biol. Evol. 39(12) (2022) msac215, https://doi.org/10.1093/molbev/msac215"
+    relationship: "background"
+    note: "The placement-based search that ASTRAL-Pro 2 adopts (Supplementary Algorithms S1 and S2), restated in AstralPro2/External/ZhangMirarab2022, with Theorem 3 and the correctness of the final dynamic program as named hypotheses: its formalization, lean4-wastral, proves them."
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "builds-on"
+    note: "Trees, quartet trees and the quartet score, ASTRAL's dynamic program over bipartitions (Phylogenetics.Tree.AstralDP), vertex partitions of unrooted trees."
+  - id: "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
+    relationship: "builds-on"
+    note: "The hub of species tree estimation, required by the collection's conventions."
+
+status:
+  scope: >-
+    Every mathematical claim of the paper's Sections 1 and 2 is formalized and proved, conditional
+    on Proposition 1 of ASTRAL-Pro and on Theorem 3 and the final dynamic program of wASTRAL,
+    which their own formalizations prove. The paper gives no proofs and its Supplementary Material
+    was not available, so the proofs are the formalization's own. Running time is measured by the
+    tripartitions whose weights a run reads; the cost of one weight is not modelled. The
+    experiments and implementation features are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.337 (VS Code extension, Claude Agent SDK)"
+      tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that proved separate modules in parallel, reviewed the statements, surveyed the literature and checked the report."
+      cost:
+        wall_time: "COST-WALL"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "One prompt asking to formalize ASTRAL-Pro 2 while other sessions formalized the earlier ASTRAL papers, with every decision left to the agent; coordination with those sessions on which repository proves each cited result."
+  spend_usd: "not tracked"
+  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. An agent other than their writer reviewed the statements against the paper before the proofs, and checked the report afterwards. Details: docs/AstralPro2/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Statements (docs/AstralPro2/REPORT.md, Sections 3, 4 and 6): the score of a tree on the species
+    placed so far counts the classes of speciation-driven quartets on those species, with the tags
+    of the whole gene tree (E2); the final step constrains the internal nodes of the output, as step
+    (iv) says, not its bipartitions (E3); polytomies are resolved with every node of the
+    resolution, the polytomy included, tagged as duplication, as ASTER does (E4); the running time
+    is measured by the tripartitions a run reads (E1). Proofs: the paper gives none; the proofs are
+    the formalization's own. Readings: rooted trees as clusters and unrooted trees as split
+    families; gene family trees on the gene copies Fin m; placements above every node of a rooted
+    tree; the final dynamic program rooted at a taxon; the random orders and the budget of
+    interchanges as parameters, each interchange to a best-scoring neighbor; the rooting and
+    tagging of gene trees taken as given.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05, before the proofs: every statement against the paper and its sources"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05: the audit report's findings, readings and account of the literature against the sources"
+  notes: "No human has reviewed the formalization. The Challenge is compared to the Solution by Comparator."
+
+alignment:
+  namespace: "AstralPro2Challenge"
+  statements:
+    - source: "Section 1: the per-locus score extends the quartet score"
+      lean: "AstralPro2Challenge.section1_extends"
+      module: "AstralPro2.Challenge"
+      status: "proved"
+      note: "On a gene tree with one copy per species, given by a hierarchy, and only speciations, the per-locus score is the number of quartets whose topology the tree displays, and ASTRAL's quartet score."
+    - source: "Section 1: running time linear in the number of genes"
+      lean: "AstralPro2Challenge.section1_linear"
+      module: "AstralPro2.Challenge"
+      status: "conditional"
+      note: "Given wASTRAL's Theorem 3: at most 1000 r (b + 2) n^4 tripartitions read, the output determined by their weights, each a sum over the gene trees."
+    - source: "Section 2, step (i): placement"
+      lean: "AstralPro2Challenge.section2_place"
+      module: "AstralPro2.Challenge"
+      status: "conditional"
+      note: "Given ASTRAL-Pro's Proposition 1 and wASTRAL's Theorem 3: the placement step returns a placement of largest per-locus score."
+    - source: "Section 2, step (ii): nearest-neighbor interchanges"
+      lean: "AstralPro2Challenge.section2_nni"
+      module: "AstralPro2.Challenge"
+      status: "conditional"
+      note: "Given ASTRAL-Pro's Proposition 1: at most b moves, each increasing the per-locus score, ending on a binary tree, at a local optimum if they stop early."
+    - source: "Section 2, steps (iii) and (iv): the final tree"
+      lean: "AstralPro2Challenge.section2_dp"
+      module: "AstralPro2.Challenge"
+      status: "conditional"
+      note: "Given ASTRAL-Pro's Proposition 1 and wASTRAL's results: a binary tree whose internal nodes are those of the greedy trees, of largest per-locus score among such trees."
+    - source: "Section 2, steps (i) and (iv): greedy trees built in any way"
+      lean: "AstralPro2Challenge.section2_final"
+      module: "AstralPro2.Challenge"
+      status: "conditional"
+      note: "The same for any binary greedy trees, the divide-and-conquer variant included."
+    - source: "Section 2, feature (ii): the dynamic number of rounds"
+      lean: "AstralPro2Challenge.section2_dynamic"
+      module: "AstralPro2.Challenge"
+      status: "conditional"
+      note: "From 8 to 24 rounds; never below fewer rounds or a greedy tree used; stops early only without improvement."
+    - source: "Section 2, feature (iii): backbones"
+      lean: "AstralPro2Challenge.section2_backbone"
+      module: "AstralPro2.Challenge"
+      status: "conditional"
+      note: "Given wASTRAL's Theorem 3: the backbone is kept, and at most 4 n^2 weights are read per species added."
+    - source: "Section 2, feature (iv): polytomies"
+      lean: "AstralPro2Challenge.section2_polytomy"
+      module: "AstralPro2.Challenge"
+      status: "proved"
+      note: "Every binary resolution, tagged as ASTRAL-Pro 2 does, has the same per-locus score."

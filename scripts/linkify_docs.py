@@ -39,13 +39,12 @@ from pathlib import Path
 
 # ---- configuration -------------------------------------------------------------------------
 # The Markdown documents to process.
-DOCS = ['README.md', 'docs/Astral/REPORT.md', 'docs/Astral/CREDITS.md',
-        'Astral/Basic/README.md', 'Astral/External/README.md',
-        'Astral/External/Degnan2013/README.md', 'Astral/External/LafondScornavacca2019/README.md',
-        'Astral/External/GalilMegiddo1977/README.md']
+DOCS = ['README.md', 'docs/AstralPro2/REPORT.md', 'docs/AstralPro2/CREDITS.md',
+        'AstralPro2/Basic/README.md', 'AstralPro2/External/README.md',
+        'AstralPro2/External/Zhang2020/README.md', 'AstralPro2/External/ZhangMirarab2022/README.md']
 # Namespaces in which the documents name declarations without their prefix, most specific last:
 # the paper's library, then its Challenge.
-NAMESPACES = ['Astral', 'AstralChallenge']
+NAMESPACES = ['AstralPro2', 'AstralPro2Challenge']
 # With several papers in one repository (references/multi-paper.md): the namespaces of the documents
 # in each top-level directory, tried before `NAMESPACES`, so that a short name in a paper's documents
 # names that paper's declaration; the first namespace that declares a name wins, and the longest
@@ -57,26 +56,26 @@ NAMESPACES_BY_DIR = {}
 # `PaperName.Basic.…`) and the Challenge and the Solution (`PaperName.Challenge`,
 # `PaperName.Solution`). With several papers, the project's root and every paper's name (the root
 # of its Challenge and Solution): ('ProjectName', 'PaperA', 'PaperB').
-MODULE_ROOTS = ('Astral',)
+MODULE_ROOTS = ('AstralPro2',)
 # The module whose declarations win when a name is declared in several modules: the Challenge,
 # whose theorems the Solution restates. With several papers, a tuple of modules, one per paper
 # (each Challenge repeats its own paper's definitions): ('PaperA.Challenge', 'PaperB.Challenge').
 # In a package with Palomar entries, the library's definitions first, then the Challenges; the
 # first module of the tuple that declares a name wins.
-PREFERRED_MODULE = 'Astral.Challenge'
+PREFERRED_MODULE = 'AstralPro2.Challenge'
 # The source directory of each module root whose `lean_lib` has a `srcDir` other than the
 # repository root: the Challenges and Solutions are in `palomar/`. With several papers, one entry
 # per paper: {'PaperA': 'palomar', 'PaperB': 'palomar'}. A root can have modules in both places
 # (with one paper, `PaperName.Challenge` in `palomar/` and `PaperName.Main` at the root): a module
 # is looked for in its root's source directory first, then at the repository root.
-SOURCE_DIRS = {'Astral': 'palomar'}
+SOURCE_DIRS = {'AstralPro2': 'palomar'}
 # Directories, besides the document's own and the repository root, against which the paths in the
 # documents of a given directory are resolved: a code span `REPORT.md` in the README names
 # `docs/PaperName/REPORT.md`, and `Challenge.lean` names `palomar/PaperName/Challenge.lean`. With
 # several papers, give each paper's document directory its own Palomar directory, and the umbrella
 # README none: {'': ['.github/workflows'], 'docs/PaperA': ['palomar/PaperA'], …}.
-PATH_BASES = {'': ['.github/workflows', 'docs/Astral', 'palomar/Astral'],
-              'docs/Astral': ['palomar/Astral']}
+PATH_BASES = {'': ['.github/workflows', 'docs/AstralPro2', 'palomar/AstralPro2'],
+              'docs/AstralPro2': ['palomar/AstralPro2']}
 # Paths that are never linked, whether or not git ignores them: the working notes, which are not
 # published. Any other path that git ignores is not linked either.
 PRIVATE = ('notes',)
@@ -88,8 +87,6 @@ PRIVATE = ('notes',)
 LIBRARIES = {
     'Phylogenetics': 'https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/',
     'PhyloSpeciesTree': 'https://github.com/formal-phylogenetics/lean4-phylo-species-tree/blob/',
-    'Allman2011': 'https://github.com/formal-phylogenetics/lean4-allman2011/blob/',
-    'Complexity': 'https://github.com/vltanh/lean4-complexity/blob/',
 }
 # ---------------------------------------------------------------------------------------------
 
