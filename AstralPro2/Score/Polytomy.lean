@@ -185,6 +185,7 @@ theorem resolveTags_isSpeciation_eq_true {G : GeneFamilyTree S} {H : Finset (Fin
       (U ∈ G.clusters ∧ #(childClusters G.clusters U) = 2) ∧ G.isSpeciation U = true := by
   simp [resolveTags]
 
+omit [Fintype S] in
 /-- The tags of a resolution satisfy Definition 1 of Zhang et al. 2020 when those of the binary
 nodes of `G` do. -/
 theorem isTagged_resolveTags {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters)
@@ -201,10 +202,11 @@ theorem isTagged_resolveTags {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters
   rw [hch] at hA hB
   exact htag U hUG h2 hs A hA B hB hAB
 
+omit [Fintype S] in
 /-- **The resolved nodes are ignored**: in a resolution of `G`, the LCA of any three gene copies of
 an SQ is a cluster of `G` with two children in `G`, and the same cluster in every resolution. -/
 theorem isSQ_resolveTags {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters)
-    {H : Finset (Finset (Fin G.m))} (hH : IsBinaryHierarchy H) (hsub : G.clusters ⊆ H)
+    {H : Finset (Finset (Fin G.m))} (hsub : G.clusters ⊆ H)
     {Q : Finset (Fin G.m)} (hQ : (resolveTags G H).IsSQ Q) {T : Finset (Fin G.m)} (hTQ : T ⊆ Q)
     (hT : T.card = 3) :
     lca H T ∈ G.clusters ∧ (childClusters G.clusters (lca H T)).card = 2 ∧
@@ -222,7 +224,7 @@ theorem card_childClusters_lca_of_isSQ_resolveTags {G : GeneFamilyTree S}
     (hsub : G.clusters ⊆ H) {Q : Finset (Fin G.m)} (hQ : (resolveTags G H).IsSQ Q)
     {T : Finset (Fin G.m)} (hTQ : T ⊆ Q) (hT : T.card = 3) :
     #(childClusters G.clusters (lca G.clusters T)) = 2 := by
-  obtain ⟨-, h2, heq⟩ := isSQ_resolveTags hG hH hsub hQ hTQ hT
+  obtain ⟨-, h2, heq⟩ := isSQ_resolveTags hG hsub hQ hTQ hT
   rwa [← heq]
 
 /-- An SQ of a resolution `H₁` of `G` is an SQ of any other resolution `H₂`: the LCAs of its
@@ -233,7 +235,7 @@ theorem isSQ_resolveTags_of_isSQ {G : GeneFamilyTree S} (hG : IsHierarchy G.clus
     (hQ : (resolveTags G H₁).IsSQ Q) : (resolveTags G H₂).IsSQ Q := by
   refine ⟨hQ.1, hQ.2.1, fun (T : Finset (Fin G.m)) hTQ (hT : #T = 3) => ?_⟩
   have hTne : T.Nonempty := card_pos.1 (by omega)
-  obtain ⟨-, h2, heq⟩ := isSQ_resolveTags hG hH₁ hsub₁ hQ hTQ hT
+  obtain ⟨-, h2, heq⟩ := isSQ_resolveTags hG hsub₁ hQ hTQ hT
   rw [heq] at h2
   have e : lca H₂ T = lca H₁ T := by
     rw [lca_eq_lca_of_card_childClusters_eq_two hG hH₂ hsub₂ hTne h2, ← heq]
@@ -257,7 +259,7 @@ theorem mem_image_inter_of_isSQ_resolveTags {G : GeneFamilyTree S} (hG : IsHiera
     have hyU : y ∉ U := fun h => hyP (mem_inter.2 ⟨h, hyQ⟩)
     have hTQ : insert y (U ∩ Q) ⊆ Q := insert_subset hyQ inter_subset_right
     have hT : #(insert y (U ∩ Q)) = 3 := by rw [card_insert_of_notMem hyP, hP]
-    obtain ⟨hWG, h2W, hWeq⟩ := isSQ_resolveTags hG hH₁ hsub₁ hQ hTQ hT
+    obtain ⟨hWG, h2W, hWeq⟩ := isSQ_resolveTags hG hsub₁ hQ hTQ hT
     have hPW : lca G.clusters (U ∩ Q) = lca H₁ (insert y (U ∩ Q)) := by
       rw [hWeq]
       exact Subset.antisymm (lca_mono _ (subset_insert _ _))
@@ -275,7 +277,7 @@ theorem mem_image_inter_of_isSQ_resolveTags {G : GeneFamilyTree S} (hG : IsHiera
       rw [← hPW]
       exact lca_subset hCG.1 (inter_subset_left.trans hUC)
     · exact hyU (h hyW)
-  · obtain ⟨-, -, heq⟩ := isSQ_resolveTags hG hH₁ hsub₁ hQ inter_subset_right hP
+  · obtain ⟨-, -, heq⟩ := isSQ_resolveTags hG hsub₁ hQ inter_subset_right hP
     rw [← heq]
     exact inter_subset_inter (lca_subset hU inter_subset_left) Subset.rfl
 
@@ -331,7 +333,7 @@ theorem anchorLCA_resolveTags_eq {G : GeneFamilyTree S} (hG : IsHierarchy G.clus
     exact inter_subset_right
   have hR3 := three_le_card_sup_filter_image_inter hH₁ hQ.1
   obtain ⟨T, hTR, hT, hTeq⟩ := exists_card_eq_three_lca_eq hG hR3
-  have h2 := card_childClusters_lca_of_isSQ_resolveTags hG hH₁ hsub₁ hQ (hTR.trans hRQ) hT
+  have h2 := card_childClusters_lca_of_isSQ_resolveTags hG hsub₁ hQ (hTR.trans hRQ) hT
   rw [hTeq] at h2
   have hRne := card_pos.1 (by omega : 0 < #(((H₁.image (· ∩ Q)).filter
     fun P => 2 ≤ P.card ∧ P.card ≤ 3).sup id))

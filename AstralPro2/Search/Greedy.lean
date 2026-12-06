@@ -247,6 +247,7 @@ theorem restrictTo_place_of_notMem {R : Finset (Finset X)} {U : Finset X} (hU : 
   · rintro ⟨⟨V, hV, rfl⟩, hne⟩
     exact ⟨⟨_, Or.inr (Or.inr ⟨V, hV, rfl⟩), key V⟩, hne⟩
 
+omit [Fintype X] in
 /-- A placement of `i ∉ C` on a tree on `C`, restricted to `C`, is the tree. -/
 theorem restrictTo_place {𝒞 : Finset (Finset X)} {C : Finset X} {R : Finset (Finset X)}
     (hR : IsBinaryClusterTree 𝒞 C R) {i : X} (hi : i ∉ C) {U : Finset X} (hU : U ∈ R) :
