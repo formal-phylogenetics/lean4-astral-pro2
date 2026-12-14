@@ -1,8 +1,9 @@
 # The routes of the claims of ASTRAL-Pro 2 (Zhang, Mirarab, Bioinformatics 38(21) 2022, 4949-4950), and of the results
 # of other works that they use. Columns: label, environment, the paper proves it (1/0), results used.
-# The paper is a two-page Applications Note with no TeX source and no proofs; its Supplementary Material, which
-# details the algorithm, is not available here. Every label is assigned here and appears in the docstrings of the
-# Lean results: sec1: and sec2: for the claims of Sections 1 and 2, feat: for the new features of Section 2.
+# The paper is a two-page Applications Note with no TeX source and no proofs; its Supplementary Material details the
+# algorithm, with no proofs either. Every label is assigned here and appears in the docstrings of the Lean results:
+# sec1: and sec2: for the claims of Sections 1 and 2, feat: for the new features of Section 2, supp: for the claims of
+# the Supplementary Material.
 # The results used are those on which the paper's text rests: ASTRAL-Pro's per-locus quartet score (Zhang et al.
 # 2020; labels astral-pro:, its repository's id) and the search of wASTRAL (Zhang, Mirarab 2022; labels wastral:),
 # which ASTRAL-Pro 2 adopts.
@@ -12,6 +13,8 @@ astral-pro:def3	definition	0
 astral-pro:def4	definition	0
 astral-pro:def5	definition	0
 astral-pro:prop1	proposition	0
+astral-pro:lemma2	lemma	0
+astral-pro:lemma4	lemma	0
 wastral:thm:3	theorem	0
 wastral:dp	claim	0
 sec1:extends	claim	0	astral-pro:def5
@@ -24,3 +27,9 @@ feat:dynamic-r	claim	0	sec2:dp
 feat:backbone	claim	0	wastral:thm:3
 feat:polytomy	claim	0	astral-pro:def5
 sec2:dac	claim	0	astral-pro:prop1	wastral:dp
+supp:rounds	claim	0	sec2:dp
+supp:counters	claim	0	astral-pro:lemma2	astral-pro:lemma4
+supp:counters-printed	claim	0	astral-pro:lemma2	astral-pro:lemma4
+supp:supertree	claim	0	wastral:thm:3
+supp:twostep	claim	0	wastral:thm:3	wastral:dp
+supp:overall	claim	0	astral-pro:prop1	wastral:thm:3	wastral:dp

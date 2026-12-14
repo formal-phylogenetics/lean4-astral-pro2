@@ -12,7 +12,9 @@ public meta import Lean.DocString
 import all AstralPro2.Bridge
 import all AstralPro2.Defs
 import all AstralPro2.External.Zhang2020.Defs
+import all AstralPro2.External.Zhang2020.Lemma4
 import all AstralPro2.External.ZhangMirarab2022.Defs
+import all AstralPro2.Score.Counters
 import all AstralPro2.Score.Polytomy
 import all AstralPro2.Score.SingleCopy
 import all AstralPro2.Score.Total
@@ -21,8 +23,13 @@ import all AstralPro2.Search.Algorithm
 import all AstralPro2.Search.Cost
 import all AstralPro2.Search.Greedy
 import all AstralPro2.Search.NNI
+import all AstralPro2.Search.Overall
+import all AstralPro2.Search.Subtype
+import all AstralPro2.Search.Supertree
+import all AstralPro2.Search.TwoStep
 import all AstralPro2.Section1
 import all AstralPro2.Section2
+import all AstralPro2.Supplement
 import all AstralPro2.Solution
 import all Phylogenetics
 import all Phylogenetics.Coalescent.Absorption
@@ -210,6 +217,11 @@ meta def paperResults : List (String × Name) :=
    ("Feature (ii), r, Supplementary rule", ``AstralPro2.section2_dynamicTree),
    ("Feature (iii), backbone", ``AstralPro2.section2_backbone),
    ("Feature (iv), polytomies", ``AstralPro2.section2_polytomy),
+   ("Supp, Algorithm S1, counters", ``AstralPro2.supplement_counters),
+   ("Supp, Algorithm S1, line 7 as printed", ``AstralPro2.supplement_countersPrinted),
+   ("Supp, two-step, super-tree", ``AstralPro2.supplement_supertree),
+   ("Supp, two-step, binary", ``AstralPro2.supplement_twoStep),
+   ("Supp, overall algorithm", ``AstralPro2.supplement_overall),
    ("Score as quartet score", ``AstralPro2.perLocusScoreTotalOn_eq),
    ("Single copy, ASTRAL's score", ``AstralPro2.perLocusScore_singleCopy_eq_quartetSupport),
    ("NNI keeps binary trees", ``AstralPro2.IsBinaryTree.nniMove),
@@ -226,7 +238,10 @@ meta def solutionResults : List Name :=
    ``AstralPro2Challenge.section2_place, ``AstralPro2Challenge.section2_nni,
    ``AstralPro2Challenge.section2_dp, ``AstralPro2Challenge.section2_final,
    ``AstralPro2Challenge.section2_dynamic, ``AstralPro2Challenge.section2_dynamicTree,
-   ``AstralPro2Challenge.section2_backbone, ``AstralPro2Challenge.section2_polytomy]
+   ``AstralPro2Challenge.section2_backbone, ``AstralPro2Challenge.section2_polytomy,
+   ``AstralPro2Challenge.supplement_counters, ``AstralPro2Challenge.supplement_countersPrinted,
+   ``AstralPro2Challenge.supplement_supertree, ``AstralPro2Challenge.supplement_twoStep,
+   ``AstralPro2Challenge.supplement_overall]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

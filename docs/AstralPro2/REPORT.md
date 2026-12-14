@@ -3,25 +3,31 @@
 Paper: Chao Zhang, Siavash Mirarab, *ASTRAL-Pro 2: ultrafast species tree reconstruction from
 multi-copy gene family trees*, Bioinformatics 38(21) (2022), 4949-4950,
 [doi:10.1093/bioinformatics/btac620](https://doi.org/10.1093/bioinformatics/btac620), an
-Applications Note. The audit was made against the published text; the paper has no arXiv or bioRxiv
-version and no TeX source. Its Supplementary Material, which details the algorithm, was not
-available to the audit (Section 9). Labels such as `sec2:dp` are assigned by the formalization,
-since the paper numbers no result.
+Applications Note, and its Supplementary Material (three pages: Figures S1 and S2, the data sets,
+Algorithm S1 and the optimization algorithm). The audit was made against the published texts; the
+paper has no arXiv or bioRxiv version and no TeX source. Labels such as `sec2:dp` and `supp:supertree`
+are assigned by the formalization, since neither text numbers its results.
 
 Status of the formalization:
 
 - Every mathematical claim of the paper's two sections is stated and proved: the per-locus quartet
   score as ASTRAL's quartet score on single-copy gene trees, the exactness of ASTRAL-Pro's
   objective, the work linear in the number of genes, the placement step, the nearest-neighbor
-  interchanges, the final step over the greedy trees (also for greedy trees built in any way, which
-  covers the divide-and-conquer variant), the dynamic number of rounds, backbones and polytomies.
+  interchanges, the final step over the greedy trees (also for greedy trees built in any way), the
+  dynamic number of rounds, backbones and polytomies.
+- So is the algorithm of the Supplementary Material: the counters of Algorithm S1, which compute
+  ASTRAL-Pro's weights once a term of its line 7 is removed (E5), and not as printed; the
+  interchanges as first-improvement moves; the two-step greedy search for at least `100` species,
+  with the claim that its partition trees define a unique super-tree; and the overall algorithm,
+  with its rule for the number of rounds (E7).
 - The formalization is conditional. Results of the earlier papers of the ASTRAL family are named
   hypotheses of the statements whose proofs use them: Proposition 1 of ASTRAL-Pro (Zhang et al.
   2020), and Theorem 3 and the correctness of the final dynamic program of wASTRAL (Zhang, Mirarab
   2022). Each belongs to the formalization of its own paper, lean4-astral-pro or lean4-wastral,
   which are in progress; once that repository proves it and is published, this one requires it and
-  the hypothesis goes (Section 2). The single-copy and polytomy results assume nothing; the
-  statement on the interchanges uses Proposition 1, and that on backbones Theorem 3.
+  the hypothesis goes (Section 2). The single-copy, polytomy and counter results assume nothing;
+  the statement on the interchanges uses Proposition 1, that on backbones Theorem 3, and those on
+  the two-step search wASTRAL's results also for the trees on the species of a backbone.
 - `lake build` succeeds with no `sorry` outside the Challenge, no `axiom` and no `native_decide`.
   [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of the library depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext),
   [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound), and lists the assumed results that each claim uses
@@ -29,20 +35,20 @@ Status of the formalization:
 - The Challenge, [`palomar/AstralPro2/Challenge.lean`](../../palomar/AstralPro2/Challenge.lean), states the paper's claims in Mathlib's
   vocabulary; the Solution proves them from the library through [`AstralPro2.Bridge`](../../AstralPro2/Bridge.lean), and
   Comparator accepts it, with the NanoDa and Lean kernels.
-- The statements are the paper's, read as Section 6 says. The paper gives no proofs, so every
-  proof is the formalization's own (Section 7).
+- The statements are the paper's and its Supplementary Material's, read as Section 6 says. Neither
+  gives proofs, so every proof is the formalization's own (Section 7).
 
 ## 1. Summary
 
 | Kind | Findings |
 | --- | --- |
-| Errors | none |
-| Imprecise or inconsistent claims | E1: "from quadratic to linear": ASTRAL-Pro's proven bound (its Claim 3) is super-quadratic in the number of genes, and "quadratic" describes the observed growth; the linear growth of ASTRAL-Pro 2 is proved. E3: step (iv) constrains the internal nodes of the output, feature (ii) speaks of bipartitions. |
-| Gaps | E2: the score of a tree on the species placed so far is not defined. E4: "it tags resolved nodes as duplication and hence ignores them" holds only if every node of the resolution, the polytomy itself included, is tagged as duplication; under narrower readings of "resolved nodes" the score depends on the random resolution. |
+| Errors | E5: in the Supplementary Material, Algorithm S1's line 7 has a term that counts the balanced quartet classes at a second tripartition, so the counter is not ASTRAL-Pro's `w_pro`, which the caption says it computes; ASTER's code omits the term, and without it the claim holds. |
+| Imprecise or inconsistent claims | E1: "from quadratic to linear": ASTRAL-Pro's proven bound (its Claim 3) is super-quadratic in the number of genes, and "quadratic" describes the observed growth; the linear growth of ASTRAL-Pro 2 is proved. E3: step (iv) constrains the internal nodes of the output, feature (ii) speaks of bipartitions; the Supplementary Material settles on the nodes. E7: the main text stops adding rounds when the score does not improve, the Supplementary Material when the tree does not change. |
+| Gaps | E2: the main text does not define the score of a tree on the species placed so far; the Supplementary Material does. E4: "it tags resolved nodes as duplication and hence ignores them" holds only if every node of the resolution, the polytomy itself included, is tagged as duplication; under narrower readings of "resolved nodes" the score depends on the random resolution. E6: the interchanges examine "all previously unexplored branches", which is undefined, and under one reading they can stop before "no improvement is possible". |
 | Missing hypotheses | none; E4's reading is stated in the formalization. |
 | Redundant hypotheses | none in the paper; the formalization's single-copy count holds for any gene tree (Section 5). |
-| Typos | E5: a reference's arXiv number, and minor slips of wording and of a figure. |
-| Use of cited results | ASTRAL-Pro's per-locus score: correct. wASTRAL's search: correct as far as the formalization can check; adopting it for the per-locus score needs that score to be a weighted quartet score, which the paper leaves implicit and which holds by ASTRAL-Pro's Proposition 1, and counters that compute the per-locus weights, which are in the unread Supplementary Material (Section 2). |
+| Typos | E8: a reference's arXiv number, minor slips of wording and of a figure, and in the Supplementary Material a procedure's name and slips of wording. |
+| Use of cited results | ASTRAL-Pro's per-locus score and its Lemma 4: correct, but for Algorithm S1's line 7 (E5). wASTRAL's search: correct as far as the formalization can check; adopting it for the per-locus score needs that score to be a weighted quartet score, which the paper leaves implicit and which holds by ASTRAL-Pro's Proposition 1, and counters that compute the per-locus weights, which Algorithm S1 gives once corrected (Section 2). |
 
 ## 2. Results from prior work and how the paper uses them
 
@@ -59,18 +65,24 @@ definitions of the two sources in their own terms and the statements of the assu
 | Theorem 3: the placement step returns a placement of largest score | Section 2, step (i): "add species one-by-one ... at a place maximizing the per-locus quartet score" | Zhang, Mirarab 2022 (wASTRAL), Theorem 3 and Supplementary Algorithm S1 | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132) | wASTRAL's result, which lean4-wastral, in progress, is to prove for any quartet weights. |
 | The final dynamic program computes an optimal tree restricted to the tripartitions of the greedy trees | Section 2, step (iv) | Zhang, Mirarab 2022 (wASTRAL), "Dynamic Programming" and Supplementary Algorithm S2 | [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) | wASTRAL's result, which lean4-wastral, in progress, is to prove. |
 
-Each hypothesis was checked against its source. [`Proposition1`](../../palomar/AstralPro2/Challenge.lean#L285) states that the cherries of two
+The two-step greedy search of the Supplementary Material builds its backbone with the default
+search on the backbone's species and runs interchanges on trees on part of the species; the
+formalization runs them on trees over the subtype of those species, so the statements on it take
+Theorem 3 and the correctness of the final dynamic program also at these subtypes. They are the same
+results, for any finite set of species.
+
+Each hypothesis was checked against its source. [`Proposition1`](../../palomar/AstralPro2/Challenge.lean#L348) states that the cherries of two
 equivalent SQs give the same split of their four species, the unrooted form of "Ω(G↾Q₁) and
 Ω(G↾Q₂) are isomorphic", and all the per-locus score needs; it follows from ASTRAL-Pro's
-Proposition 1, whose supplementary proof a corrigendum corrects (Section 10). [`Theorem3`](../../palomar/AstralPro2/Challenge.lean#L410) is the half
+Proposition 1, whose supplementary proof a corrigendum corrects (Section 10). [`Theorem3`](../../palomar/AstralPro2/Challenge.lean#L693) is the half
 of the source's Theorem 3 that does not depend on the weights, for any real weights in place of the
 source's: the dynamic program over the nodes of all placements returns a placement of largest score.
 The source proves its theorem for its own weights, computed by counters (its Figure 6, Table S1 and
-Propositions 5 to 7), which [`Theorem3`](../../palomar/AstralPro2/Challenge.lean#L410) replaces by exact weights. It is true: a rooted tree whose
+Propositions 5 to 7), which [`Theorem3`](../../palomar/AstralPro2/Challenge.lean#L693) replaces by exact weights. It is true: a rooted tree whose
 nodes are nodes of placements has, restricted to the species placed, only clusters of the tree
 being extended, so it is a placement, and the sum of the weights of its nodes is twice its score
 for the restricted weights. It also states that the output is one of the placements, which the
-source's Algorithm S1 returns ("edge of S onto which i is added to get O"). [`DynamicProgram`](../../palomar/AstralPro2/Challenge.lean#L435) is
+source's Algorithm S1 returns ("edge of S onto which i is added to get O"). [`DynamicProgram`](../../palomar/AstralPro2/Challenge.lean#L718) is
 ASTRAL's recursion over the nodes of the greedy trees, all rooted at one taxon, and follows
 ASTRAL-Pro 2's wording of the constraint (Section 6); it is true for the same reason as ASTRAL's
 Theorem 1, the rootings of the trees allowed by the constraint being exactly the trees the
@@ -82,7 +94,7 @@ recursion ranges over. So the conditional theorems are not vacuous.
 | --- | --- | --- |
 | ASTRAL's dynamic program over bipartitions solves the problem restricted to them | Section 1, "the objective function is computed exactly" | [`Phylogenetics.astralTree_isAstralOptimal`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/AstralDP.lean#L1125) (lean4-phylogenetics) |
 | Each quartet tree displayed by a binary tree is anchored at exactly two of its nodes | the dynamic programs | [`Phylogenetics.two_mul_quartetSupport_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/AstralDP.lean#L487) (lean4-phylogenetics) |
-| A nearest-neighbor interchange of a binary tree is a binary tree | step (ii) | [`IsBinaryTree.nniMove`](../../AstralPro2/Search/NNI.lean#L265) |
+| A nearest-neighbor interchange of a binary tree is a binary tree | step (ii) | [`IsBinaryTree.nniMove`](../../AstralPro2/Search/NNI.lean#L276) |
 | Placing a species on a binary tree gives a binary tree | step (i) | [`AstralPro2.IsBinaryClusterTree.place`](../../AstralPro2/Search/Greedy.lean#L123) |
 
 ### Does the paper use each cited result correctly?
@@ -90,7 +102,8 @@ recursion ranges over. So the conditional theorems are not vacuous.
 | Cited result | Where | Verdict |
 | --- | --- | --- |
 | ASTRAL-Pro's per-locus quartet score (Zhang et al. 2020) | Sections 1 and 2 | Correct. |
-| wASTRAL's placement-based search (Zhang, Mirarab 2022) | Section 2 | Correct as far as can be checked. wASTRAL's search maximizes a weighted quartet score; the per-locus score is one (`perLocusScoreTotalOn_eq`, from Proposition 1), though the paper does not say so. The search also needs counters that compute the per-locus weights of tripartitions, described in the Supplementary Material, which the audit could not read. |
+| ASTRAL-Pro's `w_pro` (Zhang et al. 2020, Lemmas 2 and 4) | Supplementary Material, Algorithm S1, which computes it | The definition is used correctly; the counters of Algorithm S1 compute it once a term of line 7 is removed (E5). |
+| wASTRAL's placement-based search (Zhang, Mirarab 2022) | Section 2 | Correct as far as can be checked. wASTRAL's search maximizes a weighted quartet score; the per-locus score is one (`perLocusScoreTotalOn_eq`, from Proposition 1), though the paper does not say so. The search also needs counters that compute the per-locus weights of tripartitions, which Algorithm S1 adapts from wASTRAL's (E5). |
 
 The other citations give context and are not used in the claims: Hill et al. 2020, Willson et al.
 2022, Yan et al. 2022, Smith and Hahn 2021, Mirarab et al. 2021, Yin et al. 2019 (ASTRAL-MP), Mai
@@ -105,8 +118,8 @@ the number of genes." The linear part is a claim about ASTRAL-Pro 2, and it hold
 form (`section1_linear`): a run with `r` rounds, `n` species and a budget of `b` interchanges reads
 the weights of at most `1000 r (b + 2) n⁴` tripartitions, a number that does not depend on the gene
 trees; its output depends on the weights only through them; and each weight is a sum of one term per
-gene tree. The cost of one per-gene term, which ASTRAL-Pro 2 computes with counters along the gene
-tree, is not modelled. The quadratic part is a claim about ASTRAL-Pro, whose running time ASTRAL-Pro
+gene tree. The cost of one per-gene term, which ASTRAL-Pro 2 computes with the counters of
+Algorithm S1 (E5), is not modelled. The quadratic part is a claim about ASTRAL-Pro, whose running time ASTRAL-Pro
 bounds by `O(D|X|^1.73)` (its Claim 3), where both the search space `X` and the number `D` of
 distinct gene tree tripartitions tagged as speciations grow with the number of genes: the proven
 bound is super-quadratic in it, and "quadratic" matches the observed growth (wASTRAL calls ASTRAL-III "roughly `O(k²n²)` in
@@ -115,19 +128,23 @@ practice"). The result that matters, linear growth for ASTRAL-Pro 2, holds.
 ### E2. Section 2, step (i): the score of a partial tree
 
 "Add species one-by-one ... at a place maximizing the per-locus quartet score": the per-locus score
-is defined for species trees on all the species. The formalization scores a tree on the species `C`
-placed so far by the equivalence classes of SQs whose four species lie in `C`, with the tags and
-anchor LCAs of the whole gene tree (`perLocusScoreOn`), which is what wASTRAL's placement step does
-with the weights of the quartets on the species placed, and what ASTRAL-Pro's handling of missing
-data suggests. On all the species it is the per-locus score.
+is defined for species trees on all the species. The Supplementary Material defines the score of a
+tree on the species placed so far: "the number of shared quartet topologies between the placed tree
+and equivalence classes of speciation-driven quartets in the gene trees" (default greedy tree
+search, step 2). The formalization scores a tree on the species `C` placed so far by the equivalence
+classes of SQs whose four species lie in `C`, with the tags and anchor LCAs of the whole gene tree
+(`perLocusScoreOn`), which is that definition, and what wASTRAL's placement step does with the
+weights of the quartets on the species placed. On all the species it is the per-locus score.
 
 ### E3. Section 2: nodes or bipartitions in the final step
 
 Step (iv) constrains the output so that "each internal node of the output tree is in at least one
 of the r greedy trees", while feature (ii)(b) says "perform DP using bipartitions from all previous
 rounds". A constraint on bipartitions gives a larger search space. wASTRAL has the same two
-wordings, and its "Dynamic Programming" section settles on tripartitions. The formalization
-constrains the nodes (Section 6).
+wordings, and its "Dynamic Programming" section settles on tripartitions, as does the Supplementary
+Material: "a set of tripartitions corresponding to the internal nodes of the greedy trees", and "an
+optimal tree restricted to all internal nodes corresponding to some elements of the set of
+tripartitions" (default DP tree search). The formalization constrains the nodes (Section 6).
 
 ### E4. Section 2, feature (iv): which nodes are tagged
 
@@ -156,7 +173,54 @@ has a speciation at the root and the SQ `ab|cd`. The tagging also discards the q
 polytomy resolves, such as two leaves in one child and two in another, whose topology the
 multifurcating tree does determine (Section 11).
 
-### E5. Typos
+### E5. Supplementary Material, Algorithm S1: the counter counts some classes twice
+
+Algorithm S1 keeps "a global counter `Q` [that] updates `w_pro(A|B|C)` with the current species
+tree tripartition `A|B|C`, where `w_pro` is defined in Lemma 4 of Zhang et al. (2020)". At a
+speciation node `w` with children `(u, v)`, line 7 adds, for each rotation `(X, Y, Z)` of
+`(A, B, C)`, the terms `C(u_X, 2) v_Y v_Z + C(v_X, 2) u_Y u_Z` for the balanced quartets anchored
+at `w`: two species of one color below one child and one species of each other color below the
+other. Lemma 2 of ASTRAL-Pro counts such a quartet at one tripartition only, the one that puts
+together the pair below the left child (the term `Σ_{j<k} C(I_1i, 2) I_2j I_2k` of its formula (3)),
+so that the sum of `w_pro` over the tripartitions of a species tree counts each class once
+(Lemma 4). With both terms, `Q` is not `w_pro`. On the gene tree `((a,b),(c,d))` with only
+speciations, the tripartition `{c,d}|{a}|{b}` gets `Q = 1` where `w_pro` is `0`, and over the two
+tripartitions of the species tree `ab|cd` the counters sum to `2` where `w_pro` sums to `1`
+(`supplement_countersPrinted`). Summed over the tripartitions of a species tree, `Q` counts a class
+twice when two of its species are below each child of its anchor LCA and once otherwise, so it
+would make the objective depend on how the gene trees are rooted, even for single-copy gene trees. ASTER's code computes the
+counters with the second term commented out (`src/multitree.hpp`, `Tripartition::Partition::normal`,
+at commits 6f98799 and ddc3dc6 of `chaoszhang/ASTER`). Without it the counters compute `w_pro` on
+every gene tree whose speciation nodes have children with disjoint species sets, which ASTRAL-Pro's
+tagging gives, and recoloring one species, as `UpdateCounters` and `RecursiveUpdate` do, keeps
+them equal to their values for the new coloring (`supplement_counters`). The formalization proves
+both versions. The error is in the printed algorithm: the code at these commits computes `w_pro`.
+
+### E6. Supplementary Material: which branches the interchanges examine
+
+Step 4 of the default greedy search: "perform NNI moves to improve the A-Pro objective score and
+stop when no improvement is possible or reaching `m = O(√n)` successful NNI moves. We examine NNIs
+of all previously unexplored branches in post-order and stop once we find a NNI move that improves
+the A-Pro objective score". "Previously unexplored branches" is not defined. If a branch examined
+without success before a move is skipped after it, the search can stop at a tree that has an
+improving interchange, around a branch whose neighborhood the move changed, against "stop when no
+improvement is possible". The formalization reads the search as first improvement over a scan of
+all the branches of the current tree (`IsNNIScan`, `firstImproving`), the reading under which it
+stops at a local optimum or after `m` moves (`section2_nni`); the order of the scan is a parameter.
+
+### E7. The dynamic number of rounds: two stopping rules
+
+The main text, feature (ii)(c): "repeat step (b) until no improvement to the optimal score is
+obtained or step (b) has been repeated five times". The Supplementary Material, step 3 of the
+overall algorithm: "repeat step 2 until the updated tree does not change compared to the previous
+tree or step 2 is repeated 5 times". When the score improves the tree changes, but the tree can
+change while the score does not (a tie), so the second rule runs at least as many rounds as the first
+([`dynamicRepeats_le_dynamicRepeatsTree`](../../AstralPro2/Search/Algorithm.lean#L260)). Both give `8` to `24` rounds, with "repeated five times" read
+as at most five runs (Section 6). The formalization states both
+(`section2_dynamic` for the main text, `section2_dynamicTree` and `supplement_overall` for the
+Supplementary Material).
+
+### E8. Typos
 
 - References: "Hill,M. et al. (2020) ... arXiv, 2007, 6697" is arXiv:2007.06697, published as Hill,
   Legried, Roch, Ann. Appl. Probab. 32(6) (2022) 4681-4705.
@@ -164,6 +228,11 @@ multifurcating tree does determine (Section 11).
   multi-copy gene tree inference" for species tree inference.
 - The memory of ASTRAL-Pro on 500 species and 1000 genes is "80 GB" in Section 1 and "84 GB" in
   Section 2.
+- Supplementary Material: Algorithm S1's caption calls the procedure that recolors the leaves of
+  species `i` "RecursiveUpdate(i, Y, X, G)", which is `UpdateCounters(i, G, Y, X)` (line 13),
+  `RecursiveUpdate` being the procedure of line 1; "the same DEP algorithm as A-Pro" for DP;
+  "Randomly selecting" for "randomly select"; "add all the unplaced taxon" for taxa; "with an
+  additional r round" for rounds; "each others", "overal", "optimziation".
 
 ## 4. Missing hypotheses
 
@@ -198,11 +267,45 @@ not only binary ones; the form with ASTRAL's quartet score needs the gene tree t
   unrooted internal nodes ([`Phylogenetics.IsVertexPartition`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/Splits.lean#L784)) and does not depend on `x₀`. wASTRAL's
   Algorithm S2, read literally, adds to the search space the tripartitions of every placement of the
   last species of a round, a larger space; the formalization follows ASTRAL-Pro 2's wording.
-- The random orders of the rounds are parameters, as is the budget `b` of interchanges, `O(√n)` in
-  the paper. Each interchange moves to a best-scoring neighbor, which the paper leaves open.
-- The dynamic number of rounds is computed from the function `v`, the optimal score with the first
-  `r` orders. "Step (b) has been repeated five times" is read as at most five runs of step (b), so
-  8 to 24 rounds; wASTRAL's default of 16 to 32 rounds, from 12, supports this reading.
+- The random choices are parameters: the orders of the rounds, the backbone's species and orders,
+  and the order of all the species in a two-step round (`RoundChoices`). So is the budget `b` of
+  interchanges, `O(√n)` in the paper, and the order in which the interchanges are examined, which the
+  Supplementary Material takes along the branches in post order: a scan lists the trees one
+  interchange away from each tree (`IsNNIScan`), and each move is the first of them that scores
+  higher (`firstImproving`), the Supplementary Material's "successful move". The scan depends on the
+  tree alone (E6).
+- The dynamic number of rounds is computed from the outputs with the first `r` greedy trees, for
+  either stopping rule (E7). "Step (b) has been repeated five times", and the Supplementary
+  Material's "step 2 is repeated 5 times", are read as at most five runs of that step, so 8 to 24
+  rounds; read as five repetitions after a first run, they would allow 28. wASTRAL's default of 16
+  to 32 rounds, from 12, supports the first reading.
+- The two-step greedy search (Supplementary Material) is read in the representation of the
+  placements: a branch of a rooted tree is the edge above one of its nodes, the root included; a
+  taxon is placed on the wrong branch when its place relative to the backbone in its partition tree,
+  the restriction of that tree to the taxon and the backbone, differs from its placement in step 2,
+  and the wrongly placed taxa are removed once the partition tree is complete, as "to get a fully
+  resolved partition tree and remove taxa" says (ASTER's code drops each one as soon as it is
+  placed); the three placements around the root of the backbone are one edge of the unrooted
+  backbone, so the taxa on that edge may fall into up to three partitions, and a taxon on that edge
+  in its partition tree but around the root at another place counts as wrongly placed, and is placed
+  again in step 7; `m` is the number of the backbone's species, which
+  is also its number of rounds ("setting `r = m`") and the budget of interchanges of steps 6 and 8;
+  each partition is placed in the order that a random order of all the species induces on it, as
+  are the unplaced taxa of step 7. The backbone and the interchanges of step 6 are on part of the
+  species, so they are run on trees over the subtype of those species, scored by the quartets on
+  them, and the tree after step 6 is rooted at one of its species for the placements of step 7.
+- Algorithm S1's gene family trees are ordered rooted binary trees ([`GTree`](../../palomar/AstralPro2/Challenge.lean#L399)), the left child `u`
+  of a node giving the set `M₁` of ASTRAL-Pro's Lemma 2, and their speciation nodes have children
+  with disjoint species sets, as ASTRAL-Pro's tagging gives. A coloring gives each species placed
+  so far one of the three colors and leaves the others uncolored. The counters are given by the
+  recursions of lines 7 to 9 and 20, a duplication node counting each species below it once, as the
+  loop of lines 14 to 17 maintains; the updates of `UpdateCounters` and `RecursiveUpdate` are
+  modelled as the recomputation, from the leaves up, of the counters of the nodes whose subtree
+  contains the recolored species (`recolor`), the nodes that those procedures visit. `w_pro` is
+  Lemma 4's sum for one gene tree, with `M₃` defined through lowest common ancestors as in Lemma 2
+  (`GTree.m3`). Lemma 4's statement that `w_pro` summed over the tripartitions of a species tree is
+  its per-locus score is ASTRAL-Pro's, and is not used: no statement links the counters on [`GTree`](../../palomar/AstralPro2/Challenge.lean#L399)
+  to the weights `plWeight` of the other claims.
 - Running time is measured by the tripartitions whose weights a run reads.
 - Rooting and tagging gene trees (ASTRAL-Pro's Algorithm 1, which ASTER applies after resolving
   polytomies) is not modelled: the polytomy result takes the rooted gene tree and its tags as given,
@@ -210,11 +313,17 @@ not only binary ones; the form with ASTRAL's quartet score needs the gene tree t
 
 ## 7. Departures from the paper's proofs
 
-The paper gives no proofs: it is a two-page note that states the algorithm and its features and
-refers to its Supplementary Material, which the audit could not read, for the details. Every proof
-in the formalization is its own, with no argument of the paper to follow or to depart from. The
-placement and final steps rest on the results of wASTRAL that the paper adopts, assumed here
-(Section 2).
+Neither the paper nor its Supplementary Material gives proofs. The paper is a two-page note that
+states the algorithm and its features; the Supplementary Material details the algorithm and asserts,
+with no argument, that the partition trees of the two-step search "trivially define a unique
+super-tree". Every proof in the formalization is its own, with no argument of the paper to follow or
+to depart from: the super-tree exists by grafting the partition trees onto the backbone one at a
+time, and it is unique because the restrictions to the partition trees determine each of its
+clusters ([`existsUnique_supertree`](../../AstralPro2/Search/Supertree.lean#L613)); the counters compute `w_pro` by an induction on the gene tree
+in which a set `M` of species outside the tree plays the part of `M₃` at its root: Lemma 4's sum is
+then the global counter plus `Σ_X w*_X |M ∩ X|`, the classes anchored in the tree whose fourth
+species is in `M` ([`wproAux_eq_totalQ`](../../AstralPro2/Score/Counters.lean#L219)). The placement and final steps rest on the
+results of wASTRAL that the paper adopts, assumed here (Section 2).
 
 ## 8. What each result depends on
 
@@ -229,12 +338,20 @@ Generated by [`scripts/Audit.lean`](../../scripts/Audit.lean):
 | Section 2 (ii), interchanges | `section2_nni` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132) |
 | Section 2 (iii), (iv), the final tree | `section2_dp` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
 | Section 2 (i), (iv), greedy trees built in any way | `section2_final` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
-| Feature (ii), the dynamic number of rounds | `section2_dynamic` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
+| Feature (ii), the dynamic number of rounds | `section2_dynamic` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
+| Supplementary Material, the rule of the overall algorithm for the rounds | `section2_dynamicTree` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
 | Feature (iii), backbones | `section2_backbone` | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132) |
 | Feature (iv), polytomies | `section2_polytomy` | none |
+| Supplementary Material, Algorithm S1, corrected | `supplement_counters` | none |
+| Supplementary Material, Algorithm S1 as printed | `supplement_countersPrinted` | none |
+| Supplementary Material, the super-tree | `supplement_supertree` | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132) |
+| Supplementary Material, the two-step greedy search | `supplement_twoStep` | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
+| Supplementary Material, the overall algorithm | `supplement_overall` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
 
-Every declaration of the library depends only on Lean's standard axioms. The route check has no
-route to compare, since the paper states its claims without proofs; the table above matches the
+Every declaration of the library depends only on Lean's standard axioms. The statements on the
+two-step search use Theorem 3 and the correctness of the final dynamic program also at the subtype
+of a backbone's species (Section 2). The route check has no route to compare, since neither the
+paper nor its Supplementary Material proves its claims; the table above matches the
 results that [`docs/AstralPro2/paper_routes.tsv`](paper_routes.tsv) records for each claim.
 
 ## 9. Not formalized
@@ -243,11 +360,12 @@ results that [`docs/AstralPro2/paper_routes.tsv`](paper_routes.tsv) records for 
   analyses of the yeast and plant data.
 - The implementation features: installation without dependencies (feature (i)) and parallel
   efficiency (feature (v)).
-- The divide-and-conquer strategy for `n ≥ 100`, beyond the final step over its greedy trees
-  (`section2_final`): the paper states no property of it, and its guarantees are wASTRAL's (its
-  Algorithm S3 and Theorems 5 and 6), which lean4-wastral is to formalize.
-- The counters with which ASTRAL-Pro 2 computes the weights of tripartitions, and so the cost of one
-  per-gene weight: they are in the Supplementary Material, which the audit could not read.
+- The empirical content of the Supplementary Material: Figures S1 and S2 and the data sets S25 and
+  S100.
+- The running time of the two-step search and of the counters: the cost of one recoloring, and the
+  number of recolorings that a placement makes, are not modelled (Section 11), nor wASTRAL's
+  running-time guarantees for its divide-and-conquer variant (its Algorithm S3 and Theorems 5 and 6),
+  which lean4-wastral is to formalize.
 - ASTRAL-Pro's running time, the "quadratic" half of E1: a claim about another method.
 - Background on ASTRAL-Pro: the description of its search space (sampling single-copy trees and
   completing them), of its aims (to avoid counting quartets driven only by duplications and to avoid
@@ -369,11 +487,13 @@ one assumes, are in progress.
 - **Unconditional statements.** Requiring the formalizations of ASTRAL-Pro and wASTRAL, once they
   prove these results and are published, removes the hypotheses: Proposition 1 from
   lean4-astral-pro, Theorem 3 and the final dynamic program from lean4-wastral.
-- **A running time.** ASTRAL-Pro 2's counters (its Supplementary Material) compute the weights of
-  all the tripartitions of a placement together, by recoloring species. A model of that algorithm,
-  with a cost of `O(k H)` per recoloring for gene family trees of height `H` as in wASTRAL's
-  placement algorithm, would give a running time, as wASTRAL's Proposition 4 does for its weights;
-  `section1_linear` bounds only the number of weights read.
+- **A running time.** The counters of Algorithm S1 compute the weights of all the tripartitions of
+  a placement together, by recoloring species, and the formalization proves what they compute
+  (`supplement_counters`). A cost model of the recoloring, which recomputes the nodes above the
+  leaves of one species, `O(k H)` nodes for `k` gene family trees of height `H`, together with the
+  number of recolorings of a placement (wASTRAL's Proposition 7), would give a running time, as
+  wASTRAL's Proposition 4 does for its weights; `section1_linear` bounds only the number of weights
+  read.
 - **Consistency of the search.** wASTRAL's Theorem 4 shows that its greedy search with the final
   step returns the true species tree whenever every quartet of species has its true topology
   strictly heaviest. Under the gene duplication and loss model with correctly rooted and tagged gene
@@ -383,10 +503,10 @@ one assumes, are in progress.
   duplication or loss, and then all its quartets are SQs, so with many gene trees this holds with
   probability tending to `1`. wASTRAL's proof of Theorem 4 uses only the additivity of the weights
   and the optimality of the placement, which for the per-locus weights also needs ASTRAL-Pro 2's
-  counters to be correct. The interchanges of step (ii) keep the true tree, the unique maximizer, and
+  counters to be correct, as they are without the extra term of line 7 (E5). The interchanges of step (ii) keep the true tree, the unique maximizer, and
   the divide-and-conquer variant needs an analogue of wASTRAL's Theorem 6. ASTRAL-Pro 2's search,
   not only the exact problem, would then be statistically consistent under that model. No source
-  found states it, though the unread Supplementary Material might (Section 10). Under DLCoal the same
+  found states it, the Supplementary Material included. Under DLCoal the same
   route needs, for every quartet of species, a strict inequality between the expected numbers of
   classes of its three topologies, which is stronger than the consistency of the objective; Parsons
   et al. state such an inequality only for the variant of the score without classes, and leave it

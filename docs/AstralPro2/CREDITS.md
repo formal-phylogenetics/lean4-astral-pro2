@@ -17,8 +17,9 @@ How this formalization was made, from the run log and the session transcripts.
   program are lean4-wastral's; this repository states them as hypotheses and will require those
   repositories once published.
 - Review: no person has reviewed the formalization. Independent agents, other than the writers,
-  checked the statements against the paper before the proofs, and the audit report's findings,
-  readings and account of the literature against the sources.
+  checked the statements against the paper before the proofs, the audit report's findings, readings
+  and account of the literature against the sources, and the statements of the Supplementary
+  Material's claims against it.
 
 ## First formalization (2026-12-05)
 
@@ -53,3 +54,38 @@ Figures, from 2026-12-05 22:51:36 CST (UTC-6) to 2026-12-06 00:14:11 CST, the co
 
 The figures leave out the time that the other sessions of the ASTRAL family spent on
 coordination.
+
+## Revision with the Supplementary Material (2026-12-06)
+
+The maintainer provided the paper's Supplementary Material, which the first formalization could not
+obtain.
+
+How it was made:
+
+- The main session read the Supplementary Material, compared its Algorithm S1 with Lemmas 2 and 4
+  of ASTRAL-Pro and with ASTER's code, checked both versions of line 7 numerically on random gene
+  trees, wrote the definitions and statements of the two-step greedy search and of the overall
+  algorithm and the proofs of the two-step search, assembled the claims, and revised the documents.
+- Sub-agents, in parallel: the interchanges as first-improvement moves and the rule on the tree for
+  the number of rounds, through the cost model, the Challenge and the bridge; the existence and
+  uniqueness of the super-tree; the counters of Algorithm S1, both versions of line 7 and the
+  update of the counters; trees on part of the species as trees over a subtype; and the Challenge's
+  definitions, the bridge and the Solution for the claims of the Supplementary Material.
+- An independent sub-agent checked the new definitions and statements against the Supplementary
+  Material, ASTRAL-Pro and ASTER's code, with its own computation of the counters; its findings led
+  to stating, in the docstrings and the report, how the rooted reading of a branch and the removal
+  of wrongly placed taxa act on the partitions, the reading of "repeated five times", and that the
+  counters are not linked to the per-locus weights.
+- Checks: `lake build` with no `sorry` outside the Challenge; [`scripts/Audit.lean`](../../scripts/Audit.lean); the route
+  check; Comparator (NanoDa and Lean kernels); the metadata against its schema.
+
+Figures, from 2026-12-06 07:32:44 CST to 08:27:00 CST, the commit that completes this revision,
+from the session transcript:
+
+- elapsed time: 0.9 hours;
+- sub-agents: 6, at most 4 running at once, 1.32 hours of working time in all,
+  315 tool calls; tokens: 0.57 M output, 1.44 M input, 48 M cache reads;
+- main session: 141 tool calls; tokens: 0.25 M output, 0.45 M input, 50 M cache
+  reads;
+- model calls: 432, all to `claude-opus-5-5` (144 by the main session, 288 by the
+  sub-agents).

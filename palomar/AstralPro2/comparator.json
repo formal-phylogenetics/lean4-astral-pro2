@@ -11,7 +11,12 @@
     "AstralPro2Challenge.section2_dynamic",
     "AstralPro2Challenge.section2_dynamicTree",
     "AstralPro2Challenge.section2_backbone",
-    "AstralPro2Challenge.section2_polytomy"
+    "AstralPro2Challenge.section2_polytomy",
+    "AstralPro2Challenge.supplement_counters",
+    "AstralPro2Challenge.supplement_countersPrinted",
+    "AstralPro2Challenge.supplement_supertree",
+    "AstralPro2Challenge.supplement_twoStep",
+    "AstralPro2Challenge.supplement_overall"
   ],
   "definition_names": [],
   "permitted_axioms": [

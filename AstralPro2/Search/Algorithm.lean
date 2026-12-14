@@ -27,9 +27,13 @@ The random orders of the rounds are a parameter: `orders j` is the order of roun
 all the species without repetition. The budget of NNI moves, `O(√n)` in the paper, is a parameter
 `b`, and so is the order in which the interchanges are examined, a scan `scan` (`IsNNIScan`). The
 weights are any `w : QuartetTree X → ℝ`; for the per-locus quartet score they are `plWeight 𝒢`
-(`AstralPro2.Score.Weights`). The divide-and-conquer variant for `n ≥ 100`, the two-step search of
-the Supplementary Material, is not modelled; the final step and the dynamic number of rounds are
-stated for greedy trees built in any way (`finalOf`).
+(`AstralPro2.Score.Weights`). The final step and the dynamic number of rounds are stated for greedy
+trees built in any way (`finalOf`), so that they cover the two-step greedy trees of the
+Supplementary Material (`AstralPro2.Search.TwoStep`) as well as `greedyRound`.
+
+"Step (b) has been repeated five times", and the Supplementary Material's "step 2 is repeated 5
+times", are read as at most five runs of that step, so that the heuristic uses `8` to `24` rounds;
+read as five repetitions after a first run, they would allow `28`.
 
 The final step is wASTRAL's dynamic program over the nodes of the greedy trees
 (`External.ZhangMirarab2022.finalTree`). Theorem 3 of wASTRAL and the correctness of that dynamic

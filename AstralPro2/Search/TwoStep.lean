@@ -26,9 +26,14 @@ species (Zhang, Mirarab 2022, Section 2, step (i)). The Supplementary Material d
 
 A tree on some of the species is a rooted binary tree on them, given by its clusters, and a branch
 of it is the edge above one of its nodes (the root included), as for the placements
-(`External.ZhangMirarab2022.place`). A taxon is placed on the wrong branch when its place relative
-to the backbone in its partition tree, that is, the restriction of the partition tree to it and the
-backbone, is not the placement of step 2.
+(`External.ZhangMirarab2022.place`). The three placements around the root of a rooted tree give the
+same unrooted tree, so the taxa placed on that edge of the unrooted backbone may fall into up to
+three partitions, and a taxon placed in its partition tree on that edge, but around the root at
+another of the three places, counts as wrongly placed. A taxon is placed on the wrong branch when
+its place relative to the backbone in its partition tree, that is, the restriction of the partition
+tree to it and the backbone, is not the placement of step 2. The wrongly placed taxa are removed
+once the partition tree is complete, as "to get a fully resolved partition tree and remove taxa"
+says; ASTER's code instead drops each one as soon as it is placed, before placing the next.
 
 The random choices are parameters: the taxa `Y` of the backbone, the orders of the backbone's
 rounds, and an order `σ` of all the taxa, whose restrictions give the order of each partition
@@ -124,7 +129,8 @@ def interchangesOn (w : QuartetTree X → ℝ)
     (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (m : ℕ)
     (Z : Finset X) (S : Finset (Finset X)) : Finset (Finset X) :=
   if h : Z.Nonempty then
-    ofSub (rootedAt (nniPhase (quartetSupport (subWeight Z w)) (scanSub Z) m (unroot (restrictClusters Z S)))
+    ofSub (rootedAt
+      (nniPhase (quartetSupport (subWeight Z w)) (scanSub Z) m (unroot (restrictClusters Z S)))
       ⟨h.choose, h.choose_spec⟩)
   else S
 
@@ -205,11 +211,11 @@ theorem restrictTo_partitionTree {σ : List X} {U : Finset X} {x : X}
   rw [partitionTree, restrictTo_restrictTo (insert_subset (mem_union_right _ hx) subset_union_left)]
   exact (mem_filter.1 hx).2
 
-/-- **The partition trees define a unique super-tree** (`supp:supertree`; Supplementary
-Material, two-step greedy tree search, step 5: "the partition trees are compatible with each others
-and trivially define a unique super-tree"), given Theorem 3 of wASTRAL: there is exactly one binary
-tree on the taxa of the backbone and the kept taxa whose restriction to the taxa of each partition
-tree is that partition tree. -/
+/-- **The partition trees define a unique super-tree** (Supplementary Material, two-step greedy
+tree search, step 5: "the partition trees are compatible with each others and trivially define a
+unique super-tree"), given Theorem 3 of wASTRAL: there is exactly one binary tree on the taxa of the
+backbone and the kept taxa whose restriction to the taxa of each partition tree is that partition
+tree. -/
 theorem existsUnique_superTree (hT3 : Theorem3 X) (hB : IsBinaryClusterTree 𝒞 Y B)
     (hY : Y.Nonempty) {σ : List X} (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) :
     ∃! S, IsBinaryClusterTree univ (superTaxa w B Y σ) S ∧
@@ -288,11 +294,10 @@ theorem isBinaryClusterTree_backbone (hT3Y : Theorem3 Y) (hDPY : DynamicProgram 
   rw [Fintype.card_coe]
   exact hY
 
-/-- **A two-step greedy tree is a binary tree on all the taxa** (`supp:twostep`; Supplementary
-Material, two-step greedy tree search), given Theorem 3 of wASTRAL for trees on all the taxa and on
-`↥Y` and the correctness of wASTRAL's final dynamic program on `↥Y`, for a backbone of at least two
-taxa, scans of the interchanges, orders of the backbone's taxa for its rounds and an order of all
-the taxa. -/
+/-- **A two-step greedy tree is a binary tree on all the taxa** (Supplementary Material, two-step
+greedy tree search), given Theorem 3 of wASTRAL for trees on all the taxa and on `↥Y` and the
+correctness of wASTRAL's final dynamic program on `↥Y`, for a backbone of at least two taxa, scans
+of the interchanges, orders of the backbone's taxa for its rounds and an order of all the taxa. -/
 theorem isBinaryTree_twoStepRound (hT3 : Theorem3 X) (hT3Y : Theorem3 Y) (hDPY : DynamicProgram Y)
     {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan)
     {scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))}

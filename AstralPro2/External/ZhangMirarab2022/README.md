@@ -24,6 +24,6 @@ is on the unrooted internal nodes ([`Phylogenetics.IsVertexPartition`](https://g
 Theorem 3 and the correctness of the final dynamic program are results of wASTRAL, which its
 formalization, lean4-wastral, in progress, is to prove for any quartet weights. Until that
 repository proves them and is published they are hypotheses here; then this repository requires it
-and proves these statements from its theorems. [`Theorem3`](../../../palomar/AstralPro2/Challenge.lean#L410) is the half of wASTRAL's Theorem 3 that
+and proves these statements from its theorems. [`Theorem3`](../../../palomar/AstralPro2/Challenge.lean#L693) is the half of wASTRAL's Theorem 3 that
 does not depend on the weights: the counters with which wASTRAL computes its weights (its Figure 6,
 Table S1 and Propositions 5 to 7) are replaced by exact weights.

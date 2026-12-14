@@ -429,7 +429,8 @@ private theorem subset_of_insert_mem_place {𝒞 : Finset (Finset X)} {Y : Finse
 omit [Fintype X] in
 /-- A cluster `W ⊆ Y` of the placement of `x ∉ Y` above `U` does not strictly contain `U`. -/
 private theorem not_ssubset_of_mem_place {Y : Finset X}
-    {B : Finset (Finset X)} {U W : Finset X} {x : X} (hx : x ∉ Y) (hWY : W ⊆ Y) (h : W ∈ place B U x) : ¬ U ⊂ W := by
+    {B : Finset (Finset X)} {U W : Finset X} {x : X} (hx : x ∉ Y) (hWY : W ⊆ Y)
+    (h : W ∈ place B U x) : ¬ U ⊂ W := by
   intro hUW
   have hxW : x ∉ W := fun h => hx (hWY h)
   simp only [place, mem_insert, mem_image] at h

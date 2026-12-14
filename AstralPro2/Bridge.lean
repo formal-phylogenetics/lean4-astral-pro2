@@ -1,9 +1,11 @@
 module
 
 public import AstralPro2.Defs
+public import AstralPro2.Score.Counters
 public import AstralPro2.Score.Polytomy
 public import AstralPro2.Score.SingleCopy
 public import AstralPro2.Search.Cost
+public import AstralPro2.Search.Overall
 
 /-! # The Challenge's definitions agree with those of the library
 
@@ -18,9 +20,15 @@ library's theorems to the Challenge's statements.
   `IsVertexPartition` and the inductive `IsBinaryClusterTree`.
 * Gene family trees: `GeneFamilyTree.toLib` is the gene family tree of `External.Zhang2020` with the
   same fields, and every function of a gene tree agrees through it.
+* The counters of Algorithm S1: `GTree.toLib` and `ATree.toLib` are the trees of
+  `AstralPro2.Score.Counters` with the same nodes (and counters), `GTree.ofLib` is the inverse of
+  the first, and every function of the counters agrees through them, by induction on the tree.
 * The search: the recursions `nodeValue` and `nodeTrace`, by strong induction on the number of
   taxa, then the placements, the interchanges, the rounds, the runs and the tripartitions they ask
   for.
+* The two-step greedy search and the overall algorithm: the trees over a subtype, the partition
+  trees, the super-tree, the backbone and the rounds. `RoundChoices.toLib` is the structure of
+  random choices of the library with the same fields.
 
 The proofs of `nodeValue_eq` and `nodeTrace_eq` are adapted from those of `astralValue_eq` and
 `isTraceback_iff` in `Astral/Bridge.lean` of lean4-astral (commit `c111153`, Apache-2.0).
@@ -217,6 +225,204 @@ theorem resolveTags_toLib (G : GeneFamilyTree S) (H : Finset (Finset (Fin G.m)))
     (resolveTags G H).toLib = AstralPro2.resolveTags G.toLib H := rfl
 
 end GeneTrees
+
+/-! ### The counters of Algorithm S1 -/
+
+section Counters
+
+namespace GTree
+
+variable {S : Type*}
+
+/-- The gene tree of the library with the same nodes. -/
+def toLib : GTree S → External.Zhang2020.GTree S
+  | leaf s => .leaf s
+  | node spec l r => .node spec l.toLib r.toLib
+
+/-- The gene tree of the Challenge with the same nodes as a gene tree of the library. -/
+def ofLib : External.Zhang2020.GTree S → GTree S
+  | .leaf s => leaf s
+  | .node spec l r => node spec (ofLib l) (ofLib r)
+
+@[simp] theorem toLib_leaf (s : S) : (leaf s).toLib = .leaf s := rfl
+
+@[simp] theorem toLib_node (spec : Bool) (l r : GTree S) :
+    (node spec l r).toLib = .node spec l.toLib r.toLib := rfl
+
+theorem toLib_ofLib (T : External.Zhang2020.GTree S) : (ofLib T).toLib = T := by
+  induction T with
+  | leaf s => rfl
+  | node spec l r ihl ihr => rw [ofLib, toLib_node, ihl, ihr]
+
+theorem ofLib_toLib (T : GTree S) : ofLib T.toLib = T := by
+  induction T with
+  | leaf s => rfl
+  | node spec l r ihl ihr => rw [toLib_node, ofLib, ihl, ihr]
+
+theorem allSpeciation_iff (T : GTree S) : T.AllSpeciation ↔ T.toLib.AllSpeciation := by
+  induction T with
+  | leaf s => exact Iff.rfl
+  | node spec l r ihl ihr =>
+    rw [toLib_node, AllSpeciation, External.Zhang2020.GTree.AllSpeciation, ihl, ihr]
+
+variable [DecidableEq S]
+
+theorem species_eq (T : GTree S) : T.species = T.toLib.species := by
+  induction T with
+  | leaf s => rfl
+  | node spec l r ihl ihr => rw [toLib_node, species, External.Zhang2020.GTree.species, ihl, ihr]
+
+theorem speciesDisjoint_iff (T : GTree S) : T.SpeciesDisjoint ↔ T.toLib.SpeciesDisjoint := by
+  induction T with
+  | leaf s => exact Iff.rfl
+  | node spec l r ihl ihr =>
+    rw [toLib_node, SpeciesDisjoint, External.Zhang2020.GTree.SpeciesDisjoint, ihl, ihr, species_eq,
+      species_eq]
+
+end GTree
+
+namespace ATree
+
+variable {S : Type*}
+
+/-- The annotated gene tree of the library with the same nodes and counters. -/
+def toLib : ATree S → AstralPro2.ATree S
+  | leaf s x => .leaf s x
+  | node spec l r x star q => .node spec l.toLib r.toLib x star q
+
+@[simp] theorem toLib_leaf (s : S) (x : Fin 3 → ℕ) : (leaf s x).toLib = .leaf s x := rfl
+
+@[simp] theorem toLib_node (spec : Bool) (l r : ATree S) (x star : Fin 3 → ℕ) (q : ℕ) :
+    (node spec l r x star q).toLib = .node spec l.toLib r.toLib x star q := rfl
+
+theorem x_eq (A : ATree S) : A.x = A.toLib.x := by
+  cases A <;> rfl
+
+theorem star_eq (A : ATree S) : A.star = A.toLib.star := by
+  cases A <;> rfl
+
+theorem globalQ_eq (A : ATree S) : A.globalQ = A.toLib.globalQ := by
+  induction A with
+  | leaf s x => rfl
+  | node spec l r x star q ihl ihr =>
+    rw [toLib_node, globalQ, AstralPro2.ATree.globalQ, ihl, ihr]
+
+theorem species_eq [DecidableEq S] (A : ATree S) : A.species = A.toLib.species := by
+  induction A with
+  | leaf s x => rfl
+  | node spec l r x star q ihl ihr =>
+    rw [toLib_node, species, AstralPro2.ATree.species, ihl, ihr]
+
+end ATree
+
+open GTree
+
+variable {S : Type*} [DecidableEq S]
+
+omit [DecidableEq S] in
+theorem cnt_eq (col : S → Option (Fin 3)) (M : Finset S) (j : Fin 3) :
+    cnt col M j = External.Zhang2020.cnt col M j := rfl
+
+theorem qiPro_eq (I₁ I₂ I₃ : Fin 3 → ℕ) : qiPro I₁ I₂ I₃ = External.Zhang2020.qiPro I₁ I₂ I₃ := rfl
+
+theorem wproAux_eq (col : S → Option (Fin 3)) (T : GTree S) (M : Finset S) :
+    wproAux col T M = External.Zhang2020.wproAux col T.toLib M := by
+  induction T generalizing M with
+  | leaf s => rfl
+  | node spec l r ihl ihr =>
+    rw [toLib_node, wproAux, External.Zhang2020.wproAux, ihl, ihr, species_eq l, species_eq r]
+    rfl
+
+theorem wpro_eq (col : S → Option (Fin 3)) (T : GTree S) :
+    wpro col T = External.Zhang2020.wpro col T.toLib :=
+  wproAux_eq col T ∅
+
+theorem line9_eq : line9 = AstralPro2.line9 := rfl
+
+theorem qRule_eq : QRule = AstralPro2.QRule := rfl
+
+theorem line7_eq : line7 = AstralPro2.line7 := rfl
+
+theorem line7Corrected_eq : line7Corrected = AstralPro2.line7Corrected := rfl
+
+theorem cx_eq (col : S → Option (Fin 3)) (T : GTree S) : cx col T = AstralPro2.cx col T.toLib := by
+  induction T with
+  | leaf s => rfl
+  | node spec l r ihl ihr =>
+    rw [toLib_node, cx, AstralPro2.cx, ihl, ihr, species_eq l, species_eq r]
+    rfl
+
+theorem cstar_eq (col : S → Option (Fin 3)) (T : GTree S) :
+    cstar col T = AstralPro2.cstar col T.toLib := by
+  induction T with
+  | leaf s => rfl
+  | node spec l r ihl ihr =>
+    rw [toLib_node, cstar, AstralPro2.cstar, ihl, ihr, cx_eq col l, cx_eq col r]
+    rfl
+
+theorem qOf_eq (rule : QRule) (col : S → Option (Fin 3)) (l r : GTree S) :
+    qOf rule col l r = AstralPro2.qOf rule col l.toLib r.toLib := by
+  rw [qOf, AstralPro2.qOf, cx_eq, cx_eq, cstar_eq, cstar_eq]
+
+theorem qPrinted_eq (col : S → Option (Fin 3)) (l r : GTree S) :
+    qPrinted col l r = AstralPro2.qPrinted col l.toLib r.toLib :=
+  qOf_eq line7 col l r
+
+theorem qCorrected_eq (col : S → Option (Fin 3)) (l r : GTree S) :
+    qCorrected col l r = AstralPro2.qCorrected col l.toLib r.toLib :=
+  qOf_eq line7Corrected col l r
+
+theorem qExtra_eq (col : S → Option (Fin 3)) (l r : GTree S) :
+    qExtra col l r = AstralPro2.qExtra col l.toLib r.toLib := by
+  rw [qExtra, AstralPro2.qExtra, cx_eq, cx_eq]
+
+omit [DecidableEq S] in
+/-- The global counter of the Challenge is that of the library, for counters `w_Q` that agree. -/
+theorem totalQ_eq {q : GTree S → GTree S → ℕ}
+    {q' : External.Zhang2020.GTree S → External.Zhang2020.GTree S → ℕ}
+    (hq : ∀ l r, q l r = q' l.toLib r.toLib) (T : GTree S) :
+    totalQ q T = AstralPro2.totalQ q' T.toLib := by
+  induction T with
+  | leaf s => rfl
+  | node spec l r ihl ihr => rw [toLib_node, totalQ, AstralPro2.totalQ, ihl, ihr, hq]
+
+theorem exTree_toLib : exTree.toLib = AstralPro2.exTree := rfl
+
+theorem colAB_eq : colAB = AstralPro2.colAB := rfl
+
+theorem colCD_eq : colCD = AstralPro2.colCD := rfl
+
+theorem annotate_toLib (rule : QRule) (col : S → Option (Fin 3)) (T : GTree S) :
+    (annotate rule col T).toLib = AstralPro2.annotate rule col T.toLib := by
+  induction T with
+  | leaf s => rfl
+  | node spec l r ihl ihr =>
+    rw [annotate, toLib_node, AstralPro2.annotate, ATree.toLib_node, ihl, ihr, cx_eq, cstar_eq,
+      toLib_node, qOf_eq]
+
+theorem shift_eq : shift = AstralPro2.shift := rfl
+
+theorem recolor_toLib (rule : QRule) (Y X : Option (Fin 3)) (i : S) (A : ATree S) :
+    (recolor rule Y X i A).toLib = AstralPro2.recolor rule Y X i A.toLib := by
+  induction A with
+  | leaf s x =>
+    by_cases hs : s = i
+    · rw [recolor, ite_eq_left hs, ATree.toLib_leaf, ATree.toLib_leaf, AstralPro2.recolor,
+        ite_eq_left hs]
+      rfl
+    · rw [recolor, ite_eq_right hs, ATree.toLib_leaf, AstralPro2.recolor, ite_eq_right hs]
+  | node spec l r x star q ihl ihr =>
+    rw [ATree.toLib_node, AstralPro2.recolor, recolor, ← ATree.species_eq, ← ATree.species_eq]
+    by_cases hi : i ∈ l.species ∪ r.species
+    · rw [ite_eq_left hi, ite_eq_left hi]
+      cases spec
+      · simp only [Bool.false_eq_true, ↓reduceIte, ATree.toLib_node, ihl, ihr, ATree.star_eq]
+        rfl
+      · simp only [↓reduceIte, ATree.toLib_node, ihl, ihr, ATree.x_eq, ATree.star_eq]
+        rfl
+    · rw [ite_eq_right hi, ite_eq_right hi, ATree.toLib_node]
+
+end Counters
 
 /-! ### The search -/
 
@@ -481,5 +687,153 @@ theorem runQueries_eq (w : QuartetTree X → ℝ) (x₀ : X)
   rfl
 
 end Search
+
+/-! ### The two-step greedy search and the overall algorithm -/
+
+section TwoStep
+
+variable {X : Type*} [Fintype X] [DecidableEq X]
+
+omit [Fintype X] in
+theorem restrictClusters_eq (Z : Finset X) (H : Finset (Finset X)) :
+    restrictClusters Z H = Phylogenetics.restrictClusters Z H := rfl
+
+omit [Fintype X] in
+theorem ofSub_eq {Z : Finset X} (H : Finset (Finset ↥Z)) : ofSub H = AstralPro2.ofSub H := rfl
+
+omit [Fintype X] in
+theorem QuartetTree.map_eq {Y : Type*} [DecidableEq Y] {ι : Y → X} (hι : Function.Injective ι)
+    (s : QuartetTree Y) : s.map hι = Phylogenetics.QuartetTree.map hι s := rfl
+
+omit [Fintype X] in
+theorem subWeight_eq (Z : Finset X) (w : QuartetTree X → ℝ) :
+    subWeight Z w = AstralPro2.subWeight Z w := rfl
+
+omit [Fintype X] [DecidableEq X] in
+/-- A choice by `dite` on `∃ x, P x` depends only on the predicate `P`, up to equivalence. -/
+private theorem dite_exists_choose_congr {α : Type*} {P Q : α → Prop} (e : ∀ x, P x ↔ Q x)
+    (d : α) {i : Decidable (∃ x, P x)} {j : Decidable (∃ x, Q x)} :
+    @dite _ (∃ x, P x) i (fun h => h.choose) (fun _ => d) =
+      @dite _ (∃ x, Q x) j (fun h => h.choose) (fun _ => d) := by
+  obtain rfl : P = Q := funext fun x => propext (e x)
+  by_cases h : ∃ x, P x
+  · rw [dite_eq_left h, dite_eq_left h]
+  · rw [dite_eq_right h, dite_eq_right h]
+
+theorem branchOf_eq (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (x : X) :
+    branchOf w B Y x = AstralPro2.branchOf w B Y x := by
+  unfold branchOf AstralPro2.branchOf
+  exact dite_exists_choose_congr (fun U => by rw [placeBest_eq, place_eq]) ∅
+
+theorem branchPart_eq (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y U : Finset X) :
+    branchPart w B Y U = AstralPro2.branchPart w B Y U := by
+  unfold branchPart AstralPro2.branchPart
+  rw [show branchOf w B Y = AstralPro2.branchOf w B Y from funext (branchOf_eq w B Y)]
+
+theorem partitionTreeFull_eq (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X)
+    (σ : List X) (U : Finset X) :
+    partitionTreeFull w B Y σ U = AstralPro2.partitionTreeFull w B Y σ U := by
+  unfold partitionTreeFull AstralPro2.partitionTreeFull
+  rw [greedyFrom_eq, branchPart_eq]
+
+theorem keptTaxa_eq (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (σ : List X)
+    (U : Finset X) : keptTaxa w B Y σ U = AstralPro2.keptTaxa w B Y σ U := by
+  unfold keptTaxa AstralPro2.keptTaxa
+  rw [branchPart_eq, partitionTreeFull_eq]
+  rfl
+
+theorem partitionTree_eq (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X)
+    (σ : List X) (U : Finset X) :
+    partitionTree w B Y σ U = AstralPro2.partitionTree w B Y σ U := by
+  unfold partitionTree AstralPro2.partitionTree
+  rw [keptTaxa_eq, partitionTreeFull_eq]
+  rfl
+
+theorem superTaxa_eq (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (σ : List X) :
+    superTaxa w B Y σ = AstralPro2.superTaxa w B Y σ := by
+  unfold superTaxa AstralPro2.superTaxa
+  rw [show keptTaxa w B Y σ = AstralPro2.keptTaxa w B Y σ from funext (keptTaxa_eq w B Y σ)]
+
+theorem superTree_eq (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (σ : List X) :
+    superTree w B Y σ = AstralPro2.superTree w B Y σ := by
+  unfold superTree AstralPro2.superTree
+  refine dite_exists_choose_congr (fun S => ?_) ∅
+  simp only [isBinaryClusterTree_iff, superTaxa_eq, keptTaxa_eq, partitionTree_eq, restrictTo_eq]
+
+omit [Fintype X] in
+theorem backbone_eq (w : QuartetTree X → ℝ)
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (bY : ℕ)
+    (Y : Finset X) (ordersY : Fin Y.card → List Y) :
+    backbone w scanSub bY Y ordersY = AstralPro2.backbone w scanSub bY Y ordersY := by
+  unfold backbone AstralPro2.backbone
+  by_cases h : Y.Nonempty
+  · rw [dite_eq_left h, dite_eq_left h, astralPro2_eq]
+    rfl
+  · rw [dite_eq_right h, dite_eq_right h]
+
+omit [Fintype X] in
+theorem interchangesOn_eq (w : QuartetTree X → ℝ)
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (m : ℕ)
+    (Z : Finset X) (S : Finset (Finset X)) :
+    interchangesOn w scanSub m Z S = AstralPro2.interchangesOn w scanSub m Z S := by
+  unfold interchangesOn AstralPro2.interchangesOn
+  by_cases h : Z.Nonempty
+  · rw [dite_eq_left h, dite_eq_left h, nniPhase_eq, funext (quartetSupport_eq (subWeight Z w))]
+    rfl
+  · rw [dite_eq_right h, dite_eq_right h]
+
+theorem twoStepTree_eq (w : QuartetTree X → ℝ)
+    (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (Y : Finset X)
+    (B : Finset (Finset X)) (σ : List X) :
+    twoStepTree w scan scanSub Y B σ = AstralPro2.twoStepTree w scan scanSub Y B σ := by
+  unfold twoStepTree AstralPro2.twoStepTree
+  dsimp only
+  rw [interchangesOn_eq, superTree_eq, superTaxa_eq, greedyFrom_eq, nniPhase_eq,
+    funext (quartetSupport_eq w)]
+  rfl
+
+theorem twoStepRound_eq (w : QuartetTree X → ℝ)
+    (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (bY : ℕ)
+    (Y : Finset X) (ordersY : Fin Y.card → List Y) (σ : List X) :
+    twoStepRound w scan scanSub bY Y ordersY σ =
+      AstralPro2.twoStepRound w scan scanSub bY Y ordersY σ := by
+  unfold twoStepRound AstralPro2.twoStepRound
+  rw [twoStepTree_eq, backbone_eq]
+
+namespace RoundChoices
+
+/-- The random choices of the library with the same fields. -/
+def toLib (c : RoundChoices X) : AstralPro2.RoundChoices X where
+  orders := c.orders
+  backboneTaxa := c.backboneTaxa
+  backboneOrders := c.backboneOrders
+  taxonOrder := c.taxonOrder
+
+theorem valid_iff (c : RoundChoices X) : c.Valid ↔ c.toLib.Valid := Iff.rfl
+
+end RoundChoices
+
+theorem overallRound_eq (w : QuartetTree X → ℝ)
+    (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (b bY : ℕ)
+    (c : RoundChoices X) (j : ℕ) :
+    overallRound w scan scanSub b bY c j =
+      AstralPro2.overallRound w scan scanSub b bY c.toLib j := by
+  unfold overallRound AstralPro2.overallRound
+  rw [greedyRound_eq, twoStepRound_eq]
+  rfl
+
+theorem astralPro2Overall_eq (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (b bY : ℕ)
+    (c : RoundChoices X) :
+    astralPro2Overall w x₀ scan scanSub b bY c =
+      AstralPro2.astralPro2Overall w x₀ scan scanSub b bY c.toLib := by
+  unfold astralPro2Overall AstralPro2.astralPro2Overall
+  rw [funext (overallRound_eq w scan scanSub b bY c), astralPro2DynamicTree_eq]
+
+end TwoStep
 
 end AstralPro2Challenge

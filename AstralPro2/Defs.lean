@@ -8,9 +8,11 @@ The definitions that the Challenge states its theorems with, between the markers
 `scripts/sync_challenge_defs.py`, which copies them word for word into the Challenge,
 `palomar/AstralPro2/Challenge.lean` (formalize-math-paper, `references/palomar.md`, Section 2):
 rooted and unrooted trees and quartet trees; ASTRAL-Pro's tagged gene family trees and per-locus
-quartet score; wASTRAL's placement and final dynamic program, with the statements assumed from it;
-the algorithm of ASTRAL-Pro 2; and the tripartitions a run asks for. They are in the namespace
-`AstralPro2Challenge`, with the Challenge's theorems.
+quartet score; the counters of Algorithm S1 of the Supplementary Material on ordered gene trees;
+wASTRAL's placement and final dynamic program, with the statements assumed from it; the algorithm
+of ASTRAL-Pro 2; the tripartitions a run asks for; and the two-step greedy search and the overall
+algorithm of the Supplementary Material. They are in the namespace `AstralPro2Challenge`, with the
+Challenge's theorems.
 
 This module imports exactly what the Challenge imports: Lean, Mathlib, and nothing from this
 project, from `Phylogenetics` or from any other repository of the collection. The library uses the
@@ -247,6 +249,226 @@ def resolveTags (G : GeneFamilyTree S) (H : Finset (Finset (Fin G.m))) : GeneFam
     decide (U ∈ G.clusters ∧ (childClusters G.clusters U).card = 2) && G.isSpeciation U
 
 end GeneTrees
+
+section Counters
+
+/-- An ordered rooted binary gene family tree whose leaves are labelled by species of `S`. Each
+internal node is tagged: `spec = true` for a speciation node, `spec = false` for a duplication
+node. -/
+inductive GTree (S : Type*) where
+  /-- A leaf, a gene copy of the species `s`. -/
+  | leaf (s : S)
+  /-- An internal node with its tag, its left subtree `l` and its right subtree `r`. -/
+  | node (spec : Bool) (l r : GTree S)
+
+namespace GTree
+
+variable {S : Type*}
+
+/-- Every internal node is a speciation node. -/
+def AllSpeciation : GTree S → Prop
+  | leaf _ => True
+  | node spec l r => spec = true ∧ l.AllSpeciation ∧ r.AllSpeciation
+
+variable [DecidableEq S]
+
+/-- The species of the leaves of a gene tree, as a set: `α_G` of its leaves. -/
+def species : GTree S → Finset S
+  | leaf s => {s}
+  | node _ l r => l.species ∪ r.species
+
+/-- The children of every speciation node have disjoint species sets: the condition under which
+Definition 1 of Zhang et al. (2020) allows a node to be tagged as speciation. -/
+def SpeciesDisjoint : GTree S → Prop
+  | leaf _ => True
+  | node spec l r =>
+      (spec = true → Disjoint l.species r.species) ∧ l.SpeciesDisjoint ∧ r.SpeciesDisjoint
+
+end GTree
+
+open GTree
+
+variable {S : Type*} [DecidableEq S]
+
+/-- The number of species of `M` colored `j` by the coloring `col`: `|M ∩ P_j|` for the
+tripartition `P₀|P₁|P₂` of the species tree that `col` describes. A species `s` with
+`col s = none` is not colored (it is not yet on the species tree). -/
+def cnt (col : S → Option (Fin 3)) (M : Finset S) (j : Fin 3) : ℕ :=
+  (M.filter (col · = some j)).card
+
+/-- Formula (3) of Lemma 2 of Zhang et al. (2020): `QI_pro(P, M_w)` for `M_w = M₁|M₂|M₃` and
+`I_ij = |M_i ∩ P_j|`, given by `I₁ j`, `I₂ j`, `I₃ j`. The triples `(i, j, k) ∈ B₃` are
+`(σ 0, σ 1, σ 2)` for the permutations `σ` of the colors. -/
+def qiPro (I₁ I₂ I₃ : Fin 3 → ℕ) : ℚ :=
+  (∑ σ ∈ (univ : Finset (Equiv.Perm (Fin 3))).filter (fun σ => σ 1 < σ 2),
+      ((I₁ (σ 0)).choose 2 * I₂ (σ 1) * I₂ (σ 2) : ℚ)) +
+    ∑ σ : Equiv.Perm (Fin 3),
+      (I₁ (σ 0) * I₂ (σ 1) * I₃ (σ 2) * ((I₁ (σ 0) : ℚ) + I₂ (σ 1) - 2)) / 2
+
+/-- The sum of Lemma 4 of Zhang et al. (2020) over the internal nodes of a gene tree, with the set
+`M₃` of the root of the tree given: `QI_pro` of each speciation node, whose left child gives `M₁`
+and right child `M₂`. Below a speciation node, `M₃` of the left child gains the species of the
+right child and `M₃` of the right child the species of the left child; below a duplication node it
+is unchanged. -/
+def wproAux (col : S → Option (Fin 3)) : GTree S → Finset S → ℚ
+  | leaf _, _ => 0
+  | node spec l r, M₃ =>
+      (if spec then qiPro (cnt col l.species) (cnt col r.species) (cnt col M₃) else 0) +
+        wproAux col l (if spec then M₃ ∪ r.species else M₃) +
+        wproAux col r (if spec then M₃ ∪ l.species else M₃)
+
+/-- `w_pro(P)` of Lemma 4 of Zhang et al. (2020) for one gene tree `T` and the tripartition `P`
+described by the coloring `col`: the sum of `QI_pro(P, M_w)` over the speciation nodes `w`. -/
+def wpro (col : S → Option (Fin 3)) (T : GTree S) : ℚ :=
+  wproAux col T ∅
+
+/-- Line 9 of Algorithm S1: the counter `w*_X` of a speciation node with children `u` and `v`,
+from their counters `u_X = ux X`, `u*_X = us X`, `v_X = vx X`, `v*_X = vs X`, for the rotation
+`(X, Y, Z) = (j, j + 1, j + 2)` of the colors:
+`w*_X = u*_X + v*_X + C(u_Y, 2) v_Z + C(v_Y, 2) u_Z + C(u_Z, 2) v_Y + C(v_Z, 2) u_Y`. -/
+def line9 (ux us vx vs : Fin 3 → ℕ) (j : Fin 3) : ℕ :=
+  us j + vs j + (ux (j + 1)).choose 2 * vx (j + 2) + (vx (j + 1)).choose 2 * ux (j + 2) +
+    (ux (j + 2)).choose 2 * vx (j + 1) + (vx (j + 2)).choose 2 * ux (j + 1)
+
+/-- A rule for the counter `w_Q` of a speciation node from the counters `u_X`, `u*_X`, `v_X`,
+`v*_X` of its left child `u` and its right child `v`, given as functions of the color `X`. -/
+abbrev QRule : Type := (Fin 3 → ℕ) → (Fin 3 → ℕ) → (Fin 3 → ℕ) → (Fin 3 → ℕ) → ℕ
+
+/-- Line 7 of Algorithm S1 as printed, after `w_Q ← 0` (line 5): the sum over the rotations
+`(X, Y, Z) = (j, j + 1, j + 2)` of the colors of
+`u*_X v_X + v*_X u_X + C(u_X, 2) v_Y v_Z + C(v_X, 2) u_Y u_Z`. -/
+def line7 : QRule := fun ux us vx vs =>
+  ∑ j : Fin 3, (us j * vx j + vs j * ux j + (ux j).choose 2 * vx (j + 1) * vx (j + 2) +
+    (vx j).choose 2 * ux (j + 1) * ux (j + 2))
+
+/-- Line 7 of Algorithm S1 without its last term `C(v_X, 2) u_Y u_Z`: the sum over the rotations
+`(X, Y, Z) = (j, j + 1, j + 2)` of `u*_X v_X + v*_X u_X + C(u_X, 2) v_Y v_Z`. -/
+def line7Corrected : QRule := fun ux us vx vs =>
+  ∑ j : Fin 3, (us j * vx j + vs j * ux j + (ux j).choose 2 * vx (j + 1) * vx (j + 2))
+
+/-- The counters `w_X` of Algorithm S1 at the root of a gene tree, as a function of the color `X`:
+at a leaf, `1` if its species is colored `X` and `0` otherwise; at a speciation node,
+`u_X + v_X` (line 8); at a duplication node, the number of species colored `X` below it, each
+species counted once (lines 14 to 17 change it by one when a species below the node changes
+color). -/
+def cx (col : S → Option (Fin 3)) : GTree S → Fin 3 → ℕ
+  | leaf s => fun j => if col s = some j then 1 else 0
+  | node spec l r => if spec then cx col l + cx col r else cnt col (l.species ∪ r.species)
+
+/-- The counters `w*_X` of Algorithm S1 at the root of a gene tree, as a function of the color
+`X`: `0` at a leaf, line 9 at a speciation node, and `u*_X + v*_X` (line 20) at a duplication
+node. -/
+def cstar (col : S → Option (Fin 3)) : GTree S → Fin 3 → ℕ
+  | leaf _ => 0
+  | node spec l r =>
+      if spec then line9 (cx col l) (cstar col l) (cx col r) (cstar col r)
+      else cstar col l + cstar col r
+
+/-- The counter `w_Q` that the rule `rule` for line 7 gives a speciation node with left subtree `l`
+and right subtree `r`. -/
+def qOf (rule : QRule) (col : S → Option (Fin 3)) (l r : GTree S) : ℕ :=
+  rule (cx col l) (cstar col l) (cx col r) (cstar col r)
+
+/-- The counter `w_Q` of a speciation node with line 7 as printed. -/
+def qPrinted (col : S → Option (Fin 3)) : GTree S → GTree S → ℕ :=
+  qOf line7 col
+
+/-- The counter `w_Q` of a speciation node with line 7 without its last term. -/
+def qCorrected (col : S → Option (Fin 3)) : GTree S → GTree S → ℕ :=
+  qOf line7Corrected col
+
+/-- The last term `C(v_X, 2) u_Y u_Z` of line 7, summed over the rotations
+`(X, Y, Z) = (j, j + 1, j + 2)`, for a speciation node with left subtree `l` (the child `u`) and
+right subtree `r` (the child `v`). -/
+def qExtra (col : S → Option (Fin 3)) (l r : GTree S) : ℕ :=
+  ∑ j : Fin 3, (cx col r j).choose 2 * cx col l (j + 1) * cx col l (j + 2)
+
+/-- The global counter `Q` of Algorithm S1: the sum of the counters `w_Q = q l r` of the speciation
+nodes, `l` and `r` being the subtrees of the node. -/
+def totalQ (q : GTree S → GTree S → ℕ) : GTree S → ℕ
+  | leaf _ => 0
+  | node spec l r => totalQ q l + totalQ q r + if spec then q l r else 0
+
+/-- The gene tree `((a, b), (c, d))` on the species `a, b, c, d = 0, 1, 2, 3`, whose internal
+nodes are all speciation nodes. -/
+def exTree : GTree (Fin 4) :=
+  .node true (.node true (.leaf 0) (.leaf 1)) (.node true (.leaf 2) (.leaf 3))
+
+/-- The tripartition `{a, b}|{c}|{d}`: `a` and `b` colored `A = 0`, `c` colored `B = 1`, `d`
+colored `C = 2`. -/
+def colAB : Fin 4 → Option (Fin 3) := ![some 0, some 0, some 1, some 2]
+
+/-- The tripartition `{c, d}|{a}|{b}`: `c` and `d` colored `A = 0`, `a` colored `B = 1`, `b`
+colored `C = 2`. -/
+def colCD : Fin 4 → Option (Fin 3) := ![some 1, some 2, some 0, some 0]
+
+/-- A gene family tree whose nodes carry the counters of Algorithm S1: `x` for `w_X`, `star` for
+`w*_X` (as functions of the color `X`) and `q` for `w_Q`. A leaf carries `x` only, its other
+counters being `0`. -/
+inductive ATree (S : Type*) where
+  /-- A leaf of the species `s` with its counters `w_X = x X`. -/
+  | leaf (s : S) (x : Fin 3 → ℕ)
+  /-- An internal node with its tag, its subtrees and its counters `w_X = x X`, `w*_X = star X`
+  and `w_Q = q`. -/
+  | node (spec : Bool) (l r : ATree S) (x star : Fin 3 → ℕ) (q : ℕ)
+
+namespace ATree
+
+/-- The counters `w_X` of the root. -/
+def x : ATree S → Fin 3 → ℕ
+  | leaf _ x => x
+  | node _ _ _ x _ _ => x
+
+/-- The counters `w*_X` of the root. -/
+def star : ATree S → Fin 3 → ℕ
+  | leaf _ _ => 0
+  | node _ _ _ _ star _ => star
+
+/-- The species of the leaves. -/
+def species : ATree S → Finset S
+  | leaf s _ => {s}
+  | node _ l r _ _ _ => l.species ∪ r.species
+
+/-- The global counter `Q`: the sum of the counters `w_Q` of the speciation nodes, which lines 4
+and 10 of Algorithm S1 maintain. -/
+def globalQ : ATree S → ℕ
+  | leaf _ _ => 0
+  | node spec l r _ _ q => l.globalQ + r.globalQ + if spec then q else 0
+
+end ATree
+
+/-- The gene tree `T` with the counters of Algorithm S1 for the coloring `col` at every node, line 7
+being given by `rule`; the counter `w_Q` of a duplication node is `0`. -/
+def annotate (rule : QRule) (col : S → Option (Fin 3)) : GTree S → ATree S
+  | leaf s => .leaf s (cx col (leaf s))
+  | node spec l r =>
+      .node spec (annotate rule col l) (annotate rule col r) (cx col (node spec l r))
+        (cstar col (node spec l r)) (if spec then qOf rule col l r else 0)
+
+/-- Lines 15 to 17 of Algorithm S1, at a node with a leaf of the recolored species below it: the
+counter of the old color `Y` loses one (when `Y` is a color) and the counter of the new color `X`
+gains one. -/
+def shift (Y X : Option (Fin 3)) (x : Fin 3 → ℕ) (j : Fin 3) : ℕ :=
+  x j - (if Y = some j then 1 else 0) + (if X = some j then 1 else 0)
+
+/-- The update of the counters of Algorithm S1 when the species `i` changes color from `Y` to `X`
+(`UpdateCounters(i, G, Y, X)`), line 7 being given by `rule`. Bottom-up, every node whose subtree
+contains a leaf of `i` gets new counters, and the other nodes keep theirs. A leaf of `i` and a
+duplication node above it change `w_X` by lines 15 to 17, and a duplication node takes
+`w*_X = u*_X + v*_X` from its updated children (line 20); a speciation node above a leaf of `i`
+recomputes `w_X`, `w*_X` and `w_Q` from its updated children by lines 7 to 9 (`RecursiveUpdate`). -/
+def recolor (rule : QRule) (Y X : Option (Fin 3)) (i : S) : ATree S → ATree S
+  | .leaf s x => if s = i then .leaf s (shift Y X x) else .leaf s x
+  | .node spec l r x star q =>
+      if i ∈ l.species ∪ r.species then
+        let u := recolor rule Y X i l
+        let v := recolor rule Y X i r
+        if spec then
+          .node spec u v (u.x + v.x) (line9 u.x u.star v.x v.star) (rule u.x u.star v.x v.star)
+        else .node spec u v (shift Y X x) (u.star + v.star) q
+      else .node spec l r x star q
+
+end Counters
 
 section Search
 
@@ -522,6 +744,168 @@ def runQueries (w : QuartetTree X → ℝ) (x₀ : X)
     finalQueries x₀ fun j => greedyRound w scan b (orders j)
 
 end Search
+
+section TwoStep
+
+variable {X : Type*} [Fintype X] [DecidableEq X]
+
+/-- The clusters of `H` that meet `S`, restricted to `S`, as clusters on the subtype `S`. -/
+def restrictClusters (S : Finset X) (H : Finset (Finset X)) : Finset (Finset S) :=
+  (H.filter fun A => (A ∩ S).Nonempty).image fun A => A.subtype (· ∈ S)
+
+/-- A family of clusters on the subtype `↥Z`, as a family on `X`: the images of its clusters under
+`Subtype.val`. The map the other way is `restrictClusters Z`. -/
+def ofSub {Z : Finset X} (H : Finset (Finset ↥Z)) : Finset (Finset X) :=
+  H.image fun A => A.map (Function.Embedding.subtype _)
+
+omit [Fintype X] in
+/-- The image of a quartet tree under an injection is a quartet tree. -/
+theorem IsQuartetTree.image {Y : Type*} [DecidableEq Y] {ι : Y → X} (hι : Function.Injective ι)
+    {s : Finset (Finset Y)} (hs : IsQuartetTree s) :
+    IsQuartetTree (s.image fun B => B.image ι) := by
+  obtain ⟨hc, h2, hd⟩ := hs
+  refine ⟨?_, ?_, ?_⟩
+  · rw [card_image_of_injective _ (image_injective hι), hc]
+  · intro B' hB'
+    obtain ⟨B, hB, rfl⟩ := mem_image.1 hB'
+    rw [card_image_of_injective _ hι, h2 B hB]
+  · intro B' hB' C' hC' hBC
+    obtain ⟨B, hB, rfl⟩ := mem_image.1 hB'
+    obtain ⟨C, hC, rfl⟩ := mem_image.1 hC'
+    rw [disjoint_image hι]
+    exact hd B hB C hC fun e => hBC (e ▸ rfl)
+
+/-- The image of a quartet tree under an injection. -/
+def QuartetTree.map {Y : Type*} [DecidableEq Y] {ι : Y → X} (hι : Function.Injective ι)
+    (s : QuartetTree Y) : QuartetTree X :=
+  ⟨s.val.image fun B => B.image ι, IsQuartetTree.image hι s.property⟩
+
+/-- The weights `w` of the quartet trees of `X`, read on the quartet trees of `↥Z`. -/
+def subWeight (Z : Finset X) (w : QuartetTree X → ℝ) (s : QuartetTree ↥Z) : ℝ :=
+  w (s.map Subtype.val_injective)
+
+/-- The branch of the backbone `B` on the taxa `Y` on which the taxon `x` is placed (step 2 of the
+two-step greedy tree search): the node `U` of `B` such that the placement step puts `x` above
+`U`. -/
+def branchOf (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (x : X) :
+    Finset X :=
+  if h : ∃ U ∈ B, placeBest w B Y x = place B U x then h.choose else ∅
+
+/-- The partition of the branch above `U` (step 3): the taxa outside `Y` placed above `U`. -/
+def branchPart (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y U : Finset X) : Finset X :=
+  (univ \ Y).filter fun x => branchOf w B Y x = U
+
+/-- The partition tree of the branch above `U` before the removal (step 4): the taxa of the
+partition placed one by one onto a copy of the backbone, in the order of `σ`. -/
+def partitionTreeFull (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (σ : List X)
+    (U : Finset X) : Finset (Finset X) :=
+  (greedyFrom w (Y, B) (σ.filter (· ∈ branchPart w B Y U))).2
+
+/-- The taxa of the partition of `U` that are kept (step 4): those whose place relative to the
+backbone, in the partition tree, is the branch above `U`. -/
+def keptTaxa (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (σ : List X)
+    (U : Finset X) : Finset X :=
+  (branchPart w B Y U).filter fun x =>
+    restrictTo (insert x Y) (partitionTreeFull w B Y σ U) = place B U x
+
+/-- The partition tree of the branch above `U` (step 4): the taxa placed on the wrong branches
+removed. -/
+def partitionTree (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (σ : List X)
+    (U : Finset X) : Finset (Finset X) :=
+  restrictTo (Y ∪ keptTaxa w B Y σ U) (partitionTreeFull w B Y σ U)
+
+/-- The taxa of the super-tree: those of the backbone and those kept in the partition trees. -/
+def superTaxa (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (σ : List X) :
+    Finset X :=
+  Y ∪ B.biUnion (keptTaxa w B Y σ)
+
+/-- The super-tree of the partition trees (step 5): the binary tree on `superTaxa` whose
+restriction to the taxa of each partition tree is that tree (`supplement_supertree`). -/
+def superTree (w : QuartetTree X → ℝ) (B : Finset (Finset X)) (Y : Finset X) (σ : List X) :
+    Finset (Finset X) :=
+  if h : ∃ S, IsBinaryClusterTree univ (superTaxa w B Y σ) S ∧
+      ∀ U ∈ B, restrictTo (Y ∪ keptTaxa w B Y σ U) S = partitionTree w B Y σ U then h.choose
+  else ∅
+
+/-- The backbone (step 1): the default DP tree procedure, `astralPro2` with `Y.card` rounds, on the
+taxa `Y`, as trees over the subtype `↥Y` with the weights of the quartets on `Y`, rooted at a taxon
+of `Y`, as a tree on `Y`. The rounds have the orders `ordersY` and the budget `bY` of
+interchanges. -/
+def backbone (w : QuartetTree X → ℝ)
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (bY : ℕ)
+    (Y : Finset X) (ordersY : Fin Y.card → List Y) : Finset (Finset X) :=
+  if h : Y.Nonempty then
+    ofSub (rootedAt (astralPro2 (subWeight Y w) ⟨h.choose, h.choose_spec⟩ (scanSub Y) bY ordersY)
+      ⟨h.choose, h.choose_spec⟩)
+  else ∅
+
+/-- At most `m` interchanges on a tree `S` on the taxa `Z` (step 6), as a tree over the subtype
+`↥Z`, scored by the quartets on `Z`; the result rooted at a taxon of `Z`, as a tree on `Z`. -/
+def interchangesOn (w : QuartetTree X → ℝ)
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (m : ℕ)
+    (Z : Finset X) (S : Finset (Finset X)) : Finset (Finset X) :=
+  if h : Z.Nonempty then
+    ofSub (rootedAt
+      (nniPhase (quartetSupport (subWeight Z w)) (scanSub Z) m (unroot (restrictClusters Z S)))
+      ⟨h.choose, h.choose_spec⟩)
+  else S
+
+/-- A two-step greedy tree from the backbone `B` on the taxa `Y` (steps 2 to 8), with the order
+`σ` of the taxa and `m = Y.card`. -/
+def twoStepTree (w : QuartetTree X → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (Y : Finset X)
+    (B : Finset (Finset X)) (σ : List X) : Finset (Finset X) :=
+  let Z := superTaxa w B Y σ
+  let R := interchangesOn w scanSub Y.card Z (superTree w B Y σ)
+  nniPhase (quartetSupport w) scan Y.card (unroot (greedyFrom w (Z, R) (σ.filter (· ∉ Z))).2)
+
+/-- A round of the two-step greedy search (steps 1 to 8): the backbone on the taxa `Y`, then the
+two-step greedy tree from it. -/
+def twoStepRound (w : QuartetTree X → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (bY : ℕ)
+    (Y : Finset X) (ordersY : Fin Y.card → List Y) (σ : List X) : Finset (Finset X) :=
+  twoStepTree w scan scanSub Y (backbone w scanSub bY Y ordersY) σ
+
+/-- The random choices of the rounds: for the default greedy search, the order of the species of
+each round; for the two-step greedy search, the taxa of the backbone of each round, the orders of
+the backbone's own rounds, and an order of all the taxa. -/
+structure RoundChoices (X : Type*) [Fintype X] [DecidableEq X] where
+  /-- The order of the species in round `j` (default greedy search). -/
+  orders : ℕ → List X
+  /-- The taxa of the backbone in round `j` (two-step greedy search). -/
+  backboneTaxa : ℕ → Finset X
+  /-- The orders of the rounds that build the backbone of round `j`. -/
+  backboneOrders : ∀ j, Fin (backboneTaxa j).card → List (backboneTaxa j)
+  /-- The order of all the taxa in round `j` (two-step greedy search). -/
+  taxonOrder : ℕ → List X
+
+/-- The choices are valid: every order lists each of its taxa once, and every backbone has at least
+two taxa. -/
+def RoundChoices.Valid (c : RoundChoices X) : Prop :=
+  (∀ j, (c.orders j).Nodup ∧ ∀ x, x ∈ c.orders j) ∧
+    (∀ j, 2 ≤ (c.backboneTaxa j).card) ∧
+    (∀ j i, (c.backboneOrders j i).Nodup ∧ ∀ y, y ∈ c.backboneOrders j i) ∧
+    ∀ j, (c.taxonOrder j).Nodup ∧ ∀ x, x ∈ c.taxonOrder j
+
+/-- The greedy tree of round `j` of the overall algorithm: a default greedy tree with the budget
+`b` of interchanges when there are fewer than `100` species, a two-step greedy tree otherwise, the
+backbone's rounds with the budget `bY`. -/
+def overallRound (w : QuartetTree X → ℝ) (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (b bY : ℕ)
+    (c : RoundChoices X) (j : ℕ) : Finset (Finset X) :=
+  if Fintype.card X < 100 then greedyRound w scan b (c.orders j)
+  else twoStepRound w scan scanSub bY (c.backboneTaxa j) (c.backboneOrders j) (c.taxonOrder j)
+
+/-- ASTRAL-Pro 2, the overall optimization algorithm of the Supplementary Material: the rounds of
+`overallRound`, four at a time, and the dynamic program over the nodes of all the greedy trees so
+far, rooted at `x₀`, until the tree does not change or after five repetitions of step 2. -/
+def astralPro2Overall (w : QuartetTree X → ℝ) (x₀ : X)
+    (scan : Finset (Finset X) → List (Finset (Finset X)))
+    (scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))) (b bY : ℕ)
+    (c : RoundChoices X) : Finset (Finset X) :=
+  astralPro2DynamicTree w x₀ (overallRound w scan scanSub b bY c)
+
+end TwoStep
 
 end AstralPro2Challenge
 -- END SHARED DEFINITIONS

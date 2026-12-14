@@ -22,7 +22,7 @@ trees `𝒢`, run with the per-locus weights `plWeight 𝒢`.
   variant of step (i) for `n ≥ 100` included.
 * `section2_dynamic` (`feat:dynamic-r`), feature (ii): the dynamic choice of the number of rounds,
   which stops when the optimal score does not improve.
-* `section2_dynamicTree` (`feat:dynamic-r`): the rule of the Supplementary Material, which stops
+* `section2_dynamicTree` (`supp:rounds`): the rule of the Supplementary Material, which stops
   when the output tree does not change, and stops no earlier than the rule on the score.
 * `section2_backbone` (`feat:backbone`), feature (iii): placing taxa onto a backbone tree keeps it,
   with a number of weights read per species that does not depend on the gene trees.
@@ -169,7 +169,7 @@ theorem section2_dynamic (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k : �
     fun m hm hm' => (perLocusScoreTotal_lt_iff hP1 h𝒢 _ _).2 (hrep m hm hm'),
     fun h => (perLocusScoreTotal_eq_iff hP1 h𝒢 _ _).2 (hstop h)⟩
 
-/-- **The number of rounds of the Supplementary Material** (`feat:dynamic-r`; Zhang, Mirarab 2022,
+/-- **The number of rounds of the Supplementary Material** (`supp:rounds`; Zhang, Mirarab 2022,
 Supplementary Material, the overall optimization algorithm: "2. perform the default DP tree search
 procedure [...] again (i.e., with an additional r round) to get an updated tree with an enlarged set
 of tripartitions that also includes tripartitions from all previous rounds; 3. repeat step 2 until
