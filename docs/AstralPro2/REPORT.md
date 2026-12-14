@@ -53,9 +53,9 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Statement in the formalization | Proof |
 | --- | --- | --- | --- | --- |
-| Proposition 1: equivalent SQs have the same topology, mapped to species | Throughout: it makes the per-locus score a sum over quartet trees, which the placement and the dynamic programs optimize | Zhang et al. 2020, Materials and Methods | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), proved as [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146) | From lean4-astral-pro at c7814b0, [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/c7814b0ea75baff1a16383f144a3fee56c8353f4/AstralPro/Score/Quartets.lean#L1022) |
-| Theorem 3: the placement step returns a placement of largest score | Section 2, step (i): "add species one-by-one ... at a place maximizing the per-locus quartet score" | Zhang, Mirarab 2022 (wASTRAL), Theorem 3 and Supplementary Algorithm S1 | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), proved as [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.theorem3`](https://github.com/formal-phylogenetics/lean4-wastral/blob/f3f51d358c25d9c38dd13174068099213f166707/Wastral/Algorithm/AstralPro2Bridge.lean#L589) |
-| The final dynamic program computes an optimal tree restricted to the tripartitions of the greedy trees | Section 2, step (iv) | Zhang, Mirarab 2022 (wASTRAL), "Dynamic Programming" and Supplementary Algorithm S2 | [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161), proved as [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.dynamicProgram`](https://github.com/formal-phylogenetics/lean4-wastral/blob/f3f51d358c25d9c38dd13174068099213f166707/Wastral/Algorithm/AstralPro2Bridge.lean#L607) |
+| Proposition 1: equivalent SQs have the same topology, mapped to species | Throughout: it makes the per-locus score a sum over quartet trees, which the placement and the dynamic programs optimize | Zhang et al. 2020, Materials and Methods | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), proved as [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146) | From lean4-astral-pro at c7814b0, [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/26a2b6013d2119db95a6c486c8fca29bc9217e58/AstralPro/Score/Quartets.lean#L1022) |
+| Theorem 3: the placement step returns a placement of largest score | Section 2, step (i): "add species one-by-one ... at a place maximizing the per-locus quartet score" | Zhang, Mirarab 2022 (wASTRAL), Theorem 3 and Supplementary Algorithm S1 | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), proved as [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.theorem3`](https://github.com/formal-phylogenetics/lean4-wastral/blob/eb12949c1f174c014cdd202946d471529670bd20/Wastral/Algorithm/AstralPro2Bridge.lean#L589) |
+| The final dynamic program computes an optimal tree restricted to the tripartitions of the greedy trees | Section 2, step (iv) | Zhang, Mirarab 2022 (wASTRAL), "Dynamic Programming" and Supplementary Algorithm S2 | [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161), proved as [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.dynamicProgram`](https://github.com/formal-phylogenetics/lean4-wastral/blob/eb12949c1f174c014cdd202946d471529670bd20/Wastral/Algorithm/AstralPro2Bridge.lean#L607) |
 
 The statements are in [`AstralPro2/External/`](../../AstralPro2/External), with the definitions of the two sources in their own
 terms, and each was checked against its source. `Proposition1` states that the cherries of two
@@ -85,8 +85,8 @@ None.
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| ASTRAL's dynamic program over bipartitions solves the problem restricted to them | Section 1, "the objective function is computed exactly" | [`Phylogenetics.astralTree_isAstralOptimal`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/AstralDP.lean#L1125) (lean4-phylogenetics) |
-| Each quartet tree displayed by a binary tree is anchored at exactly two of its nodes | the dynamic programs | [`Phylogenetics.two_mul_quartetSupport_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/AstralDP.lean#L487) (lean4-phylogenetics) |
+| ASTRAL's dynamic program over bipartitions solves the problem restricted to them | Section 1, "the objective function is computed exactly" | [`Phylogenetics.astralTree_isAstralOptimal`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/AstralDP.lean#L1125) (lean4-phylogenetics) |
+| Each quartet tree displayed by a binary tree is anchored at exactly two of its nodes | the dynamic programs | [`Phylogenetics.two_mul_quartetSupport_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/AstralDP.lean#L487) (lean4-phylogenetics) |
 | A nearest-neighbor interchange of a binary tree is a binary tree | step (ii) | [`IsBinaryTree.nniMove`](../../AstralPro2/Search/NNI.lean#L276) |
 | Placing a species on a binary tree gives a binary tree | step (i) | [`AstralPro2.IsBinaryClusterTree.place`](../../AstralPro2/Search/Greedy.lean#L123) |
 
@@ -257,7 +257,7 @@ not only binary ones; the form with ASTRAL's quartet score needs the gene tree t
   three placements around the root give the same unrooted tree.
 - The final dynamic program roots every tree at the pendant edge of a taxon `x₀`, so that its nodes
   other than the root are the internal nodes of the unrooted tree; its constraint is on the
-  unrooted internal nodes ([`Phylogenetics.IsVertexPartition`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/Splits.lean#L784)) and does not depend on `x₀`. wASTRAL's
+  unrooted internal nodes ([`Phylogenetics.IsVertexPartition`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Splits.lean#L784)) and does not depend on `x₀`. wASTRAL's
   Algorithm S2, read literally, adds to the search space the tripartitions of every placement of the
   last species of a round, a larger space; the formalization follows ASTRAL-Pro 2's wording.
 - The random choices are parameters: the orders of the rounds, the backbone's species and orders,
@@ -343,7 +343,7 @@ Generated by [`scripts/Audit.lean`](../../scripts/Audit.lean):
 
 Every declaration of the library, and of the repositories it requires, depends only on Lean's
 standard axioms. The audit reads their modules too, except two modules of lean4-wastral that
-declare the name [`External.Mirarab2014.mqsst_npHard`](https://github.com/formal-phylogenetics/lean4-wastral/blob/f3f51d358c25d9c38dd13174068099213f166707/Wastral/External/Mirarab2014/NPHard.lean#L24), which lean4-astral-iii declares as well (Lean
+declare the name [`External.Mirarab2014.mqsst_npHard`](https://github.com/formal-phylogenetics/lean4-wastral/blob/eb12949c1f174c014cdd202946d471529670bd20/Wastral/External/Mirarab2014/NPHard.lean#L24), which lean4-astral-iii declares as well (Lean
 cannot import both); lean4-wastral's own audit covers them. The statements on the two-step search use Theorem 3 and
 the correctness of the final dynamic program also at the subtype of a backbone's species
 (Section 2). The route check has no route to compare, since neither the
