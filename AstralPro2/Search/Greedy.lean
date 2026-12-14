@@ -1,6 +1,6 @@
 module
 
-public import AstralPro2.External.ZhangMirarab2022.Defs
+public import AstralPro2.External.ZhangMirarab2022.Results
 
 /-!
 # The greedy rounds of placements
@@ -8,7 +8,7 @@ public import AstralPro2.External.ZhangMirarab2022.Defs
 Step (i) of ASTRAL-Pro 2 (Zhang, Mirarab 2022, Section 2): "starting from an empty tree, add
 species one-by-one with a random order at a place maximizing the per-locus quartet score". Each
 placement is wASTRAL's `Place` (`External.ZhangMirarab2022.placeBest`), whose optimality is
-Theorem 3 of Zhang, Mirarab 2022 (wASTRAL), a named hypothesis here.
+Theorem 3 of Zhang, Mirarab 2022 (wASTRAL), `External.ZhangMirarab2022.theorem3`.
 
 A tree on the species placed so far is a rooted binary tree `R` on a set `C` of species, given by
 its clusters. Placing `i ∉ C` above a node `U` of `R` (`External.ZhangMirarab2022.place`) gives a
@@ -173,8 +173,8 @@ theorem forall_notMem_insert_of_nodup {i : X} {rest : List X} {C : Finset X}
   · exact hdisj j (List.mem_cons_of_mem _ hj) hjC
 
 /-- Placing the species of a list, none of them already on the tree and none twice, gives a binary
-tree on them and the species of the starting tree, given Theorem 3 of wASTRAL. -/
-theorem IsBinaryClusterTree.greedyFrom (hT3 : Theorem3 X) (w : QuartetTree X → ℝ)
+tree on them and the species of the starting tree. -/
+theorem IsBinaryClusterTree.greedyFrom (w : QuartetTree X → ℝ)
     {𝒞 : Finset (Finset X)} {C : Finset X} {R : Finset (Finset X)}
     (hR : IsBinaryClusterTree 𝒞 C R) {l : List X} (hl : l.Nodup) (hdisj : ∀ i ∈ l, i ∉ C) :
     (AstralPro2.greedyFrom w (C, R) l).1 = C ∪ l.toFinset ∧
@@ -185,13 +185,13 @@ theorem IsBinaryClusterTree.greedyFrom (hT3 : Theorem3 X) (w : QuartetTree X →
     exact ⟨rfl, isBinaryClusterTree_univ hR⟩
   | cons i rest ih =>
     have hi : i ∉ C := hdisj i List.mem_cons_self
-    have hP := IsBinaryClusterTree.of_mem_placements hR hi (hT3 w 𝒞 C R i hR hi).1
+    have hP := IsBinaryClusterTree.of_mem_placements hR hi (theorem3 w 𝒞 C R i hR hi).1
     rw [List.toFinset_cons, union_insert, ← insert_union]
     exact ih hP (List.nodup_cons.1 hl).2 (forall_notMem_insert_of_nodup hl hdisj)
 
 /-- A round of the greedy search on an order of all the species gives a binary tree on all of
-them, given Theorem 3 of wASTRAL. -/
-theorem isBinaryClusterTree_greedyTree [Nonempty X] (hT3 : Theorem3 X) (w : QuartetTree X → ℝ)
+them. -/
+theorem isBinaryClusterTree_greedyTree [Nonempty X] (w : QuartetTree X → ℝ)
     {l : List X} (hl : l.Nodup) (hall : ∀ x, x ∈ l) :
     IsBinaryClusterTree univ univ (greedyTree w l) := by
   cases l with
@@ -199,7 +199,7 @@ theorem isBinaryClusterTree_greedyTree [Nonempty X] (hT3 : Theorem3 X) (w : Quar
   | cons x rest =>
     have hdisj : ∀ j ∈ rest, j ∉ ({x} : Finset X) := fun j hj hjx =>
       (List.nodup_cons.1 hl).1 (mem_singleton.1 hjx ▸ hj)
-    have h := (IsBinaryClusterTree.greedyFrom hT3 w (IsBinaryClusterTree.leaf (𝒞 := univ) x)
+    have h := (IsBinaryClusterTree.greedyFrom w (IsBinaryClusterTree.leaf (𝒞 := univ) x)
       (List.nodup_cons.1 hl).2 hdisj).2
     have hu : ({x} : Finset X) ∪ rest.toFinset = univ := eq_univ_iff_forall.2 fun y => by
       rcases List.mem_cons.1 (hall y) with rfl | hy
@@ -254,9 +254,9 @@ theorem restrictTo_place {𝒞 : Finset (Finset X)} {C : Finset X} {R : Finset (
     restrictTo C (place R U i) = R := by
   rw [restrictTo_place_of_notMem hU hi, restrictTo_eq_self hR]
 
-/-- Placing species outside `C₀ ⊆ C` onto a tree on `C`, given Theorem 3 of wASTRAL, does not
-change the restriction of the tree to `C₀`. -/
-theorem restrictTo_greedyFrom_of_subset (hT3 : Theorem3 X) (w : QuartetTree X → ℝ)
+/-- Placing species outside `C₀ ⊆ C` onto a tree on `C` does not change the restriction of the
+tree to `C₀`. -/
+theorem restrictTo_greedyFrom_of_subset (w : QuartetTree X → ℝ)
     {𝒞 : Finset (Finset X)} {C : Finset X} {R : Finset (Finset X)}
     (hR : IsBinaryClusterTree 𝒞 C R) {C₀ : Finset X} (hC₀ : C₀ ⊆ C) {l : List X} (hl : l.Nodup)
     (hdisj : ∀ i ∈ l, i ∉ C) :
@@ -265,7 +265,7 @@ theorem restrictTo_greedyFrom_of_subset (hT3 : Theorem3 X) (w : QuartetTree X �
   | nil => rfl
   | cons i rest ih =>
     have hi : i ∉ C := hdisj i List.mem_cons_self
-    have hmem := (hT3 w 𝒞 C R i hR hi).1
+    have hmem := (theorem3 w 𝒞 C R i hR hi).1
     have hP := IsBinaryClusterTree.of_mem_placements hR hi hmem
     obtain ⟨U, hU, hUe⟩ := mem_image.1 hmem
     change restrictTo C₀ (greedyFrom w (insert i C, placeBest w R C i) rest).2 = _
@@ -274,12 +274,12 @@ theorem restrictTo_greedyFrom_of_subset (hT3 : Theorem3 X) (w : QuartetTree X �
       restrictTo_place_of_notMem hU fun h => hi (hC₀ h)]
 
 /-- **Placing species onto a backbone keeps the backbone** (Zhang, Mirarab 2022, Section 2,
-feature (iii)): given Theorem 3 of wASTRAL, placing the species of a list, none of them on the
-backbone tree `R₀` on `C₀`, gives a tree whose restriction to `C₀` is `R₀`. -/
-theorem restrict_greedyFrom (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) {𝒞 : Finset (Finset X)}
+feature (iii)): placing the species of a list, none of them on the backbone tree `R₀` on `C₀`,
+gives a tree whose restriction to `C₀` is `R₀`. -/
+theorem restrict_greedyFrom (w : QuartetTree X → ℝ) {𝒞 : Finset (Finset X)}
     {C₀ : Finset X} {R₀ : Finset (Finset X)} (hR₀ : IsBinaryClusterTree 𝒞 C₀ R₀) {l : List X}
     (hl : l.Nodup) (hdisj : ∀ i ∈ l, i ∉ C₀) :
     restrictTo C₀ (greedyFrom w (C₀, R₀) l).2 = R₀ := by
-  rw [restrictTo_greedyFrom_of_subset hT3 w hR₀ Subset.rfl hl hdisj, restrictTo_eq_self hR₀]
+  rw [restrictTo_greedyFrom_of_subset w hR₀ Subset.rfl hl hdisj, restrictTo_eq_self hR₀]
 
 end AstralPro2

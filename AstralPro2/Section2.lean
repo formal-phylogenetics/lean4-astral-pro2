@@ -29,10 +29,10 @@ trees `𝒢`, run with the per-locus weights `plWeight 𝒢`.
 * `section2_polytomy` (`feat:polytomy`), feature (iv): polytomies resolved at random and tagged as
   duplications are ignored.
 
-The statements assume Proposition 1 of Zhang et al. 2020 (`External.Zhang2020.Proposition1`),
-Theorem 3 of Zhang, Mirarab 2022 (wASTRAL, `External.ZhangMirarab2022.Theorem3`) and the correctness
-of wASTRAL's final dynamic program (`External.ZhangMirarab2022.DynamicProgram`), where their proofs
-use them.
+The proofs use Proposition 1 of Zhang et al. 2020 (`External.Zhang2020.proposition1`), Theorem 3 of
+Zhang, Mirarab 2022 (wASTRAL, `External.ZhangMirarab2022.theorem3`) and the correctness of wASTRAL's
+final dynamic program (`External.ZhangMirarab2022.dynamicProgram`), proved from the formalizations
+of these papers.
 -/
 
 @[expose] public noncomputable section
@@ -47,32 +47,30 @@ open Phylogenetics External.Zhang2020 External.ZhangMirarab2022
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- **Each species is placed where it maximizes the per-locus score** (`sec2:place`; Zhang, Mirarab
-2022, Section 2, step (i)), given Proposition 1 of Zhang et al. 2020 and Theorem 3 of wASTRAL: for
-tagged gene trees, a binary tree `R` on the species `C` and a species `i ∉ C`, the placement step
-returns a placement of `i` on `R` whose per-locus quartet score, on the species `insert i C`, is the
-largest among the placements. -/
-theorem section2_place (hP1 : Proposition1 S) (hT3 : Theorem3 S) {k : ℕ}
+2022, Section 2, step (i)): for tagged gene trees, a binary tree `R` on the species `C` and a
+species `i ∉ C`, the placement step returns a placement of `i` on `R` whose per-locus quartet score,
+on the species `insert i C`, is the largest among the placements. -/
+theorem section2_place {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) {𝒞 : Finset (Finset S)}
     {C : Finset S} {R : Finset (Finset S)} (hR : IsBinaryClusterTree 𝒞 C R) {i : S}
     (hi : i ∉ C) :
     placeBest (plWeight 𝒢) R C i ∈ placements R i ∧
       ∀ P ∈ placements R i, perLocusScoreTotalOn (insert i C) 𝒢 P ≤
         perLocusScoreTotalOn (insert i C) 𝒢 (placeBest (plWeight 𝒢) R C i) := by
-  obtain ⟨hmem, hle⟩ := hT3 (plWeight 𝒢) 𝒞 C R i hR hi
-  exact ⟨hmem, fun P hP => (perLocusScoreTotalOn_le_iff hP1 h𝒢 _ _ _).2 (hle P hP)⟩
+  obtain ⟨hmem, hle⟩ := theorem3 (plWeight 𝒢) 𝒞 C R i hR hi
+  exact ⟨hmem, fun P hP => (perLocusScoreTotalOn_le_iff h𝒢 _ _ _).2 (hle P hP)⟩
 
 /-- **The nearest-neighbor interchanges improve the per-locus score** (`sec2:nni`; Zhang, Mirarab
 2022, Section 2, step (ii), and Supplementary Material, default greedy tree search, step 4: "perform
 NNI moves to improve the A-Pro objective score and stop when no improvement is possible or reaching
 m = O(√n) successful NNI moves. We examine NNIs of all previously unexplored branches in post-order
 and stop once we find a NNI move that improves the A-Pro objective score (i.e., a successful
-move)."), given Proposition 1 of Zhang et al. 2020: from a binary tree `T`, for a scan of the
-interchanges and a budget of `b` moves, the interchanges make at most `b` moves; each is the first
-successful move of the scan, to a neighboring tree of strictly larger per-locus quartet score, the
-trees before it in the scan having no larger score than the current tree; they end on a binary
-tree; and if they stop before the budget is spent, no neighbor of the last tree has a larger
-score. -/
-theorem section2_nni (hP1 : Proposition1 S) {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
+move)."): from a binary tree `T`, for a scan of the interchanges and a budget of `b` moves, the
+interchanges make at most `b` moves; each is the first successful move of the scan, to a
+neighboring tree of strictly larger per-locus quartet score, the trees before it in the scan having
+no larger score than the current tree; they end on a binary tree; and if they stop before the
+budget is spent, no neighbor of the last tree has a larger score. -/
+theorem section2_nni {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
     (h𝒢 : ∀ g, (𝒢 g).IsTagged) {scan : Finset (Finset S) → List (Finset (Finset S))}
     (hscan : IsNNIScan scan) (b : ℕ) {T : Finset (Finset S)} (hT : IsBinaryTree T) :
     let f := quartetSupport (plWeight 𝒢)
@@ -89,19 +87,18 @@ theorem section2_nni (hP1 : Proposition1 S) {k : ℕ} {𝒢 : Fin k → GeneFami
   intro f
   obtain ⟨hhead, hlast, hlen, hchain, hbin, hopt⟩ := nniPath_spec hscan f b hT
   refine ⟨hhead, hlast, hlen, hchain.imp fun T₁ T₂ h => ?_, hbin, fun hl T' hT' =>
-    (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hopt hl T' hT')⟩
+    (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hopt hl T' hT')⟩
   obtain ⟨hmem, -, hfirst⟩ := h
   obtain ⟨l₁, l₂, hl, hlt, hle⟩ := firstImproving_eq_some_iff.1 hfirst
-  exact ⟨hmem, l₁, l₂, hl, (perLocusScoreTotal_lt_iff hP1 h𝒢 _ _).2 hlt,
-    fun T' hT' => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hle T' hT')⟩
+  exact ⟨hmem, l₁, l₂, hl, (perLocusScoreTotal_lt_iff h𝒢 _ _).2 hlt,
+    fun T' hT' => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hle T' hT')⟩
 
-/-- **The final tree** (`sec2:dp`; Zhang, Mirarab 2022, Section 2, steps (iii) and (iv)), given
-Proposition 1 of Zhang et al. 2020, Theorem 3 of wASTRAL and the correctness of its final dynamic
-program: for tagged gene trees, a scan of the interchanges and `r ≥ 1` rounds on orders of all the
-species, the output of ASTRAL-Pro 2 is a binary tree, each of its internal nodes is an internal node
-of one of the `r` greedy trees, its per-locus quartet score is the largest among the binary trees
-with that property, and so at least that of each greedy tree. -/
-theorem section2_dp (hP1 : Proposition1 S) (hT3 : Theorem3 S) (hDP : DynamicProgram S) {k : ℕ}
+/-- **The final tree** (`sec2:dp`; Zhang, Mirarab 2022, Section 2, steps (iii) and (iv)): for
+tagged gene trees, a scan of the interchanges and `r ≥ 1` rounds on orders of all the species, the
+output of ASTRAL-Pro 2 is a binary tree, each of its internal nodes is an internal node of one of
+the `r` greedy trees, its per-locus quartet score is the largest among the binary trees with that
+property, and so at least that of each greedy tree. -/
+theorem section2_dp {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S)
     {scan : Finset (Finset S) → List (Finset (Finset S))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
     (hr : 0 < r) {orders : Fin r → List S} (hnd : ∀ j, (orders j).Nodup)
@@ -115,40 +112,38 @@ theorem section2_dp (hP1 : Proposition1 S) (hT3 : Theorem3 S) (hDP : DynamicProg
         perLocusScoreTotal 𝒢 (astralPro2 (plWeight 𝒢) x₀ scan b orders) := by
   intro T
   obtain ⟨hbin, hnodes, hopt, hgreedy⟩ :=
-    astralPro2_spec hT3 hDP hscan (plWeight 𝒢) x₀ b hr hnd hall
-  exact ⟨hbin, hnodes, fun T' hT' hN => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hopt T' hT' hN),
-    fun j => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hgreedy j)⟩
+    astralPro2_spec hscan (plWeight 𝒢) x₀ b hr hnd hall
+  exact ⟨hbin, hnodes, fun T' hT' hN => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hopt T' hT' hN),
+    fun j => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hgreedy j)⟩
 
 /-- **The final step for greedy trees from any strategy** (`sec2:dac`; Zhang, Mirarab 2022,
-Section 2, steps (i) and (iv): "Use a divide-and-conquer strategy for n ≥ 100"), given Proposition 1
-of Zhang et al. 2020 and the correctness of wASTRAL's final dynamic program: for tagged gene trees
-and any `r ≥ 1` binary greedy trees, however they were built (by the placements of step (i) or by
-its divide-and-conquer variant), the final tree is a binary tree whose internal nodes are internal
-nodes of the greedy trees, of largest per-locus score among such trees, hence at least that of each
-greedy tree. -/
-theorem section2_final (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k : ℕ}
+Section 2, steps (i) and (iv): "Use a divide-and-conquer strategy for n ≥ 100"): for tagged gene
+trees and any `r ≥ 1` binary greedy trees, however they were built (by the placements of step (i)
+or by its divide-and-conquer variant), the final tree is a binary tree whose internal nodes are
+internal nodes of the greedy trees, of largest per-locus score among such trees, hence at least that
+of each greedy tree. -/
+theorem section2_final {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S) {r : ℕ} (hr : 0 < r)
     {T : Fin r → Finset (Finset S)} (hT : ∀ j, IsBinaryTree (T j)) :
     IsBinaryTree (finalTree (plWeight 𝒢) x₀ T) ∧ NodesIn T (finalTree (plWeight 𝒢) x₀ T) ∧
       (∀ T', IsBinaryTree T' → NodesIn T T' →
         perLocusScoreTotal 𝒢 T' ≤ perLocusScoreTotal 𝒢 (finalTree (plWeight 𝒢) x₀ T)) ∧
       ∀ j, perLocusScoreTotal 𝒢 (T j) ≤ perLocusScoreTotal 𝒢 (finalTree (plWeight 𝒢) x₀ T) := by
-  obtain ⟨hbin, hnodes, hopt⟩ := hDP (plWeight 𝒢) x₀ r T hr hT
-  exact ⟨hbin, hnodes, fun T' hT' hN => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hopt T' hT' hN),
-    fun j => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hopt (T j) (hT j) fun _ hP => ⟨j, hP⟩)⟩
+  obtain ⟨hbin, hnodes, hopt⟩ := dynamicProgram (plWeight 𝒢) x₀ r T hr hT
+  exact ⟨hbin, hnodes, fun T' hT' hN => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hopt T' hT' hN),
+    fun j => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hopt (T j) (hT j) fun _ hP => ⟨j, hP⟩)⟩
 
 /-- **The dynamic number of rounds** (`feat:dynamic-r`; Zhang, Mirarab 2022, Section 2,
 feature (ii): "(a) start with four rounds and perform the DP algorithm to get an optimal score;
 (b) run another four rounds and perform DP using bipartitions from all previous rounds; (c) repeat
 step (b) until no improvement to the optimal score is obtained or step (b) has been repeated five
-times"), given Proposition 1 of Zhang et al. 2020 and the correctness of wASTRAL's final dynamic
-program: for tagged gene trees and a sequence `G` of binary greedy trees (those of the rounds,
+times"): for tagged gene trees and a sequence `G` of binary greedy trees (those of the rounds,
 `greedyRound (plWeight 𝒢) scan b (orders j)`, or built in any other way), the heuristic settles on
 a number of rounds from `8` to `24`; its output is a binary tree whose per-locus score is at least
 that of the output with any smaller number of rounds and that of each greedy tree it uses; every
 repetition of step (b) before the last improved the score; and if it stops before `24` rounds, the
 last four rounds did not improve the score. -/
-theorem section2_dynamic (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k : ℕ}
+theorem section2_dynamic {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S)
     {G : ℕ → Finset (Finset S)} (hG : ∀ j, IsBinaryTree (G j)) :
     let t := finalOf (plWeight 𝒢) x₀ G
@@ -163,25 +158,24 @@ theorem section2_dynamic (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k : �
         perLocusScoreTotal 𝒢 out = perLocusScoreTotal 𝒢 (t (dynamicRounds v - 4))) := by
   intro t v out
   obtain ⟨h8, h24, hbin, hmono, hgreedy, hrep, hstop⟩ :=
-    astralPro2Dynamic_spec hDP (plWeight 𝒢) x₀ hG
-  exact ⟨h8, h24, hbin, fun r hr hle => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hmono r hr hle),
-    fun j hj => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hgreedy j hj),
-    fun m hm hm' => (perLocusScoreTotal_lt_iff hP1 h𝒢 _ _).2 (hrep m hm hm'),
-    fun h => (perLocusScoreTotal_eq_iff hP1 h𝒢 _ _).2 (hstop h)⟩
+    astralPro2Dynamic_spec (plWeight 𝒢) x₀ hG
+  exact ⟨h8, h24, hbin, fun r hr hle => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hmono r hr hle),
+    fun j hj => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hgreedy j hj),
+    fun m hm hm' => (perLocusScoreTotal_lt_iff h𝒢 _ _).2 (hrep m hm hm'),
+    fun h => (perLocusScoreTotal_eq_iff h𝒢 _ _).2 (hstop h)⟩
 
 /-- **The number of rounds of the Supplementary Material** (`supp:rounds`; Zhang, Mirarab 2022,
 Supplementary Material, the overall optimization algorithm: "2. perform the default DP tree search
 procedure [...] again (i.e., with an additional r round) to get an updated tree with an enlarged set
 of tripartitions that also includes tripartitions from all previous rounds; 3. repeat step 2 until
-the updated tree does not change compared to the previous tree or step 2 is repeated 5 times"),
-given Proposition 1 of Zhang et al. 2020 and the correctness of wASTRAL's final dynamic program: for
+the updated tree does not change compared to the previous tree or step 2 is repeated 5 times"): for
 tagged gene trees and a sequence `G` of binary greedy trees, with `r = 4` rounds at each step, the
 rule settles on a number of rounds from `8` to `24`; its output is a binary tree whose per-locus
 score is at least that of the output with any smaller number of rounds and that of each greedy tree
 it uses; every repetition of step 2 before the last changed the tree; if it stops before `24`
 rounds, its output is the tree of four rounds earlier; and the rule of the main text on the score
 (`section2_dynamic`) settles on no more rounds. -/
-theorem section2_dynamicTree (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k : ℕ}
+theorem section2_dynamicTree {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S)
     {G : ℕ → Finset (Finset S)} (hG : ∀ j, IsBinaryTree (G j)) :
     let t := finalOf (plWeight 𝒢) x₀ G
@@ -195,25 +189,25 @@ theorem section2_dynamicTree (hP1 : Proposition1 S) (hDP : DynamicProgram S) {k 
       dynamicRounds (fun r => quartetSupport (plWeight 𝒢) (t r)) ≤ dynamicRoundsTree t := by
   intro t out
   obtain ⟨h8, h24, hbin, hmono, hgreedy, hrep, hstop⟩ :=
-    astralPro2DynamicTree_spec hDP (plWeight 𝒢) x₀ hG
-  exact ⟨h8, h24, hbin, fun r hr hle => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hmono r hr hle),
-    fun j hj => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hgreedy j hj), hrep, hstop,
+    astralPro2DynamicTree_spec (plWeight 𝒢) x₀ hG
+  exact ⟨h8, h24, hbin, fun r hr hle => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hmono r hr hle),
+    fun j hj => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hgreedy j hj), hrep, hstop,
     dynamicRounds_le_dynamicRoundsTree (quartetSupport (plWeight 𝒢)) t⟩
 
 /-- **Adding taxa onto a backbone tree** (`feat:backbone`; Zhang, Mirarab 2022, Section 2,
 feature (iii): "natively supports taking a backbone tree as input and efficiently adding taxa onto
-it"), given Theorem 3 of wASTRAL: placing species onto a binary backbone tree `R₀` on the species
-`C₀`, each at the place the placement step returns, gives a binary tree on all of them whose
-restriction to `C₀` is the backbone, and reads the weights of at most `4 n²` tripartitions per
-species added, for `n` species, however many gene trees there are. -/
-theorem section2_backbone (hT3 : Theorem3 S) (w : QuartetTree S → ℝ) {𝒞 : Finset (Finset S)}
+it"): placing species onto a binary backbone tree `R₀` on the species `C₀`, each at the place the
+placement step returns, gives a binary tree on all of them whose restriction to `C₀` is the
+backbone, and reads the weights of at most `4 n²` tripartitions per species added, for `n` species,
+however many gene trees there are. -/
+theorem section2_backbone (w : QuartetTree S → ℝ) {𝒞 : Finset (Finset S)}
     {C₀ : Finset S} {R₀ : Finset (Finset S)} (hR₀ : IsBinaryClusterTree 𝒞 C₀ R₀) {l : List S}
     (hl : l.Nodup) (hdisj : ∀ i ∈ l, i ∉ C₀) :
     IsBinaryClusterTree univ (C₀ ∪ l.toFinset) (greedyFrom w (C₀, R₀) l).2 ∧
       restrictTo C₀ (greedyFrom w (C₀, R₀) l).2 = R₀ ∧
       (greedyQueries w (C₀, R₀) l).card ≤ l.length * (4 * Fintype.card S ^ 2) :=
-  ⟨(AstralPro2.IsBinaryClusterTree.greedyFrom hT3 w hR₀ hl hdisj).2,
-    restrict_greedyFrom hT3 w hR₀ hl hdisj, card_greedyQueries_le hT3 w l hR₀ hl hdisj⟩
+  ⟨(AstralPro2.IsBinaryClusterTree.greedyFrom w hR₀ hl hdisj).2,
+    restrict_greedyFrom w hR₀ hl hdisj, card_greedyQueries_le w l hR₀ hl hdisj⟩
 
 omit [Fintype S] in
 /-- **Polytomies** (`feat:polytomy`; Zhang, Mirarab 2022, Section 2, feature (iv)): a gene tree with

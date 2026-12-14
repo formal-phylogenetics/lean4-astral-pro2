@@ -31,11 +31,11 @@ al. 2020. Lemma 4 also says that `w_pro` summed over the tripartitions of a spec
 per-locus quartet score; that result of ASTRAL-Pro is not used here, so no statement links the
 counters to the weights `plWeight` with which the other claims are stated.
 
-The statements assume Proposition 1 of Zhang et al. 2020 (`External.Zhang2020.Proposition1`),
-Theorem 3 of Zhang, Mirarab 2022 (wASTRAL, `External.ZhangMirarab2022.Theorem3`) and the
-correctness of wASTRAL's final dynamic program (`External.ZhangMirarab2022.DynamicProgram`) where
-their proofs use them, the latter two also for the trees on the species of a backbone, as trees
-over the subtype.
+The proofs use Proposition 1 of Zhang et al. 2020 (`External.Zhang2020.proposition1`), Theorem 3 of
+Zhang, Mirarab 2022 (wASTRAL, `External.ZhangMirarab2022.theorem3`) and the correctness of wASTRAL's
+final dynamic program (`External.ZhangMirarab2022.dynamicProgram`), proved from the formalizations
+of these papers; the latter two also for the trees on the species of a backbone, as trees over the
+subtype.
 -/
 
 @[expose] public noncomputable section
@@ -88,44 +88,38 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- **The partition trees define a unique super-tree** (`supp:supertree`; Supplementary Material,
 two-step greedy tree search, step 5: "the partition trees are compatible with each others and
-trivially define a unique super-tree"), given Theorem 3 of wASTRAL: for a binary backbone `B` on
-the species `Y`, any weights and an order `σ` of all the species, there is exactly one binary tree
-on the species of the backbone and those kept in the partition trees whose restriction to the
-species of each partition tree is that partition tree. -/
-theorem supplement_supertree (hT3 : Theorem3 S) (w : QuartetTree S → ℝ) {𝒞 : Finset (Finset S)}
+trivially define a unique super-tree"): for a binary backbone `B` on the species `Y`, any weights
+and an order `σ` of all the species, there is exactly one binary tree on the species of the backbone
+and those kept in the partition trees whose restriction to the species of each partition tree is
+that partition tree. -/
+theorem supplement_supertree (w : QuartetTree S → ℝ) {𝒞 : Finset (Finset S)}
     {Y : Finset S} {B : Finset (Finset S)} (hB : IsBinaryClusterTree 𝒞 Y B) {σ : List S}
     (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) :
     ∃! T, IsBinaryClusterTree univ (superTaxa w B Y σ) T ∧
       ∀ U ∈ B, restrictTo (Y ∪ keptTaxa w B Y σ U) T = partitionTree w B Y σ U :=
-  existsUnique_superTree hT3 hB (hB.nonempty Y hB.self_mem) hσ hσall
+  existsUnique_superTree hB (hB.nonempty Y hB.self_mem) hσ hσall
 
 /-- **A two-step greedy tree is a binary tree on all the species** (`supp:twostep`; Supplementary
-Material, two-step greedy tree search, steps 1 to 8), given Theorem 3 of wASTRAL for trees on all
-the species and on the species `Y` of the backbone and the correctness of wASTRAL's final dynamic
-program on `Y`: for any weights, a backbone of at least two species, scans of the interchanges,
-orders of the backbone's species for its rounds and an order of all the species. -/
-theorem supplement_twoStep (hT3 : Theorem3 S) {Y : Finset S} (hT3Y : Theorem3 Y)
-    (hDPY : DynamicProgram Y) (w : QuartetTree S → ℝ)
+Material, two-step greedy tree search, steps 1 to 8): for any weights, a backbone of at least two
+species, scans of the interchanges, orders of the backbone's species for its rounds and an order of
+all the species. -/
+theorem supplement_twoStep {Y : Finset S} (w : QuartetTree S → ℝ)
     {scan : Finset (Finset S) → List (Finset (Finset S))} (hscan : IsNNIScan scan)
     {scanSub : ∀ Z : Finset S, Finset (Finset Z) → List (Finset (Finset Z))}
     (hscanSub : ∀ Z, IsNNIScan (scanSub Z)) (bY : ℕ) (hY : 2 ≤ Y.card)
     {ordersY : Fin Y.card → List Y} (hnd : ∀ j, (ordersY j).Nodup) (hall : ∀ j y, y ∈ ordersY j)
     {σ : List S} (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) :
     IsBinaryTree (twoStepRound w scan scanSub bY Y ordersY σ) :=
-  isBinaryTree_twoStepRound hT3 hT3Y hDPY hscan hscanSub bY hY hnd hall hσ hσall
+  isBinaryTree_twoStepRound hscan hscanSub bY hY hnd hall hσ hσall
 
 /-- **ASTRAL-Pro 2, the overall optimization algorithm** (`supp:overall`; Supplementary Material,
-"The overall optimization algorithm"), given Proposition 1 of Zhang et al. 2020, Theorem 3 of
-wASTRAL and the correctness of its final dynamic program, on all the species and on the species of
-each backbone: for tagged gene trees, valid random choices and scans of the interchanges, the
-algorithm settles on `8` to `24` rounds; its output is a binary tree whose internal nodes are
-internal nodes of the greedy trees of those rounds, of largest per-locus quartet score among the
-binary trees with that property, so at least that of the output with fewer rounds and of each greedy
-tree; every repetition of step 2 before the last changed the tree; and if it stops before `24`
-rounds, the last four rounds did not change it. -/
-theorem supplement_overall (hP1 : Proposition1 S) (hT3 : Theorem3 S)
-    (hDP : DynamicProgram S) (hT3Y : ∀ Y : Finset S, Theorem3 Y)
-    (hDPY : ∀ Y : Finset S, DynamicProgram Y) {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
+"The overall optimization algorithm"): for tagged gene trees, valid random choices and scans of the
+interchanges, the algorithm settles on `8` to `24` rounds; its output is a binary tree whose
+internal nodes are internal nodes of the greedy trees of those rounds, of largest per-locus quartet
+score among the binary trees with that property, so at least that of the output with fewer rounds
+and of each greedy tree; every repetition of step 2 before the last changed the tree; and if it
+stops before `24` rounds, the last four rounds did not change it. -/
+theorem supplement_overall {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
     (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S) {scan : Finset (Finset S) → List (Finset (Finset S))}
     (hscan : IsNNIScan scan)
     {scanSub : ∀ Z : Finset S, Finset (Finset Z) → List (Finset (Finset Z))}
@@ -145,10 +139,10 @@ theorem supplement_overall (hP1 : Proposition1 S) (hT3 : Theorem3 S)
   intro G t out
   have : Nonempty S := ⟨x₀⟩
   obtain ⟨h8, h24, hbin, hnodes, hopt, hmono, hgreedy, hrep, hstop⟩ :=
-    astralPro2Overall_spec hT3 hDP hT3Y hDPY (plWeight 𝒢) x₀ hscan hscanSub b bY hc
+    astralPro2Overall_spec (plWeight 𝒢) x₀ hscan hscanSub b bY hc
   exact ⟨h8, h24, hbin, hnodes,
-    fun T' hT' hN => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hopt T' hT' hN),
-    fun r hr hle => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hmono r hr hle),
-    fun j hj => (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (hgreedy j hj), hrep, hstop⟩
+    fun T' hT' hN => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hopt T' hT' hN),
+    fun r hr hle => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hmono r hr hle),
+    fun j hj => (perLocusScoreTotal_le_iff h𝒢 _ _).2 (hgreedy j hj), hrep, hstop⟩
 
 end AstralPro2

@@ -268,7 +268,7 @@ theorem placeBest_congr {w w' : QuartetTree X → ℝ} {𝒞 : Finset (Finset X)
   exact h p hp
 
 /-- A round of placements reads the weights only through the tripartitions it asks for. -/
-theorem greedyFrom_congr (hT3 : Theorem3 X) {w w' : QuartetTree X → ℝ} :
+theorem greedyFrom_congr {w w' : QuartetTree X → ℝ} :
     ∀ (l : List X) {𝒞 : Finset (Finset X)} {C : Finset X} {R : Finset (Finset X)},
       IsBinaryClusterTree 𝒞 C R → l.Nodup → (∀ i ∈ l, i ∉ C) →
       (∀ q ∈ greedyQueries w (C, R) l, tripWeight w' q = tripWeight w q) →
@@ -278,7 +278,7 @@ theorem greedyFrom_congr (hT3 : Theorem3 X) {w w' : QuartetTree X → ℝ} :
     have hi : i ∉ C := hdisj i List.mem_cons_self
     have hpl : placeBest w' R C i = placeBest w R C i := placeBest_congr hR hi fun p hp =>
       h _ (mem_union_left _ (mem_image_of_mem _ hp))
-    obtain ⟨hmem, -⟩ := hT3 w 𝒞 C R i hR hi
+    obtain ⟨hmem, -⟩ := theorem3 w 𝒞 C R i hR hi
     have hR' := IsBinaryClusterTree.of_mem_placements hR hi hmem
     obtain ⟨hirest, hnd'⟩ := List.nodup_cons.1 hnd
     have hdisj' : ∀ j ∈ rest, j ∉ insert i C := fun j hj hjC => by
@@ -288,7 +288,7 @@ theorem greedyFrom_congr (hT3 : Theorem3 X) {w w' : QuartetTree X → ℝ} :
     show greedyFrom w' (insert i C, placeBest w' R C i) rest =
       greedyFrom w (insert i C, placeBest w R C i) rest
     rw [hpl]
-    exact greedyFrom_congr hT3 rest hR' hnd' hdisj' fun q hq => h q (mem_union_right _ hq)
+    exact greedyFrom_congr rest hR' hnd' hdisj' fun q hq => h q (mem_union_right _ hq)
 
 /-! ### The rooting of a binary tree at a taxon -/
 
@@ -405,7 +405,7 @@ theorem nniPhase_congr {w w' : QuartetTree X → ℝ} (x₀ : X)
 /-- **The output depends on the weights only through the tripartitions asked for**: if two weights
 give the same weight to every tripartition that the run with `w` asks for, the runs return the same
 tree. -/
-theorem astralPro2_congr (hT3 : Theorem3 X) {w w' : QuartetTree X → ℝ} (x₀ : X)
+theorem astralPro2_congr {w w' : QuartetTree X → ℝ} (x₀ : X)
     {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
     {orders : Fin r → List X} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j)
     (h : ∀ q ∈ runQueries w x₀ scan b orders, tripWeight w' q = tripWeight w q) :
@@ -425,11 +425,11 @@ theorem astralPro2_congr (hT3 : Theorem3 X) {w w' : QuartetTree X → ℝ} (x₀
     obtain ⟨hxrest, hnd'⟩ := List.nodup_cons.1 (hxr ▸ hnd j)
     have hgreedy : greedyTree w' (x :: rest) = greedyTree w (x :: rest) := by
       show (greedyFrom w' ({x}, {{x}}) rest).2 = (greedyFrom w ({x}, {{x}}) rest).2
-      rw [greedyFrom_congr hT3 rest (IsBinaryClusterTree.leaf (𝒞 := univ) x) hnd'
+      rw [greedyFrom_congr rest (IsBinaryClusterTree.leaf (𝒞 := univ) x) hnd'
         (fun i hi hix => hxrest (mem_singleton.1 hix ▸ hi))
         fun q hq => hrq q (mem_union_left _ hq)]
     have hTb : IsBinaryTree (unroot (greedyTree w (x :: rest))) :=
-      (isBinaryClusterTree_greedyTree hT3 w (hxr ▸ hnd j)
+      (isBinaryClusterTree_greedyTree w (hxr ▸ hnd j)
         fun y => hxr ▸ hall j y).isBinaryTree_unroot
     unfold greedyRound
     rw [hxr, hgreedy]
@@ -553,22 +553,22 @@ theorem card_nniQueries_le (w : QuartetTree X → ℝ) (x₀ : X)
       omega
 
 /-- Placing the species of a list of length `m` on a binary tree, one by one, asks for at most
-`4 m n²` tripartitions, given Theorem 3 of wASTRAL. -/
-theorem card_greedyQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) :
+`4 m n²` tripartitions. -/
+theorem card_greedyQueries_le (w : QuartetTree X → ℝ) :
     ∀ (l : List X) {𝒞 : Finset (Finset X)} {C : Finset X} {R : Finset (Finset X)},
       IsBinaryClusterTree 𝒞 C R → l.Nodup → (∀ i ∈ l, i ∉ C) →
       (greedyQueries w (C, R) l).card ≤ l.length * (4 * Fintype.card X ^ 2)
   | [], _, _, _, _, _, _ => by simp [greedyQueries]
   | i :: rest, 𝒞, C, R, hR, hnd, hdisj => by
     have hi : i ∉ C := hdisj i List.mem_cons_self
-    obtain ⟨hmem, -⟩ := hT3 w 𝒞 C R i hR hi
+    obtain ⟨hmem, -⟩ := theorem3 w 𝒞 C R i hR hi
     have hR' := IsBinaryClusterTree.of_mem_placements hR hi hmem
     obtain ⟨hirest, hnd'⟩ := List.nodup_cons.1 hnd
     have hdisj' : ∀ j ∈ rest, j ∉ insert i C := fun j hj hjC => by
       rcases mem_insert.1 hjC with rfl | hjC
       · exact hirest hj
       · exact hdisj j (List.mem_cons_of_mem _ hj) hjC
-    have ih := card_greedyQueries_le hT3 w rest hR' hnd' hdisj'
+    have ih := card_greedyQueries_le w rest hR' hnd' hdisj'
     have hP : ∀ P ∈ placements R i, (rootedNodes P).card ≤ 2 * Fintype.card X := fun P hP => by
       have hPb := IsBinaryClusterTree.of_mem_placements hR hi hP
       have h1 := card_add_one_le_of_isBinaryClusterTree hPb
@@ -598,7 +598,7 @@ theorem card_greedyQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) :
 /-- **The number of tripartitions asked for does not depend on the gene trees**: a run with `r`
 rounds on orders of all the `n` species, a scan of the interchanges and a budget of `b`
 interchanges asks for at most `1000 r (b + 2) n⁴` of them, for any weights. -/
-theorem card_runQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) (x₀ : X)
+theorem card_runQueries_le (w : QuartetTree X → ℝ) (x₀ : X)
     {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
     {orders : Fin r → List X} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j) :
     (runQueries w x₀ scan b orders).card ≤ 1000 * r * (b + 2) * Fintype.card X ^ 4 := by
@@ -624,10 +624,10 @@ theorem card_runQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) (x₀ 
         | cons x rest => exact ⟨x, rest, rfl⟩
       have hndj := hxr ▸ hnd j
       obtain ⟨hxrest, hnd'⟩ := List.nodup_cons.1 hndj
-      have hg := card_greedyQueries_le hT3 w rest (IsBinaryClusterTree.leaf (𝒞 := univ) x) hnd'
+      have hg := card_greedyQueries_le w rest (IsBinaryClusterTree.leaf (𝒞 := univ) x) hnd'
         (fun i hi hix => hxrest (mem_singleton.1 hix ▸ hi))
       have hTb : IsBinaryTree (unroot (greedyTree w (x :: rest))) :=
-        (isBinaryClusterTree_greedyTree hT3 w hndj fun y => hxr ▸ hall j y).isBinaryTree_unroot
+        (isBinaryClusterTree_greedyTree w hndj fun y => hxr ▸ hall j y).isBinaryTree_unroot
       have hN := card_nniQueries_le w x₀ hscan hX b hTb
       have hlen : rest.length ≤ Fintype.card X := by
         have := hndj.length_le_card
@@ -660,7 +660,7 @@ theorem card_runQueries_le (hT3 : Theorem3 X) (w : QuartetTree X → ℝ) (x₀ 
       rw [h1]
       omega
     · have h1 := card_rootedNodes_rootedAt_le
-        (isBinaryTree_greedyRound hT3 hscan w b (hnd j) (hall j)) hX x₀
+        (isBinaryTree_greedyRound hscan w b (hnd j) (hall j)) hX x₀
       have h4 : Fintype.card X ≤ Fintype.card X ^ 4 := Nat.le_self_pow (by norm_num) _
       omega
   unfold runQueries finalQueries finalNodes

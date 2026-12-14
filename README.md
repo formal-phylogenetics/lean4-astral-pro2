@@ -13,13 +13,14 @@ output.
 
 Every mathematical claim of the paper and of its Supplementary Material is formalized and proved;
 one algorithm of the Supplementary Material, as printed, computes another quantity than it claims,
-and its corrected form, which the authors' code implements, is proved (E5). The formalization is
-**conditional**: results of ASTRAL-Pro and wASTRAL, the methods that ASTRAL-Pro 2 builds on, are
-named hypotheses of the statements that use them, never axioms. They are Proposition 1 of ASTRAL-Pro (Zhang et al. 2020:
-equivalent speciation-driven quartets have one topology), and Theorem 3 of wASTRAL (Zhang, Mirarab
-2022: the placement step is optimal) with the correctness of its final dynamic program. Each belongs
-to the formalization of its own paper, lean4-astral-pro or lean4-wastral, both in progress; this
-repository will require them once they prove these results and are published. Neither the paper
+and its corrected form, which the authors' code implements, is proved (E5). Nothing is assumed:
+the results of ASTRAL-Pro and wASTRAL, the methods that ASTRAL-Pro 2 builds on, that the claims use,
+Proposition 1 of ASTRAL-Pro (Zhang et al. 2020: equivalent speciation-driven quartets have one
+topology) and Theorem 3 of wASTRAL (Zhang, Mirarab 2022: the placement step is optimal) with the
+correctness of its final dynamic program, are proved from their formalizations,
+[lean4-astral-pro](https://github.com/formal-phylogenetics/lean4-astral-pro) and
+[lean4-wastral](https://github.com/formal-phylogenetics/lean4-wastral), which this repository
+requires. Neither the paper
 nor its Supplementary Material gives proofs; the proofs here are the formalization's own. The paper
 belongs to the hub
 [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree), in
@@ -31,17 +32,17 @@ the collection rooted at
 | Part of the paper | Status |
 | --- | --- |
 | Section 1: the per-locus score extends ASTRAL's quartet score | Proved |
-| Section 1: ASTRAL-Pro computes its objective exactly | Proved, given Proposition 1 of ASTRAL-Pro |
+| Section 1: ASTRAL-Pro computes its objective exactly | Proved |
 | Section 1: running time linear in the number of genes | Proved, as a bound on the weights a run reads; ASTRAL-Pro's "quadratic" growth is not a precise claim (E1) |
-| Section 2 (i): each species placed where it maximizes the per-locus score | Proved, given Proposition 1 and wASTRAL's Theorem 3 |
-| Section 2 (ii): nearest-neighbor interchanges improve the score | Proved, given Proposition 1, for the Supplementary Material's first-improvement moves |
-| Section 2 (iii), (iv): the final tree is optimal among the trees whose nodes are nodes of the greedy trees | Proved, given Proposition 1 and wASTRAL's results; also for greedy trees built in any way |
-| Section 2, feature (ii): the dynamic number of rounds | Proved, with the same hypotheses, for the main text's rule and the Supplementary Material's (E7) |
-| Section 2, feature (iii): placing taxa onto a backbone | Proved, given wASTRAL's Theorem 3 |
+| Section 2 (i): each species placed where it maximizes the per-locus score | Proved |
+| Section 2 (ii): nearest-neighbor interchanges improve the score | Proved, for the Supplementary Material's first-improvement moves |
+| Section 2 (iii), (iv): the final tree is optimal among the trees whose nodes are nodes of the greedy trees | Proved; also for greedy trees built in any way |
+| Section 2, feature (ii): the dynamic number of rounds | Proved, for the main text's rule and the Supplementary Material's (E7) |
+| Section 2, feature (iii): placing taxa onto a backbone | Proved |
 | Section 2, feature (iv): polytomies resolved at random and tagged as duplications are ignored | Proved, with every node of the resolution, the polytomy included, tagged as duplication (E4) |
 | Supplementary Material, Algorithm S1: the counters compute ASTRAL-Pro's weights | Proved for line 7 without its last term, as in ASTER's code; false as printed (E5) |
-| Supplementary Material: the two-step greedy search for `n ≥ 100`; its partition trees define a unique super-tree | Proved, given wASTRAL's results, also for the trees on a backbone's species |
-| Supplementary Material: the overall algorithm | Proved, given Proposition 1 and wASTRAL's results |
+| Supplementary Material: the two-step greedy search for `n ≥ 100`; its partition trees define a unique super-tree | Proved |
+| Supplementary Material: the overall algorithm | Proved |
 | Section 2 and Supplementary Material: experiments, implementation | Not mathematical claims |
 
 ## Main results
@@ -52,7 +53,7 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | Paper | Lean | Statement |
 | --- | --- | --- |
 | Section 1 ✓ | `section1_extends` | On a gene tree with one copy per species and only speciations, the per-locus score of a tree is the number of quartet trees that both display: ASTRAL's quartet score. |
-| Section 1 | [`section1_exact`](AstralPro2/Section1.lean#L62) | ASTRAL's dynamic program with the per-locus weights returns a tree of largest per-locus score among the binary trees with bipartitions in its search space. |
+| Section 1 | [`section1_exact`](AstralPro2/Section1.lean#L63) | ASTRAL's dynamic program with the per-locus weights returns a tree of largest per-locus score among the binary trees with bipartitions in its search space. |
 | Section 1 ✓ | `section1_linear` | A run reads the weights of at most `1000 r (b + 2) n⁴` tripartitions, whatever the gene trees; its output depends on the weights only through them; each weight is a sum over the gene trees. |
 | Section 2 (i) ✓ | `section2_place` | The placement step returns a placement of largest per-locus score on the species placed so far. |
 | Section 2 (ii) ✓ | `section2_nni` | At most `b` interchanges, each the first in the scan of the neighbors that has a larger per-locus score, ending on a binary tree, and at a local optimum if they stop early. |
@@ -90,8 +91,8 @@ and typos:
 
 | Path | Content |
 | --- | --- |
-| [`AstralPro2/External/Zhang2020/`](AstralPro2/External/Zhang2020) | ASTRAL-Pro's definitions (tagged gene family trees, speciation-driven quartets, the anchor LCA, the per-locus score) and the statement of its Proposition 1 |
-| [`AstralPro2/External/ZhangMirarab2022/`](AstralPro2/External/ZhangMirarab2022) | wASTRAL's search (the dynamic program over allowed nodes, placements, the final step) and the statements of its Theorem 3 and of the correctness of its final dynamic program |
+| [`AstralPro2/External/Zhang2020/`](AstralPro2/External/Zhang2020) | ASTRAL-Pro's definitions (tagged gene family trees, speciation-driven quartets, the anchor LCA, the per-locus score, `w_pro` of its Lemmas 2 and 4) and its Proposition 1, proved from lean4-astral-pro |
+| [`AstralPro2/External/ZhangMirarab2022/`](AstralPro2/External/ZhangMirarab2022) | wASTRAL's search (the dynamic program over allowed nodes, placements, the final step), its Theorem 3 and the correctness of its final dynamic program, proved from lean4-wastral |
 | [`AstralPro2/Score/`](AstralPro2/Score) | The per-locus score as a weighted quartet score, on single-copy trees, and under polytomy resolution; the counters of Algorithm S1 |
 | [`AstralPro2/Search/`](AstralPro2/Search) | The greedy rounds and backbones, nearest-neighbor interchanges, the algorithm and the dynamic number of rounds, the tripartitions a run reads, trees on part of the species, the super-tree, the two-step greedy search and the overall algorithm |
 | [`AstralPro2/Section1.lean`](AstralPro2/Section1.lean), [`AstralPro2/Section2.lean`](AstralPro2/Section2.lean), [`AstralPro2/Supplement.lean`](AstralPro2/Supplement.lean) | The claims of the paper and of its Supplementary Material |
@@ -104,13 +105,15 @@ and typos:
 ```sh
 lake exe cache get
 lake build
-lake build Phylogenetics PhyloSpeciesTree
+lake build Phylogenetics PhyloSpeciesTree AstralPro Wastral AstralII AstralIII Astral Allman2011 Complexity
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/AstralPro2/comparator.json
 ```
 
 The toolchain is Lean `v4.37.0-rc1` with Mathlib `v4.37.0-rc1`; the repository requires
-lean4-phylogenetics and lean4-phylo-species-tree at the commits that [`lake-manifest.json`](lake-manifest.json) pins.
+lean4-phylogenetics, lean4-phylo-species-tree, lean4-astral-pro and lean4-wastral (and through them
+lean4-astral, lean4-astral-ii, lean4-astral-iii and lean4-allman2011) at the commits that
+[`lake-manifest.json`](lake-manifest.json) pins. The audit reads their modules too.
 
 ## Credits
 

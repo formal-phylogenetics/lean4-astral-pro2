@@ -14,8 +14,8 @@ How this formalization was made, from the run log and the session transcripts.
   conventions of the collection of lean4-phylogenetics.
 - Coordination: the sessions formalizing the ASTRAL family agreed on who proves which cited result.
   ASTRAL-Pro's Proposition 1 is lean4-astral-pro's, and wASTRAL's Theorem 3 and final dynamic
-  program are lean4-wastral's; this repository states them as hypotheses and will require those
-  repositories once published.
+  program are lean4-wastral's; this repository requires those repositories and proves the
+  statements from their theorems.
 - Review: no person has reviewed the formalization. Independent agents, other than the writers,
   checked the statements against the paper before the proofs, the audit report's findings, readings
   and account of the literature against the sources, and the statements of the Supplementary
@@ -88,4 +88,34 @@ from the session transcript:
 - main session: 141 tool calls; tokens: 0.25 M output, 0.45 M input, 50 M cache
   reads;
 - model calls: 432, all to `claude-opus-5-5` (144 by the main session, 288 by the
+  sub-agents).
+
+## Requiring lean4-astral-pro and lean4-wastral (2026-12-13)
+
+lean4-astral-pro and lean4-wastral were published with proofs of the three results that the
+claims had taken as named hypotheses.
+
+How it was made:
+
+- The main session added the two requirements (lean4-astral-pro at c7814b0, lean4-wastral at
+  f3f51d3, with what they require), checked that their modules and this repository's import
+  together, wrote the statements of the three results as theorems, and revised the documents and
+  the hub's catalog entry.
+- Sub-agents, in parallel: the agreement of this repository's definitions of wASTRAL's search with
+  lean4-wastral's, and Theorem 3 and the final dynamic program from its theorems; the gene trees of
+  lean4-astral-pro built from those of this repository, the agreement of the tags, of the
+  speciation-driven quartets and of the anchors, and Proposition 1 from its theorem; and the removal
+  of the hypotheses from every statement, the Challenge's included, with the audit extended to the
+  modules of the required repositories.
+- Checks: as above.
+
+Figures, from 2026-12-13 19:04:57 to 19:24:33 PST (UTC-8), the commit that completes this round,
+from the session transcript:
+
+- elapsed time: 0.33 hours;
+- sub-agents: 3, at most 3 running at once, 0.31 hours of working time in all,
+  122 tool calls; tokens: 0.12 M output, 0.50 M input, 22 M cache reads;
+- main session: 50 tool calls; tokens: 0.05 M output, 0.64 M input, 31 M cache
+  reads;
+- model calls: 171, all to `claude-opus-5-5` (51 by the main session, 120 by the
   sub-agents).

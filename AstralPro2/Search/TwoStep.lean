@@ -157,12 +157,11 @@ section Properties
 variable {w : QuartetTree X → ℝ} {𝒞 : Finset (Finset X)} {Y : Finset X} {B : Finset (Finset X)}
   {σ : List X}
 
-/-- The branch of a taxon `x ∉ Y` is a node of the backbone, and `Place` puts `x` above it, given
-Theorem 3 of wASTRAL. -/
-theorem branchOf_spec (hT3 : Theorem3 X) (hB : IsBinaryClusterTree 𝒞 Y B) {x : X} (hx : x ∉ Y) :
+/-- The branch of a taxon `x ∉ Y` is a node of the backbone, and `Place` puts `x` above it. -/
+theorem branchOf_spec (hB : IsBinaryClusterTree 𝒞 Y B) {x : X} (hx : x ∉ Y) :
     branchOf w B Y x ∈ B ∧ placeBest w B Y x = place B (branchOf w B Y x) x := by
   have h : ∃ U ∈ B, placeBest w B Y x = place B U x := by
-    obtain ⟨U, hU, hUe⟩ := mem_image.1 (hT3 w 𝒞 Y B x hB hx).1
+    obtain ⟨U, hU, hUe⟩ := mem_image.1 (theorem3 w 𝒞 Y B x hB hx).1
     exact ⟨U, hU, hUe.symm⟩
   rw [branchOf, dite_eq_left h]
   exact h.choose_spec
@@ -176,8 +175,8 @@ private theorem partition_order (hσ : σ.Nodup) (U : Finset X) :
   exact (mem_sdiff.1 (mem_filter.1 this).1).2
 
 /-- The partition tree before the removal is a binary tree on the backbone's taxa and the
-partition's, and restricts to the backbone, given Theorem 3 of wASTRAL. -/
-private theorem partitionTreeFull_spec (hT3 : Theorem3 X) (hB : IsBinaryClusterTree 𝒞 Y B)
+partition's, and restricts to the backbone. -/
+private theorem partitionTreeFull_spec (hB : IsBinaryClusterTree 𝒞 Y B)
     {σ : List X} (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) (U : Finset X) :
     IsBinaryClusterTree univ (Y ∪ branchPart w B Y U) (partitionTreeFull w B Y σ U) ∧
       restrictTo Y (partitionTreeFull w B Y σ U) = B := by
@@ -186,23 +185,23 @@ private theorem partitionTreeFull_spec (hT3 : Theorem3 X) (hB : IsBinaryClusterT
     ext x
     simp only [List.mem_toFinset, List.mem_filter, decide_eq_true_eq]
     exact ⟨fun h => h.2, fun h => ⟨hσall x, h⟩⟩
-  have h := (AstralPro2.IsBinaryClusterTree.greedyFrom hT3 w hB hnd hdisj).2
+  have h := (AstralPro2.IsBinaryClusterTree.greedyFrom w hB hnd hdisj).2
   rw [hl] at h
-  exact ⟨h, restrict_greedyFrom hT3 w hB hnd hdisj⟩
+  exact ⟨h, restrict_greedyFrom w hB hnd hdisj⟩
 
 /-- The partition trees are binary trees on the backbone's taxa and the kept taxa. -/
-theorem isBinaryClusterTree_partitionTree (hT3 : Theorem3 X) (hB : IsBinaryClusterTree 𝒞 Y B)
+theorem isBinaryClusterTree_partitionTree (hB : IsBinaryClusterTree 𝒞 Y B)
     (hY : Y.Nonempty) {σ : List X} (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) (U : Finset X) :
     IsBinaryClusterTree univ (Y ∪ keptTaxa w B Y σ U) (partitionTree w B Y σ U) :=
-  IsBinaryClusterTree.restrictTo (partitionTreeFull_spec hT3 hB hσ hσall U).1
+  IsBinaryClusterTree.restrictTo (partitionTreeFull_spec hB hσ hσall U).1
     (union_subset_union Subset.rfl (filter_subset _ _)) (hY.mono subset_union_left)
 
 /-- The partition trees restrict to the backbone. -/
-theorem restrictTo_backbone_partitionTree (hT3 : Theorem3 X) (hB : IsBinaryClusterTree 𝒞 Y B)
+theorem restrictTo_backbone_partitionTree (hB : IsBinaryClusterTree 𝒞 Y B)
     {σ : List X} (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) (U : Finset X) :
     restrictTo Y (partitionTree w B Y σ U) = B := by
   rw [partitionTree, restrictTo_restrictTo subset_union_left]
-  exact (partitionTreeFull_spec hT3 hB hσ hσall U).2
+  exact (partitionTreeFull_spec hB hσ hσall U).2
 
 /-- Each kept taxon is, in its partition tree, on the branch where step 2 placed it. -/
 theorem restrictTo_partitionTree {σ : List X} {U : Finset X} {x : X}
@@ -213,16 +212,15 @@ theorem restrictTo_partitionTree {σ : List X} {U : Finset X} {x : X}
 
 /-- **The partition trees define a unique super-tree** (Supplementary Material, two-step greedy
 tree search, step 5: "the partition trees are compatible with each others and trivially define a
-unique super-tree"), given Theorem 3 of wASTRAL: there is exactly one binary tree on the taxa of the
-backbone and the kept taxa whose restriction to the taxa of each partition tree is that partition
-tree. -/
-theorem existsUnique_superTree (hT3 : Theorem3 X) (hB : IsBinaryClusterTree 𝒞 Y B)
+unique super-tree"): there is exactly one binary tree on the taxa of the backbone and the kept taxa
+whose restriction to the taxa of each partition tree is that partition tree. -/
+theorem existsUnique_superTree (hB : IsBinaryClusterTree 𝒞 Y B)
     (hY : Y.Nonempty) {σ : List X} (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) :
     ∃! S, IsBinaryClusterTree univ (superTaxa w B Y σ) S ∧
       ∀ U ∈ B, restrictTo (Y ∪ keptTaxa w B Y σ U) S = partitionTree w B Y σ U := by
   refine existsUnique_supertree hB (keptTaxa w B Y σ) (fun U _ => ?_) (fun U _ U' _ hUU' => ?_)
-    (partitionTree w B Y σ) (fun U _ => isBinaryClusterTree_partitionTree hT3 hB hY hσ hσall U)
-    (fun U _ => restrictTo_backbone_partitionTree hT3 hB hσ hσall U)
+    (partitionTree w B Y σ) (fun U _ => isBinaryClusterTree_partitionTree hB hY hσ hσall U)
+    (fun U _ => restrictTo_backbone_partitionTree hB hσ hσall U)
     (fun U _ x hx => restrictTo_partitionTree hx)
   · refine disjoint_left.2 fun x hx hxY => ?_
     exact (mem_sdiff.1 (mem_filter.1 (mem_filter.1 hx).1).1).2 hxY
@@ -230,12 +228,12 @@ theorem existsUnique_superTree (hT3 : Theorem3 X) (hB : IsBinaryClusterTree 𝒞
     rw [← (mem_filter.1 (mem_filter.1 hx).1).2, (mem_filter.1 (mem_filter.1 hx').1).2]
 
 /-- The super-tree is a binary tree on its taxa, with the partition trees as restrictions. -/
-theorem superTree_spec (hT3 : Theorem3 X) (hB : IsBinaryClusterTree 𝒞 Y B) (hY : Y.Nonempty)
+theorem superTree_spec (hB : IsBinaryClusterTree 𝒞 Y B) (hY : Y.Nonempty)
     {σ : List X} (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) :
     IsBinaryClusterTree univ (superTaxa w B Y σ) (superTree w B Y σ) ∧
       ∀ U ∈ B, restrictTo (Y ∪ keptTaxa w B Y σ U) (superTree w B Y σ) =
         partitionTree w B Y σ U := by
-  have h := (existsUnique_superTree hT3 hB hY hσ hσall (w := w)).exists
+  have h := (existsUnique_superTree hB hY hσ hσall (w := w)).exists
   rw [superTree, dite_eq_left h]
   exact h.choose_spec
 
@@ -255,8 +253,8 @@ theorem isBinaryClusterTree_interchangesOn
   exact hZ
 
 /-- From a binary backbone on at least two taxa, a two-step greedy tree (steps 2 to 8) is a binary
-tree on all the taxa, given Theorem 3 of wASTRAL and scans of the interchanges. -/
-theorem isBinaryTree_twoStepTree (hT3 : Theorem3 X)
+tree on all the taxa, for scans of the interchanges. -/
+theorem isBinaryTree_twoStepTree
     {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan)
     {scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))}
     (hscanSub : ∀ Z, IsNNIScan (scanSub Z)) (hB : IsBinaryClusterTree 𝒞 Y B) (hY : 2 ≤ Y.card)
@@ -266,11 +264,11 @@ theorem isBinaryTree_twoStepTree (hT3 : Theorem3 X)
   set Z := superTaxa w B Y σ with hZdef
   have hZ : 2 ≤ Z.card := hY.trans (card_le_card subset_union_left)
   have hR := isBinaryClusterTree_interchangesOn (w := w) hscanSub Y.card
-    (superTree_spec hT3 hB hYne hσ hσall).1 hZ
+    (superTree_spec hB hYne hσ hσall).1 hZ
   have hnd : (σ.filter (· ∉ Z)).Nodup := hσ.filter _
   have hdisj : ∀ i ∈ σ.filter (· ∉ Z), i ∉ Z := fun i hi =>
     of_decide_eq_true (List.mem_filter.1 hi).2
-  have h7 := (AstralPro2.IsBinaryClusterTree.greedyFrom hT3 w hR hnd hdisj).2
+  have h7 := (AstralPro2.IsBinaryClusterTree.greedyFrom w hR hnd hdisj).2
   have hu : Z ∪ (σ.filter (· ∉ Z)).toFinset = univ := eq_univ_iff_forall.2 fun x => by
     by_cases hx : x ∈ Z
     · exact mem_union_left _ hx
@@ -279,34 +277,32 @@ theorem isBinaryTree_twoStepTree (hT3 : Theorem3 X)
   rw [hu] at h7
   exact (nniPath_spec hscan (quartetSupport w) Y.card h7.isBinaryTree_unroot).2.2.2.2.1
 
-/-- The backbone (step 1) on at least two taxa is a binary tree on them, given Theorem 3 of
-wASTRAL and the correctness of its final dynamic program for trees on `↥Y`. -/
-theorem isBinaryClusterTree_backbone (hT3Y : Theorem3 Y) (hDPY : DynamicProgram Y)
+/-- The backbone (step 1) on at least two taxa is a binary tree on them. -/
+theorem isBinaryClusterTree_backbone
     {scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))}
     (hscanSub : ∀ Z, IsNNIScan (scanSub Z)) (bY : ℕ) (hY : 2 ≤ Y.card)
     {ordersY : Fin Y.card → List Y} (hnd : ∀ j, (ordersY j).Nodup) (hall : ∀ j y, y ∈ ordersY j) :
     IsBinaryClusterTree univ Y (backbone w scanSub bY Y ordersY) := by
   have hne : Y.Nonempty := card_pos.1 (by omega)
   rw [backbone, dite_eq_left hne]
-  have hT := (astralPro2_spec hT3Y hDPY (hscanSub Y) (subWeight Y w) ⟨hne.choose, hne.choose_spec⟩
+  have hT := (astralPro2_spec (hscanSub Y) (subWeight Y w) ⟨hne.choose, hne.choose_spec⟩
     bY (by omega) hnd hall).1
   refine isBinaryClusterTree_ofSub_of_isBinaryHierarchy (isBinaryHierarchy_rootedAt hT ?_ _)
   rw [Fintype.card_coe]
   exact hY
 
 /-- **A two-step greedy tree is a binary tree on all the taxa** (Supplementary Material, two-step
-greedy tree search), given Theorem 3 of wASTRAL for trees on all the taxa and on `↥Y` and the
-correctness of wASTRAL's final dynamic program on `↥Y`, for a backbone of at least two taxa, scans
-of the interchanges, orders of the backbone's taxa for its rounds and an order of all the taxa. -/
-theorem isBinaryTree_twoStepRound (hT3 : Theorem3 X) (hT3Y : Theorem3 Y) (hDPY : DynamicProgram Y)
+greedy tree search), for a backbone of at least two taxa, scans of the interchanges, orders of the
+backbone's taxa for its rounds and an order of all the taxa. -/
+theorem isBinaryTree_twoStepRound
     {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan)
     {scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))}
     (hscanSub : ∀ Z, IsNNIScan (scanSub Z)) (bY : ℕ) (hY : 2 ≤ Y.card)
     {ordersY : Fin Y.card → List Y} (hnd : ∀ j, (ordersY j).Nodup) (hall : ∀ j y, y ∈ ordersY j)
     {σ : List X} (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) :
     IsBinaryTree (twoStepRound w scan scanSub bY Y ordersY σ) :=
-  isBinaryTree_twoStepTree hT3 hscan hscanSub
-    (isBinaryClusterTree_backbone hT3Y hDPY hscanSub bY hY hnd hall) hY hσ hσall
+  isBinaryTree_twoStepTree hscan hscanSub
+    (isBinaryClusterTree_backbone hscanSub bY hY hnd hall) hY hσ hσall
 
 end Properties
 

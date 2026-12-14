@@ -36,8 +36,9 @@ times", are read as at most five runs of that step, so that the heuristic uses `
 read as five repetitions after a first run, they would allow `28`.
 
 The final step is wASTRAL's dynamic program over the nodes of the greedy trees
-(`External.ZhangMirarab2022.finalTree`). Theorem 3 of wASTRAL and the correctness of that dynamic
-program are named hypotheses of the statements that use them.
+(`External.ZhangMirarab2022.finalTree`). The proofs use Theorem 3 of wASTRAL and the correctness of
+that dynamic program, `External.ZhangMirarab2022.theorem3` and
+`External.ZhangMirarab2022.dynamicProgram`.
 
 * `greedyRound`: steps (i) and (ii), one greedy tree.
 * `astralPro2`: the algorithm with `r` rounds: the final step over the `r` greedy trees.
@@ -78,19 +79,18 @@ def astralPro2 (w : QuartetTree X → ℝ) (x₀ : X)
   finalTree w x₀ fun j => greedyRound w scan b (orders j)
 
 /-- A greedy round on an order of all the species gives a binary tree. -/
-theorem isBinaryTree_greedyRound [Nonempty X] (hT3 : Theorem3 X)
+theorem isBinaryTree_greedyRound [Nonempty X]
     {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan)
     (w : QuartetTree X → ℝ) (b : ℕ) {order : List X} (hnd : order.Nodup) (hall : ∀ x, x ∈ order) :
     IsBinaryTree (greedyRound w scan b order) :=
   (nniPath_spec hscan _ b
-    (isBinaryClusterTree_greedyTree hT3 w hnd hall).isBinaryTree_unroot).2.2.2.2.1
+    (isBinaryClusterTree_greedyTree w hnd hall).isBinaryTree_unroot).2.2.2.2.1
 
-/-- **ASTRAL-Pro 2 with `r` rounds** (Zhang, Mirarab 2022, Section 2, steps (i) to (iv)), given
-Theorem 3 of wASTRAL and the correctness of its final dynamic program, for a scan of the
-interchanges and `r ≥ 1` rounds on orders of all the species: the output is a binary tree, each of
-its internal nodes is an internal node of a greedy tree, its weighted quartet score is the largest
-among the binary trees with that property, and so at least that of each greedy tree. -/
-theorem astralPro2_spec (hT3 : Theorem3 X) (hDP : DynamicProgram X)
+/-- **ASTRAL-Pro 2 with `r` rounds** (Zhang, Mirarab 2022, Section 2, steps (i) to (iv)), for a
+scan of the interchanges and `r ≥ 1` rounds on orders of all the species: the output is a binary
+tree, each of its internal nodes is an internal node of a greedy tree, its weighted quartet score is
+the largest among the binary trees with that property, and so at least that of each greedy tree. -/
+theorem astralPro2_spec
     {scan : Finset (Finset X) → List (Finset (Finset X))} (hscan : IsNNIScan scan)
     (w : QuartetTree X → ℝ) (x₀ : X) (b : ℕ) {r : ℕ} (hr : 0 < r)
     {orders : Fin r → List X} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j) :
@@ -101,9 +101,9 @@ theorem astralPro2_spec (hT3 : Theorem3 X) (hDP : DynamicProgram X)
       ∀ j, quartetSupport w (greedyRound w scan b (orders j)) ≤
         quartetSupport w (astralPro2 w x₀ scan b orders) := by
   have : Nonempty X := ⟨x₀⟩
-  obtain ⟨h1, h2, h3⟩ := hDP w x₀ r (fun j => greedyRound w scan b (orders j)) hr
-    fun j => isBinaryTree_greedyRound hT3 hscan w b (hnd j) (hall j)
-  exact ⟨h1, h2, h3, fun j => h3 _ (isBinaryTree_greedyRound hT3 hscan w b (hnd j) (hall j))
+  obtain ⟨h1, h2, h3⟩ := dynamicProgram w x₀ r (fun j => greedyRound w scan b (orders j)) hr
+    fun j => isBinaryTree_greedyRound hscan w b (hnd j) (hall j)
+  exact ⟨h1, h2, h3, fun j => h3 _ (isBinaryTree_greedyRound hscan w b (hnd j) (hall j))
     fun _ hP => ⟨j, hP⟩⟩
 
 /-! ### The final step over the first trees of a sequence -/
@@ -122,28 +122,27 @@ theorem astralPro2_eq_finalOf (w : QuartetTree X → ℝ) (x₀ : X)
       finalOf w x₀ (fun j => greedyRound w scan b (orders j)) r :=
   rfl
 
-/-- The final step over the first `r ≥ 1` trees of a sequence of binary trees, given the correctness
-of wASTRAL's final dynamic program: a binary tree, each of whose internal nodes is an internal node
-of one of these trees, of largest weighted quartet score among such binary trees, and so at least
-that of each of these trees. -/
-theorem finalOf_spec (hDP : DynamicProgram X) (w : QuartetTree X → ℝ) (x₀ : X)
+/-- The final step over the first `r ≥ 1` trees of a sequence of binary trees: a binary tree, each
+of whose internal nodes is an internal node of one of these trees, of largest weighted quartet score
+among such binary trees, and so at least that of each of these trees. -/
+theorem finalOf_spec (w : QuartetTree X → ℝ) (x₀ : X)
     {G : ℕ → Finset (Finset X)} (hG : ∀ j, IsBinaryTree (G j)) {r : ℕ} (hr : 0 < r) :
     IsBinaryTree (finalOf w x₀ G r) ∧ NodesIn (fun j : Fin r => G j) (finalOf w x₀ G r) ∧
       (∀ T, IsBinaryTree T → NodesIn (fun j : Fin r => G j) T →
         quartetSupport w T ≤ quartetSupport w (finalOf w x₀ G r)) ∧
       ∀ j < r, quartetSupport w (G j) ≤ quartetSupport w (finalOf w x₀ G r) := by
-  obtain ⟨h1, h2, h3⟩ := hDP w x₀ r (fun j : Fin r => G j) hr fun j => hG j
+  obtain ⟨h1, h2, h3⟩ := dynamicProgram w x₀ r (fun j : Fin r => G j) hr fun j => hG j
   exact ⟨h1, h2, h3, fun j hj => h3 _ (hG j) fun _ hP => ⟨⟨j, hj⟩, hP⟩⟩
 
 /-- **More rounds do not lower the optimal score**: for a sequence of binary greedy trees, the
 output over the first `r` of them scores at most as well as the output over the first `r'`, for
 `1 ≤ r ≤ r'`. -/
-theorem finalOf_mono (hDP : DynamicProgram X) (w : QuartetTree X → ℝ) (x₀ : X)
+theorem finalOf_mono (w : QuartetTree X → ℝ) (x₀ : X)
     {G : ℕ → Finset (Finset X)} (hG : ∀ j, IsBinaryTree (G j)) {r r' : ℕ} (hr : 0 < r)
     (hrr' : r ≤ r') :
     quartetSupport w (finalOf w x₀ G r) ≤ quartetSupport w (finalOf w x₀ G r') := by
-  obtain ⟨h1, h2, -⟩ := finalOf_spec hDP w x₀ hG hr
-  refine (finalOf_spec hDP w x₀ hG (hr.trans_le hrr')).2.2.1 _ h1 fun P hP => ?_
+  obtain ⟨h1, h2, -⟩ := finalOf_spec w x₀ hG hr
+  refine (finalOf_spec w x₀ hG (hr.trans_le hrr')).2.2.1 _ h1 fun P hP => ?_
   obtain ⟨j, hj⟩ := h2 P hP
   exact ⟨⟨j, j.2.trans_le hrr'⟩, hj⟩
 
@@ -293,12 +292,12 @@ def astralPro2DynamicTree (w : QuartetTree X → ℝ) (x₀ : X) (G : ℕ → Fi
     Finset (Finset X) :=
   finalOf w x₀ G (dynamicRoundsTree (finalOf w x₀ G))
 
-/-- **ASTRAL-Pro 2 with the dynamic heuristic**, given the correctness of wASTRAL's final dynamic
-program, for a sequence of binary greedy trees: it uses from `8` to `24` rounds; its output is a
-binary tree that scores at least as well as the output with any smaller number of rounds and as
-each greedy tree it uses; every repetition before the last improved the score; and if it stops
-before `24` rounds, the last four rounds did not improve the score. -/
-theorem astralPro2Dynamic_spec (hDP : DynamicProgram X) (w : QuartetTree X → ℝ) (x₀ : X)
+/-- **ASTRAL-Pro 2 with the dynamic heuristic**, for a sequence of binary greedy trees: it uses
+from `8` to `24` rounds; its output is a binary tree that scores at least as well as the output with
+any smaller number of rounds and as each greedy tree it uses; every repetition before the last
+improved the score; and if it stops before `24` rounds, the last four rounds did not improve the
+score. -/
+theorem astralPro2Dynamic_spec (w : QuartetTree X → ℝ) (x₀ : X)
     {G : ℕ → Finset (Finset X)} (hG : ∀ j, IsBinaryTree (G j)) :
     let v := fun r => quartetSupport w (finalOf w x₀ G r)
     8 ≤ dynamicRounds v ∧ dynamicRounds v ≤ 24 ∧ IsBinaryTree (astralPro2Dynamic w x₀ G) ∧
@@ -310,18 +309,18 @@ theorem astralPro2Dynamic_spec (hDP : DynamicProgram X) (w : QuartetTree X → �
         quartetSupport w (astralPro2Dynamic w x₀ G) = v (dynamicRounds v - 4)) := by
   intro v
   obtain ⟨h8, h24, -, hrep, hstop⟩ := dynamicRounds_spec v
-  obtain ⟨hbin, -, -, hgreedy⟩ := finalOf_spec hDP w x₀ hG (r := dynamicRounds v) (by omega)
+  obtain ⟨hbin, -, -, hgreedy⟩ := finalOf_spec w x₀ hG (r := dynamicRounds v) (by omega)
   have hmono : ∀ r, 0 < r → r ≤ dynamicRounds v → v r ≤ v (dynamicRounds v) :=
-    fun r hr hrn => finalOf_mono hDP w x₀ hG hr hrn
+    fun r hr hrn => finalOf_mono w x₀ hG hr hrn
   refine ⟨h8, h24, hbin, hmono, hgreedy, hrep, fun h => ?_⟩
   exact le_antisymm (hstop h) (hmono _ (by omega) (Nat.sub_le _ _))
 
-/-- **ASTRAL-Pro 2 with the rule of the Supplementary Material**, given the correctness of
-wASTRAL's final dynamic program, for a sequence of binary greedy trees: it uses from `8` to `24`
-rounds; its output is a binary tree that scores at least as well as the output with any smaller
-number of rounds and as each greedy tree it uses; every repetition before the last changed the
-tree; and if it stops before `24` rounds, the output is the tree of four rounds earlier. -/
-theorem astralPro2DynamicTree_spec (hDP : DynamicProgram X) (w : QuartetTree X → ℝ) (x₀ : X)
+/-- **ASTRAL-Pro 2 with the rule of the Supplementary Material**, for a sequence of binary greedy
+trees: it uses from `8` to `24` rounds; its output is a binary tree that scores at least as well as
+the output with any smaller number of rounds and as each greedy tree it uses; every repetition
+before the last changed the tree; and if it stops before `24` rounds, the output is the tree of four
+rounds earlier. -/
+theorem astralPro2DynamicTree_spec (w : QuartetTree X → ℝ) (x₀ : X)
     {G : ℕ → Finset (Finset X)} (hG : ∀ j, IsBinaryTree (G j)) :
     let t := finalOf w x₀ G
     8 ≤ dynamicRoundsTree t ∧ dynamicRoundsTree t ≤ 24 ∧
@@ -334,7 +333,7 @@ theorem astralPro2DynamicTree_spec (hDP : DynamicProgram X) (w : QuartetTree X �
       (dynamicRoundsTree t < 24 → astralPro2DynamicTree w x₀ G = t (dynamicRoundsTree t - 4)) := by
   intro t
   obtain ⟨h8, h24, -, hrep, hstop⟩ := dynamicRoundsTree_spec t
-  obtain ⟨hbin, -, -, hgreedy⟩ := finalOf_spec hDP w x₀ hG (r := dynamicRoundsTree t) (by omega)
-  exact ⟨h8, h24, hbin, fun r hr hrn => finalOf_mono hDP w x₀ hG hr hrn, hgreedy, hrep, hstop⟩
+  obtain ⟨hbin, -, -, hgreedy⟩ := finalOf_spec w x₀ hG (r := dynamicRoundsTree t) (by omega)
+  exact ⟨h8, h24, hbin, fun r hr hrn => finalOf_mono w x₀ hG hr hrn, hgreedy, hrep, hstop⟩
 
 end AstralPro2

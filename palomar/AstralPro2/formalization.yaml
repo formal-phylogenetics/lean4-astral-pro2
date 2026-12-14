@@ -27,9 +27,9 @@ project:
     greedy search define a unique super-tree, and its trees are binary on all the species; and the
     overall algorithm, with default or two-step greedy trees by the number of species, returns a
     tree of largest per-locus score among those whose internal nodes are those of its greedy
-    trees. The formalization is conditional on three
-    results of the methods it builds on, named hypotheses of the statements that use them:
-    Proposition 1 of ASTRAL-Pro, and Theorem 3 and the final dynamic program of wASTRAL.
+    trees. The results of the methods it builds on that the claims use, Proposition 1 of
+    ASTRAL-Pro, and Theorem 3 and the final dynamic program of wASTRAL, are proved from their
+    formalizations, lean4-astral-pro and lean4-wastral, which the project requires.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -59,7 +59,7 @@ sources:
     type: "article"
     location: "Mol. Biol. Evol. 37(11) (2020) 3292-3307, https://doi.org/10.1093/molbev/msaa139"
     relationship: "background"
-    note: "Definitions 1 to 5 (tagged gene trees, speciation-driven quartets, the anchor LCA, the per-locus quartet score), restated in AstralPro2/External/Zhang2020, and Proposition 1, a named hypothesis: its formalization, lean4-astral-pro, in progress, is to prove it."
+    note: "Definitions 1 to 5 (tagged gene trees, speciation-driven quartets, the anchor LCA, the per-locus quartet score), restated in AstralPro2/External/Zhang2020, with Lemmas 2 and 4 (w_pro) and Proposition 1, proved from its formalization, lean4-astral-pro."
   - title: "Weighting by gene tree uncertainty improves accuracy of quartet-based species trees"
     authors:
       - "Chao Zhang"
@@ -67,7 +67,7 @@ sources:
     type: "article"
     location: "Mol. Biol. Evol. 39(12) (2022) msac215, https://doi.org/10.1093/molbev/msac215"
     relationship: "background"
-    note: "The placement-based search that ASTRAL-Pro 2 adopts (Supplementary Algorithms S1 and S2), restated in AstralPro2/External/ZhangMirarab2022, with Theorem 3 and the correctness of the final dynamic program as named hypotheses: its formalization, lean4-wastral, in progress, is to prove them."
+    note: "The placement-based search that ASTRAL-Pro 2 adopts (Supplementary Algorithms S1 and S2), restated in AstralPro2/External/ZhangMirarab2022, with Theorem 3 and the correctness of the final dynamic program, proved from its formalization, lean4-wastral."
 
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
@@ -76,12 +76,19 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
     relationship: "builds-on"
     note: "The hub of species tree estimation, required by the collection's conventions."
+  - id: "https://github.com/formal-phylogenetics/lean4-astral-pro"
+    relationship: "builds-on"
+    note: "ASTRAL-Pro's Proposition 1 (AstralPro.GeneTree.prop1), at commit c7814b0, from which External.Zhang2020.proposition1 is proved."
+  - id: "https://github.com/formal-phylogenetics/lean4-wastral"
+    relationship: "builds-on"
+    note: "wASTRAL's Theorem 3 and final dynamic program (Wastral.AstralPro2.theorem3, Wastral.AstralPro2.dynamicProgram), at commit f3f51d3, from which External.ZhangMirarab2022.theorem3 and dynamicProgram are proved."
 
 status:
   scope: >-
     Every mathematical claim of the paper's Sections 1 and 2 and of its Supplementary Material is
-    formalized and proved, conditional on Proposition 1 of ASTRAL-Pro and on Theorem 3 and the
-    final dynamic program of wASTRAL, which their own formalizations, in progress, are to prove.
+    formalized and proved, with nothing assumed: Proposition 1 of ASTRAL-Pro and Theorem 3 and the
+    final dynamic program of wASTRAL are proved from their formalizations, which the project
+    requires.
     Algorithm S1 of the Supplementary Material is false as printed, and its corrected form, which
     the authors' code implements, is proved. Neither the paper nor its
     Supplementary Material gives proofs, so the proofs are the formalization's own. Running time
@@ -98,10 +105,10 @@ automation:
       framework: "Claude Code 2.1.337 (VS Code extension, Claude Agent SDK)"
       tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that proved separate modules in parallel, reviewed the statements, surveyed the literature and checked the report."
       cost:
-        wall_time: "1.37 hours elapsed (2026-12-05 22:51 to 2026-12-06 00:14 UTC-6) to the audited formalization of the paper, and 0.9 hours (2026-12-06 07:32 to 08:27 UTC-6) for the revision with the Supplementary Material; 2.0 and 1.32 hours of sub-agent working time (12 and 6 sub-agents, at most 7 and 4 at once); tokens: 1.18 M and 0.82 M output, 3.13 M and 1.89 M input, 194 M and 99 M cache reads"
+        wall_time: "1.37 hours elapsed (2026-12-05 22:51 to 2026-12-06 00:14 UTC-6) to the audited formalization of the paper, 0.9 hours (2026-12-06 07:32 to 08:27 UTC-6) for the revision with the Supplementary Material, and 0.33 hours (2026-12-13 19:05 to 19:25 UTC-8) to require lean4-astral-pro and lean4-wastral; 2.0, 1.32 and 0.31 hours of sub-agent working time (12, 6 and 3 sub-agents, at most 7, 4 and 3 at once); tokens: 1.18 M, 0.82 M and 0.17 M output, 3.13 M, 1.89 M and 1.14 M input, 194 M, 99 M and 53 M cache reads"
         spend_usd: "not tracked"
         hardware: "local machine for Lean; models via API"
-      prompting_notes: "One prompt asking to formalize ASTRAL-Pro 2 while other sessions formalized the earlier ASTRAL papers, with every decision left to the agent; coordination with those sessions on which repository proves each cited result; a second prompt providing the Supplementary Material."
+      prompting_notes: "One prompt asking to formalize ASTRAL-Pro 2 while other sessions formalized the earlier ASTRAL papers, with every decision left to the agent; coordination with those sessions on which repository proves each cited result; a second prompt providing the Supplementary Material; a third asking to finish the work."
   spend_usd: "not tracked"
   notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. An agent other than their writer reviewed the statements against the paper before the proofs, checked the report afterwards, and reviewed the statements of the Supplementary Material's claims. Details: docs/AstralPro2/CREDITS.md."
 
@@ -146,43 +153,43 @@ alignment:
     - source: "Section 1: running time linear in the number of genes"
       lean: "AstralPro2Challenge.section1_linear"
       module: "AstralPro2.Challenge"
-      status: "conditional"
-      note: "Given wASTRAL's Theorem 3: at most 1000 r (b + 2) n^4 tripartitions read, the output determined by their weights, each a sum over the gene trees."
+      status: "proved"
+      note: "At most 1000 r (b + 2) n^4 tripartitions read, the output determined by their weights, each a sum over the gene trees."
     - source: "Section 2, step (i): placement"
       lean: "AstralPro2Challenge.section2_place"
       module: "AstralPro2.Challenge"
-      status: "conditional"
-      note: "Given ASTRAL-Pro's Proposition 1 and wASTRAL's Theorem 3: the placement step returns a placement of largest per-locus score."
+      status: "proved"
+      note: "The placement step returns a placement of largest per-locus score."
     - source: "Section 2, step (ii): nearest-neighbor interchanges"
       lean: "AstralPro2Challenge.section2_nni"
       module: "AstralPro2.Challenge"
-      status: "conditional"
-      note: "Given ASTRAL-Pro's Proposition 1: at most b moves, each the first interchange of the scan that increases the per-locus score, ending on a binary tree, at a local optimum if they stop early."
+      status: "proved"
+      note: "At most b moves, each the first interchange of the scan that increases the per-locus score, ending on a binary tree, at a local optimum if they stop early."
     - source: "Section 2, steps (iii) and (iv): the final tree"
       lean: "AstralPro2Challenge.section2_dp"
       module: "AstralPro2.Challenge"
-      status: "conditional"
-      note: "Given ASTRAL-Pro's Proposition 1 and wASTRAL's results: a binary tree whose internal nodes are those of the greedy trees, of largest per-locus score among such trees."
+      status: "proved"
+      note: "A binary tree whose internal nodes are those of the greedy trees, of largest per-locus score among such trees."
     - source: "Section 2, steps (i) and (iv): greedy trees built in any way"
       lean: "AstralPro2Challenge.section2_final"
       module: "AstralPro2.Challenge"
-      status: "conditional"
+      status: "proved"
       note: "The same for any binary greedy trees, the divide-and-conquer variant included."
     - source: "Section 2, feature (ii): the dynamic number of rounds"
       lean: "AstralPro2Challenge.section2_dynamic"
       module: "AstralPro2.Challenge"
-      status: "conditional"
+      status: "proved"
       note: "For any binary greedy trees: from 8 to 24 rounds; never below fewer rounds or a greedy tree used; continues while the score improves and stops early only without improvement."
     - source: "Supplementary Material, overall optimization algorithm, step 3: the number of rounds"
       lean: "AstralPro2Challenge.section2_dynamicTree"
       module: "AstralPro2.Challenge"
-      status: "conditional"
+      status: "proved"
       note: "For any binary greedy trees: from 8 to 24 rounds; never below fewer rounds or a greedy tree used; continues while the output tree changes and stops early only when it does not; never fewer rounds than the rule on the score."
     - source: "Section 2, feature (iii): backbones"
       lean: "AstralPro2Challenge.section2_backbone"
       module: "AstralPro2.Challenge"
-      status: "conditional"
-      note: "Given wASTRAL's Theorem 3: the backbone is kept, and at most 4 n^2 weights are read per species added."
+      status: "proved"
+      note: "The backbone is kept, and at most 4 n^2 weights are read per species added."
     - source: "Section 2, feature (iv): polytomies"
       lean: "AstralPro2Challenge.section2_polytomy"
       module: "AstralPro2.Challenge"
@@ -201,15 +208,15 @@ alignment:
     - source: "Supplementary Material, two-step greedy tree search, step 5: the super-tree"
       lean: "AstralPro2Challenge.supplement_supertree"
       module: "AstralPro2.Challenge"
-      status: "conditional"
-      note: "Given wASTRAL's Theorem 3: the partition trees of a binary backbone define exactly one super-tree."
+      status: "proved"
+      note: "The partition trees of a binary backbone define exactly one super-tree."
     - source: "Supplementary Material, two-step greedy tree search"
       lean: "AstralPro2Challenge.supplement_twoStep"
       module: "AstralPro2.Challenge"
-      status: "conditional"
-      note: "Given wASTRAL's Theorem 3, and its final dynamic program on the species of the backbone: a two-step greedy tree is a binary tree on all the species."
+      status: "proved"
+      note: "A two-step greedy tree is a binary tree on all the species."
     - source: "Supplementary Material, the overall optimization algorithm"
       lean: "AstralPro2Challenge.supplement_overall"
       module: "AstralPro2.Challenge"
-      status: "conditional"
-      note: "Given ASTRAL-Pro's Proposition 1 and wASTRAL's results, on all the species and on those of each backbone: default greedy trees below 100 species and two-step greedy trees otherwise; from 8 to 24 rounds; a binary tree of largest per-locus score among those whose internal nodes are internal nodes of the greedy trees; continues while four more rounds change the tree and stops early only when they do not."
+      status: "proved"
+      note: "Default greedy trees below 100 species and two-step greedy trees otherwise; from 8 to 24 rounds; a binary tree of largest per-locus score among those whose internal nodes are internal nodes of the greedy trees; continues while four more rounds change the tree and stops early only when they do not."

@@ -26,8 +26,8 @@ by its clusters, as in `Phylogenetics.IsHierarchy`, and a node by its cluster.
   mapped to species, is that of the species tree), and `perLocusScoreTotal`, its sum over the
   gene trees.
 * `Proposition1`: the statement of Proposition 1 (equivalent SQs have the same topology, mapped to
-  species). ASTRAL-Pro's formalization proves it; here it is a named hypothesis of the statements
-  whose proofs use it.
+  species), which `External.Zhang2020.proposition1` proves from ASTRAL-Pro's formalization
+  (`AstralPro2.External.Zhang2020.Results`).
 
 The topology of a quartet `Q` in the rooted binary tree `G` is read from its cherries: the sets
 `U ∩ Q` with two elements, for `U` a cluster of `G` (`GeneFamilyTree.cherries`). A cherry `P` gives

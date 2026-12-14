@@ -20,17 +20,14 @@ Status of the formalization:
   interchanges as first-improvement moves; the two-step greedy search for at least `100` species,
   with the claim that its partition trees define a unique super-tree; and the overall algorithm,
   with its rule for the number of rounds (E7).
-- The formalization is conditional. Results of the earlier papers of the ASTRAL family are named
-  hypotheses of the statements whose proofs use them: Proposition 1 of ASTRAL-Pro (Zhang et al.
-  2020), and Theorem 3 and the correctness of the final dynamic program of wASTRAL (Zhang, Mirarab
-  2022). Each belongs to the formalization of its own paper, lean4-astral-pro or lean4-wastral,
-  which are in progress; once that repository proves it and is published, this one requires it and
-  the hypothesis goes (Section 2). The single-copy, polytomy and counter results assume nothing;
-  the statement on the interchanges uses Proposition 1, that on backbones Theorem 3, and those on
-  the two-step search wASTRAL's results also for the trees on the species of a backbone.
+- Nothing is assumed. The results of the earlier papers of the ASTRAL family that the claims use,
+  Proposition 1 of ASTRAL-Pro (Zhang et al. 2020) and Theorem 3 and the correctness of the final
+  dynamic program of wASTRAL (Zhang, Mirarab 2022), are stated in [`AstralPro2/External/`](../../AstralPro2/External) in
+  their sources' terms and proved from their formalizations, lean4-astral-pro and lean4-wastral,
+  which this repository requires (Section 2).
 - `lake build` succeeds with no `sorry` outside the Challenge, no `axiom` and no `native_decide`.
   [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of the library depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext),
-  [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound), and lists the assumed results that each claim uses
+  [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound), and so do those of the repositories it requires
   (Section 8).
 - The Challenge, [`palomar/AstralPro2/Challenge.lean`](../../palomar/AstralPro2/Challenge.lean), states the paper's claims in Mathlib's
   vocabulary; the Solution proves them from the library through [`AstralPro2.Bridge`](../../AstralPro2/Bridge.lean), and
@@ -54,39 +51,35 @@ Status of the formalization:
 
 ### Proved in `External/`
 
-None: every cited result that the claims use is assumed (below). [`AstralPro2/External/`](../../AstralPro2/External) holds the
-definitions of the two sources in their own terms and the statements of the assumed results.
+| Result | Where the paper uses it | Source | Statement in the formalization | Proof |
+| --- | --- | --- | --- | --- |
+| Proposition 1: equivalent SQs have the same topology, mapped to species | Throughout: it makes the per-locus score a sum over quartet trees, which the placement and the dynamic programs optimize | Zhang et al. 2020, Materials and Methods | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), proved as [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146) | From lean4-astral-pro at c7814b0, [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/c7814b0ea75baff1a16383f144a3fee56c8353f4/AstralPro/Score/Quartets.lean#L1022) |
+| Theorem 3: the placement step returns a placement of largest score | Section 2, step (i): "add species one-by-one ... at a place maximizing the per-locus quartet score" | Zhang, Mirarab 2022 (wASTRAL), Theorem 3 and Supplementary Algorithm S1 | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), proved as [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.theorem3`](https://github.com/formal-phylogenetics/lean4-wastral/blob/f3f51d358c25d9c38dd13174068099213f166707/Wastral/Algorithm/AstralPro2Bridge.lean#L589) |
+| The final dynamic program computes an optimal tree restricted to the tripartitions of the greedy trees | Section 2, step (iv) | Zhang, Mirarab 2022 (wASTRAL), "Dynamic Programming" and Supplementary Algorithm S2 | [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161), proved as [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.dynamicProgram`](https://github.com/formal-phylogenetics/lean4-wastral/blob/f3f51d358c25d9c38dd13174068099213f166707/Wastral/Algorithm/AstralPro2Bridge.lean#L607) |
+
+The statements are in [`AstralPro2/External/`](../../AstralPro2/External), with the definitions of the two sources in their own
+terms, and each was checked against its source. `Proposition1` states that the cherries of two
+equivalent SQs give the same split of their four species, the unrooted form of "Ω(G↾Q₁) and
+Ω(G↾Q₂) are isomorphic", and all the per-locus score needs. lean4-astral-pro proves the rooted form,
+that the two trees on species are equal, for gene trees that carry the left child of each node: a
+gene family tree here gives one by choosing a child of each node, and the tags, the
+speciation-driven quartets, the anchors and the equivalence agree ([`AstralPro2/External/Zhang2020/Results.lean`](../../AstralPro2/External/Zhang2020/Results.lean)).
+ASTRAL-Pro's supplementary proof of Proposition 1 is corrected by a corrigendum (Section 10).
+`Theorem3` is the half of the source's Theorem 3 that does not depend on the weights, for any real
+weights in place of the source's: the dynamic program over the nodes of all placements returns a
+placement of largest score. The source proves its theorem for its own weights, computed by counters
+(its Figure 6, Table S1 and Propositions 5 to 7), which `Theorem3` replaces by exact weights.
+`DynamicProgram` is ASTRAL's recursion over the nodes of the greedy trees, all rooted at one taxon,
+and follows ASTRAL-Pro 2's wording of the constraint (Section 6). lean4-wastral states both over
+definitions with the same text as those of [`AstralPro2/External/ZhangMirarab2022/Defs.lean`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean), which
+[`AstralPro2/External/ZhangMirarab2022/Results.lean`](../../AstralPro2/External/ZhangMirarab2022/Results.lean) shows to agree. The two-step greedy search of the
+Supplementary Material runs the default search on the species of a backbone, as trees over the
+subtype of those species; the two theorems hold for any finite type of species, so the statements on
+it use them there too.
 
 ### Assumed
 
-| Result | Where the paper uses it | Source | Hypothesis in the formalization | Why it is still assumed |
-| --- | --- | --- | --- | --- |
-| Proposition 1: equivalent SQs have the same topology, mapped to species | Throughout: it makes the per-locus score a sum over quartet trees, which the placement and the dynamic programs optimize | Zhang et al. 2020, Materials and Methods | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132) | It is ASTRAL-Pro's result, which lean4-astral-pro, in progress, is to prove; this repository will require it once that repository is published. |
-| Theorem 3: the placement step returns a placement of largest score | Section 2, step (i): "add species one-by-one ... at a place maximizing the per-locus quartet score" | Zhang, Mirarab 2022 (wASTRAL), Theorem 3 and Supplementary Algorithm S1 | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132) | wASTRAL's result, which lean4-wastral, in progress, is to prove for any quartet weights. |
-| The final dynamic program computes an optimal tree restricted to the tripartitions of the greedy trees | Section 2, step (iv) | Zhang, Mirarab 2022 (wASTRAL), "Dynamic Programming" and Supplementary Algorithm S2 | [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) | wASTRAL's result, which lean4-wastral, in progress, is to prove. |
-
-The two-step greedy search of the Supplementary Material builds its backbone with the default
-search on the backbone's species and runs interchanges on trees on part of the species; the
-formalization runs them on trees over the subtype of those species, so the statements on it take
-Theorem 3 and the correctness of the final dynamic program also at these subtypes. They are the same
-results, for any finite set of species.
-
-Each hypothesis was checked against its source. [`Proposition1`](../../palomar/AstralPro2/Challenge.lean#L348) states that the cherries of two
-equivalent SQs give the same split of their four species, the unrooted form of "Ω(G↾Q₁) and
-Ω(G↾Q₂) are isomorphic", and all the per-locus score needs; it follows from ASTRAL-Pro's
-Proposition 1, whose supplementary proof a corrigendum corrects (Section 10). [`Theorem3`](../../palomar/AstralPro2/Challenge.lean#L693) is the half
-of the source's Theorem 3 that does not depend on the weights, for any real weights in place of the
-source's: the dynamic program over the nodes of all placements returns a placement of largest score.
-The source proves its theorem for its own weights, computed by counters (its Figure 6, Table S1 and
-Propositions 5 to 7), which [`Theorem3`](../../palomar/AstralPro2/Challenge.lean#L693) replaces by exact weights. It is true: a rooted tree whose
-nodes are nodes of placements has, restricted to the species placed, only clusters of the tree
-being extended, so it is a placement, and the sum of the weights of its nodes is twice its score
-for the restricted weights. It also states that the output is one of the placements, which the
-source's Algorithm S1 returns ("edge of S onto which i is added to get O"). [`DynamicProgram`](../../palomar/AstralPro2/Challenge.lean#L718) is
-ASTRAL's recursion over the nodes of the greedy trees, all rooted at one taxon, and follows
-ASTRAL-Pro 2's wording of the constraint (Section 6); it is true for the same reason as ASTRAL's
-Theorem 1, the rootings of the trees allowed by the constraint being exactly the trees the
-recursion ranges over. So the conditional theorems are not vacuous.
+None.
 
 ### Standard facts used without citation
 
@@ -215,7 +208,7 @@ obtained or step (b) has been repeated five times". The Supplementary Material, 
 overall algorithm: "repeat step 2 until the updated tree does not change compared to the previous
 tree or step 2 is repeated 5 times". When the score improves the tree changes, but the tree can
 change while the score does not (a tie), so the second rule runs at least as many rounds as the first
-([`dynamicRepeats_le_dynamicRepeatsTree`](../../AstralPro2/Search/Algorithm.lean#L260)). Both give `8` to `24` rounds, with "repeated five times" read
+([`dynamicRepeats_le_dynamicRepeatsTree`](../../AstralPro2/Search/Algorithm.lean#L259)). Both give `8` to `24` rounds, with "repeated five times" read
 as at most five runs (Section 6). The formalization states both
 (`section2_dynamic` for the main text, `section2_dynamicTree` and `supplement_overall` for the
 Supplementary Material).
@@ -294,7 +287,7 @@ not only binary ones; the form with ASTRAL's quartet score needs the gene tree t
   are the unplaced taxa of step 7. The backbone and the interchanges of step 6 are on part of the
   species, so they are run on trees over the subtype of those species, scored by the quartets on
   them, and the tree after step 6 is rooted at one of its species for the placements of step 7.
-- Algorithm S1's gene family trees are ordered rooted binary trees ([`GTree`](../../palomar/AstralPro2/Challenge.lean#L399)), the left child `u`
+- Algorithm S1's gene family trees are ordered rooted binary trees ([`GTree`](../../palomar/AstralPro2/Challenge.lean#L385)), the left child `u`
   of a node giving the set `M₁` of ASTRAL-Pro's Lemma 2, and their speciation nodes have children
   with disjoint species sets, as ASTRAL-Pro's tagging gives. A coloring gives each species placed
   so far one of the three colors and leaves the others uncolored. The counters are given by the
@@ -304,7 +297,7 @@ not only binary ones; the form with ASTRAL's quartet score needs the gene tree t
   contains the recolored species (`recolor`), the nodes that those procedures visit. `w_pro` is
   Lemma 4's sum for one gene tree, with `M₃` defined through lowest common ancestors as in Lemma 2
   (`GTree.m3`). Lemma 4's statement that `w_pro` summed over the tripartitions of a species tree is
-  its per-locus score is ASTRAL-Pro's, and is not used: no statement links the counters on [`GTree`](../../palomar/AstralPro2/Challenge.lean#L399)
+  its per-locus score is ASTRAL-Pro's, and is not used: no statement links the counters on [`GTree`](../../palomar/AstralPro2/Challenge.lean#L385)
   to the weights `plWeight` of the other claims.
 - Running time is measured by the tripartitions whose weights a run reads.
 - Rooting and tagging gene trees (ASTRAL-Pro's Algorithm 1, which ASTER applies after resolving
@@ -323,34 +316,37 @@ clusters ([`existsUnique_supertree`](../../AstralPro2/Search/Supertree.lean#L613
 in which a set `M` of species outside the tree plays the part of `M₃` at its root: Lemma 4's sum is
 then the global counter plus `Σ_X w*_X |M ∩ X|`, the classes anchored in the tree whose fourth
 species is in `M` ([`wproAux_eq_totalQ`](../../AstralPro2/Score/Counters.lean#L219)). The placement and final steps rest on the
-results of wASTRAL that the paper adopts, assumed here (Section 2).
+results of wASTRAL that the paper adopts, proved from lean4-wastral (Section 2).
 
 ## 8. What each result depends on
 
 Generated by [`scripts/Audit.lean`](../../scripts/Audit.lean):
 
-| Result | Lean | Results from prior work used |
+| Result | Lean | Results of prior work used (proved in `External/`) |
 | --- | --- | --- |
 | Section 1, extends the quartet score | `section1_extends` | none |
-| Section 1, the objective is computed exactly | [`section1_exact`](../../AstralPro2/Section1.lean#L62) | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132) |
-| Section 1, linear in the number of genes | `section1_linear` | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132) |
-| Section 2 (i), placement | `section2_place` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132) |
-| Section 2 (ii), interchanges | `section2_nni` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132) |
-| Section 2 (iii), (iv), the final tree | `section2_dp` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
-| Section 2 (i), (iv), greedy trees built in any way | `section2_final` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
-| Feature (ii), the dynamic number of rounds | `section2_dynamic` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
-| Supplementary Material, the rule of the overall algorithm for the rounds | `section2_dynamicTree` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
-| Feature (iii), backbones | `section2_backbone` | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132) |
+| Section 1, the objective is computed exactly | [`section1_exact`](../../AstralPro2/Section1.lean#L63) | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146) |
+| Section 1, linear in the number of genes | `section1_linear` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) |
+| Section 2 (i), placement | `section2_place` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) |
+| Section 2 (ii), interchanges | `section2_nni` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146) |
+| Section 2 (iii), (iv), the final tree | `section2_dp` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
+| Section 2 (i), (iv), greedy trees built in any way | `section2_final` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
+| Feature (ii), the dynamic number of rounds | `section2_dynamic` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
+| Supplementary Material, the rule of the overall algorithm for the rounds | `section2_dynamicTree` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
+| Feature (iii), backbones | `section2_backbone` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) |
 | Feature (iv), polytomies | `section2_polytomy` | none |
 | Supplementary Material, Algorithm S1, corrected | `supplement_counters` | none |
 | Supplementary Material, Algorithm S1 as printed | `supplement_countersPrinted` | none |
-| Supplementary Material, the super-tree | `supplement_supertree` | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132) |
-| Supplementary Material, the two-step greedy search | `supplement_twoStep` | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
-| Supplementary Material, the overall algorithm | `supplement_overall` | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161) |
+| Supplementary Material, the super-tree | `supplement_supertree` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) |
+| Supplementary Material, the two-step greedy search | `supplement_twoStep` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
+| Supplementary Material, the overall algorithm | `supplement_overall` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
 
-Every declaration of the library depends only on Lean's standard axioms. The statements on the
-two-step search use Theorem 3 and the correctness of the final dynamic program also at the subtype
-of a backbone's species (Section 2). The route check has no route to compare, since neither the
+Every declaration of the library, and of the repositories it requires, depends only on Lean's
+standard axioms. The audit reads their modules too, except two modules of lean4-wastral that
+declare the name [`External.Mirarab2014.mqsst_npHard`](https://github.com/formal-phylogenetics/lean4-wastral/blob/f3f51d358c25d9c38dd13174068099213f166707/Wastral/External/Mirarab2014/NPHard.lean#L24), which lean4-astral-iii declares as well (Lean
+cannot import both); lean4-wastral's own audit covers them. The statements on the two-step search use Theorem 3 and
+the correctness of the final dynamic program also at the subtype of a backbone's species
+(Section 2). The route check has no route to compare, since neither the
 paper nor its Supplementary Material proves its claims; the table above matches the
 results that [`docs/AstralPro2/paper_routes.tsv`](paper_routes.tsv) records for each claim.
 
@@ -363,9 +359,9 @@ results that [`docs/AstralPro2/paper_routes.tsv`](paper_routes.tsv) records for 
 - The empirical content of the Supplementary Material: Figures S1 and S2 and the data sets S25 and
   S100.
 - The running time of the two-step search and of the counters: the cost of one recoloring, and the
-  number of recolorings that a placement makes, are not modelled (Section 11), nor wASTRAL's
-  running-time guarantees for its divide-and-conquer variant (its Algorithm S3 and Theorems 5 and 6),
-  which lean4-wastral is to formalize.
+  number of recolorings that a placement makes, are not modelled (Section 11). wASTRAL's guarantees
+  for its divide-and-conquer variant (its Algorithm S3 and Theorems 5 and 6) concern its own search
+  and are formalized in lean4-wastral.
 - ASTRAL-Pro's running time, the "quadratic" half of E1: a claim about another method.
 - Background on ASTRAL-Pro: the description of its search space (sampling single-copy trees and
   completing them), of its aims (to avoid counting quartets driven only by duplications and to avoid
@@ -477,16 +473,14 @@ None of ASTRAL-Pro, ASTRAL-Pro 2, wASTRAL or the per-locus score was found outsi
 In the collection,
 [formal-phylogenetics/lean4-astral](https://github.com/formal-phylogenetics/lean4-astral)
 formalizes ASTRAL (2014), including the NP-hardness of its problem, which ASTRAL-Pro's NP-hardness
-argument reduces to; the formalizations of ASTRAL-Pro and wASTRAL, which will prove the results this
-one assumes, are in progress.
+argument reduces to; [formal-phylogenetics/lean4-astral-pro](https://github.com/formal-phylogenetics/lean4-astral-pro) and
+[formal-phylogenetics/lean4-wastral](https://github.com/formal-phylogenetics/lean4-wastral) formalize ASTRAL-Pro and wASTRAL, and this
+repository requires them for the results it uses from those papers (Section 2).
 
 ## 11. What's next
 
 ### Open directions
 
-- **Unconditional statements.** Requiring the formalizations of ASTRAL-Pro and wASTRAL, once they
-  prove these results and are published, removes the hypotheses: Proposition 1 from
-  lean4-astral-pro, Theorem 3 and the final dynamic program from lean4-wastral.
 - **A running time.** The counters of Algorithm S1 compute the weights of all the tripartitions of
   a placement together, by recoloring species, and the formalization proves what they compute
   (`supplement_counters`). A cost model of the recoloring, which recomputes the nodes above the

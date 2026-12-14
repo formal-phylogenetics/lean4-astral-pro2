@@ -139,14 +139,6 @@ def toLib (G : GeneFamilyTree S) : External.Zhang2020.GeneFamilyTree S where
   species := G.species
   isSpeciation := G.isSpeciation
 
-/-- The gene family tree of the Challenge with the same fields as a gene family tree of
-`External.Zhang2020`. -/
-def ofLib (G : External.Zhang2020.GeneFamilyTree S) : GeneFamilyTree S where
-  m := G.m
-  clusters := G.clusters
-  species := G.species
-  isSpeciation := G.isSpeciation
-
 @[simp] theorem toLib_m (G : GeneFamilyTree S) : G.toLib.m = G.m := rfl
 
 @[simp] theorem toLib_clusters (G : GeneFamilyTree S) : G.toLib.clusters = G.clusters := rfl
@@ -155,10 +147,6 @@ def ofLib (G : External.Zhang2020.GeneFamilyTree S) : GeneFamilyTree S where
 
 @[simp] theorem toLib_isSpeciation (G : GeneFamilyTree S) :
     G.toLib.isSpeciation = G.isSpeciation := rfl
-
-theorem toLib_ofLib (G : External.Zhang2020.GeneFamilyTree S) : (ofLib G).toLib = G := rfl
-
-theorem ofLib_toLib (G : GeneFamilyTree S) : ofLib G.toLib = G := rfl
 
 variable [DecidableEq S] (G : GeneFamilyTree S)
 
@@ -173,9 +161,6 @@ theorem anchors_eq (Q : Finset (Fin G.m)) : G.anchors Q = G.toLib.anchors Q := r
 
 omit [DecidableEq S] in
 theorem anchorLCA_eq (Q : Finset (Fin G.m)) : G.anchorLCA Q = G.toLib.anchorLCA Q := rfl
-
-theorem equivalent_iff (Q₁ Q₂ : Finset (Fin G.m)) :
-    G.Equivalent Q₁ Q₂ ↔ G.toLib.Equivalent Q₁ Q₂ := Iff.rfl
 
 theorem classOf_eq (Q : Finset (Fin G.m)) : G.classOf Q = G.toLib.classOf Q := rfl
 
@@ -195,10 +180,6 @@ variable {S : Type*} [DecidableEq S]
 theorem perLocusScoreTotal_eq {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (T : Finset (Finset S)) :
     perLocusScoreTotal 𝒢 T = External.Zhang2020.perLocusScoreTotal (fun g => (𝒢 g).toLib) T :=
   rfl
-
-theorem proposition1_iff (S : Type*) [DecidableEq S] :
-    Proposition1 S ↔ External.Zhang2020.Proposition1 S :=
-  ⟨fun h G => h (GeneFamilyTree.ofLib G), fun h G => h G.toLib⟩
 
 theorem perLocusScoreOn_eq (C : Finset S) (G : GeneFamilyTree S) (T : Finset (Finset S)) :
     perLocusScoreOn C G T = AstralPro2.perLocusScoreOn C G.toLib T := rfl
@@ -497,12 +478,6 @@ theorem placeBest_eq (w : QuartetTree X → ℝ) (R : Finset (Finset X)) (C : Fi
     placeBest w R C i = External.ZhangMirarab2022.placeBest w R C i :=
   nodeTrace_eq _ _ _
 
-theorem theorem3_iff (X : Type*) [Fintype X] [DecidableEq X] :
-    Theorem3 X ↔ External.ZhangMirarab2022.Theorem3 X := by
-  unfold Theorem3 External.ZhangMirarab2022.Theorem3
-  simp only [isBinaryClusterTree_iff, placeBest_eq, quartetSupport_eq]
-  exact Iff.rfl
-
 theorem finalNodes_eq (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) :
     finalNodes x₀ T = External.ZhangMirarab2022.finalNodes x₀ T := rfl
 
@@ -516,12 +491,6 @@ theorem nodesIn_iff {r : ℕ} (T : Fin r → Finset (Finset X)) (T' : Finset (Fi
     NodesIn T T' ↔ External.ZhangMirarab2022.NodesIn T T' :=
   forall_congr' fun P => imp_congr (isVertexPartition_iff T' P)
     (exists_congr fun j => isVertexPartition_iff (T j) P)
-
-theorem dynamicProgram_iff (X : Type*) [Fintype X] [DecidableEq X] :
-    DynamicProgram X ↔ External.ZhangMirarab2022.DynamicProgram X := by
-  unfold DynamicProgram External.ZhangMirarab2022.DynamicProgram
-  simp only [finalTree_eq, nodesIn_iff, quartetSupport_eq]
-  exact Iff.rfl
 
 theorem greedyFrom_eq (w : QuartetTree X → ℝ) (t : Finset X × Finset (Finset X)) (l : List X) :
     greedyFrom w t l = AstralPro2.greedyFrom w t l := by

@@ -1,6 +1,6 @@
 module
 
-public import AstralPro2.External.Zhang2020.Defs
+public import AstralPro2.External.Zhang2020.Results
 public import AstralPro2.External.ZhangMirarab2022.Defs
 
 /-!
@@ -23,7 +23,8 @@ of weights over the nodes of a tree, optimize the per-locus score.
 * `perLocusScoreOn`, `perLocusScoreTotalOn`: the score of a tree on the species `C`.
 * `HasTopology`, `classWeight`, `plWeight`: the quartet weights, restricted to the species `C`
   by `External.ZhangMirarab2022.restrictWeight`.
-* `perLocusScoreOn_eq`, `perLocusScoreTotalOn_eq`: the bridge, from Proposition 1.
+* `perLocusScoreOn_eq`, `perLocusScoreTotalOn_eq`: the bridge, from Proposition 1
+  (`External.Zhang2020.proposition1`).
 -/
 
 @[expose] public noncomputable section
@@ -134,7 +135,7 @@ theorem taxa_of_hasTopology {G : GeneFamilyTree S} {Q : Finset (Fin G.m)} {s : Q
 omit [Fintype S] in
 /-- By Proposition 1, two SQs of the same equivalence class of a tagged gene tree have the same
 topology. -/
-theorem eq_of_hasTopology (hP1 : Proposition1 S) {G : GeneFamilyTree S} (hG : G.IsTagged)
+theorem eq_of_hasTopology {G : GeneFamilyTree S} (hG : G.IsTagged)
     {Q₁ Q₂ : Finset (Fin G.m)} (h₁ : G.IsSQ Q₁) (h₂ : G.IsSQ Q₂)
     (hc : G.classOf Q₁ = G.classOf Q₂) {s₁ s₂ : QuartetTree S} (hs₁ : HasTopology G Q₁ s₁)
     (hs₂ : HasTopology G Q₂ s₂) : s₁ = s₂ := by
@@ -143,7 +144,7 @@ theorem eq_of_hasTopology (hP1 : Proposition1 S) {G : GeneFamilyTree S} (hG : G.
   obtain ⟨P₁, hP₁, e₁⟩ := hs₁
   obtain ⟨P₂, hP₂, e₂⟩ := hs₂
   obtain ⟨hsp, hlca⟩ := Prod.ext_iff.1 hc
-  have h := hP1 G hG Q₁ Q₂ ⟨h₁, h₂, hsp, hlca⟩ P₁ hP₁ P₂ hP₂
+  have h := proposition1 S G hG Q₁ Q₂ ⟨h₁, h₂, hsp, hlca⟩ P₁ hP₁ P₂ hP₂
   refine QuartetTree.eq_of_taxa_eq_of_mem (ht₁.trans (hsp.trans ht₂.symm))
     (B := G.speciesOf P₁) ?_ ?_
   · rw [e₁]
@@ -162,10 +163,10 @@ theorem perLocusScoreTotalOn_univ {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) 
     perLocusScoreTotalOn univ 𝒢 T = perLocusScoreTotal 𝒢 T := by
   simp [perLocusScoreTotalOn, perLocusScoreTotal, perLocusScoreOn_univ]
 
-/-- **The per-locus score is a weighted quartet score.** Given Proposition 1 of Zhang et al. 2020,
+/-- **The per-locus score is a weighted quartet score.** By Proposition 1 of Zhang et al. 2020,
 the per-locus score of any tree `T` on the species `C`, with respect to a tagged gene tree `G`, is
 the quartet score of `T` for the weights `classWeight G` restricted to `C`. -/
-theorem perLocusScoreOn_eq (hP1 : Proposition1 S) {G : GeneFamilyTree S} (hG : G.IsTagged)
+theorem perLocusScoreOn_eq {G : GeneFamilyTree S} (hG : G.IsTagged)
     (C : Finset S) (T : Finset (Finset S)) :
     (perLocusScoreOn C G T : ℝ) =
       quartetSupport (restrictWeight C fun s => (classWeight G s : ℝ)) T := by
@@ -185,7 +186,7 @@ theorem perLocusScoreOn_eq (hP1 : Proposition1 S) {G : GeneFamilyTree S} (hG : G
     obtain ⟨Q₁, hQ₁, rfl⟩ := mem_image.1 hc₁
     obtain ⟨Q₂, hQ₂, hc⟩ := mem_image.1 hc₂
     simp only [mem_filter, mem_univ, true_and] at hQ₁ hQ₂
-    exact hne (eq_of_hasTopology hP1 hG hQ₁.1 hQ₂.1 hc.symm hQ₁.2 hQ₂.2)
+    exact hne (eq_of_hasTopology hG hQ₁.1 hQ₂.1 hc.symm hQ₁.2 hQ₂.2)
   have hset : (univ.filter fun Q => G.IsSQ Q ∧ G.speciesOf Q ⊆ C ∧ G.Matches T Q).image
       G.classOf = (univ.filter fun s : QuartetTree S => Displays T s ∧ s.taxa ⊆ C).biUnion
         fun s => (univ.filter fun Q => G.IsSQ Q ∧ HasTopology G Q s).image G.classOf := by
@@ -207,13 +208,12 @@ theorem perLocusScoreOn_eq (hP1 : Proposition1 S) {G : GeneFamilyTree S} (hG : G
   rw [hrhs, perLocusScoreOn, hset, card_biUnion hdisj, Nat.cast_sum]
   rfl
 
-/-- **The total per-locus score is a weighted quartet score**, for the weights `plWeight 𝒢`, given
-Proposition 1 of Zhang et al. 2020. -/
-theorem perLocusScoreTotalOn_eq (hP1 : Proposition1 S) {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
+/-- **The total per-locus score is a weighted quartet score**, for the weights `plWeight 𝒢`. -/
+theorem perLocusScoreTotalOn_eq {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
     (h𝒢 : ∀ g, (𝒢 g).IsTagged) (C : Finset S) (T : Finset (Finset S)) :
     (perLocusScoreTotalOn C 𝒢 T : ℝ) = quartetSupport (restrictWeight C (plWeight 𝒢)) T := by
   rw [perLocusScoreTotalOn, Nat.cast_sum]
-  simp only [fun g => perLocusScoreOn_eq hP1 (h𝒢 g) C T, quartetSupport, restrictWeight,
+  simp only [fun g => perLocusScoreOn_eq (h𝒢 g) C T, quartetSupport, restrictWeight,
     plWeight]
   rw [sum_comm]
   refine sum_congr rfl fun s _ => ?_

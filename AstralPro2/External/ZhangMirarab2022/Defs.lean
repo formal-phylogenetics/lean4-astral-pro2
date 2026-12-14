@@ -28,8 +28,8 @@ tripartition `A | C \ A | Cᶜ`.
   internal node (a `Phylogenetics.IsVertexPartition`) is an internal node of a greedy tree.
 * `Theorem3`, `DynamicProgram`: the statements of Theorem 3 (the placement is optimal) and of the
   correctness of the final dynamic program ("The DP step computes an optimal species tree restricted
-  to the tripartitions of `W*`"), for any quartet weights. wASTRAL's formalization proves them;
-  here they are named hypotheses of the statements whose proofs use them.
+  to the tripartitions of `W*`"), for any quartet weights, which `theorem3` and `dynamicProgram`
+  prove from wASTRAL's formalization (`AstralPro2.External.ZhangMirarab2022.Results`).
 -/
 
 @[expose] public noncomputable section

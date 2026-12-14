@@ -75,11 +75,8 @@ def astralPro2Overall (w : QuartetTree X → ℝ) (x₀ : X)
     (c : RoundChoices X) : Finset (Finset X) :=
   astralPro2DynamicTree w x₀ (overallRound w scan scanSub b bY c)
 
-/-- Every greedy tree of the overall algorithm is binary, given Theorem 3 of wASTRAL on all the
-species and on the subtypes of the backbones and the correctness of its final dynamic program on the
-latter. -/
-theorem isBinaryTree_overallRound [Nonempty X] (hT3 : Theorem3 X)
-    (hT3Y : ∀ Y : Finset X, Theorem3 Y) (hDPY : ∀ Y : Finset X, DynamicProgram Y)
+/-- Every greedy tree of the overall algorithm is binary. -/
+theorem isBinaryTree_overallRound [Nonempty X]
     {w : QuartetTree X → ℝ} {scan : Finset (Finset X) → List (Finset (Finset X))}
     (hscan : IsNNIScan scan)
     {scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))}
@@ -88,20 +85,17 @@ theorem isBinaryTree_overallRound [Nonempty X] (hT3 : Theorem3 X)
   obtain ⟨ho, hY, hYo, hσ⟩ := hc
   rw [overallRound]
   split_ifs
-  · exact isBinaryTree_greedyRound hT3 hscan w b (ho j).1 (ho j).2
-  · exact isBinaryTree_twoStepRound hT3 (hT3Y _) (hDPY _) hscan hscanSub bY (hY j)
+  · exact isBinaryTree_greedyRound hscan w b (ho j).1 (ho j).2
+  · exact isBinaryTree_twoStepRound hscan hscanSub bY (hY j)
       (fun i => (hYo j i).1) (fun i => (hYo j i).2) (hσ j).1 (hσ j).2
 
 /-- **ASTRAL-Pro 2, the overall optimization algorithm** (Supplementary Material), for any quartet
-weights, given Theorem 3 of wASTRAL and the correctness of its final dynamic program, on all the
-species and on the subtypes of the backbones, for valid random choices and scans of the
-interchanges: the algorithm settles on `8` to `24` rounds; its output is a binary tree whose
-internal nodes are internal nodes of the greedy trees of those rounds, of largest score among the
-binary trees with that property, so at least that of the output with fewer rounds and of each greedy
-tree; every repetition of step 2 before the last changed the tree; and if it stops before `24`
-rounds, the last four rounds did not change it. -/
-theorem astralPro2Overall_spec [Nonempty X] (hT3 : Theorem3 X) (hDP : DynamicProgram X)
-    (hT3Y : ∀ Y : Finset X, Theorem3 Y) (hDPY : ∀ Y : Finset X, DynamicProgram Y)
+weights, valid random choices and scans of the interchanges: the algorithm settles on `8` to `24`
+rounds; its output is a binary tree whose internal nodes are internal nodes of the greedy trees of
+those rounds, of largest score among the binary trees with that property, so at least that of the
+output with fewer rounds and of each greedy tree; every repetition of step 2 before the last changed
+the tree; and if it stops before `24` rounds, the last four rounds did not change it. -/
+theorem astralPro2Overall_spec [Nonempty X]
     (w : QuartetTree X → ℝ) (x₀ : X) {scan : Finset (Finset X) → List (Finset (Finset X))}
     (hscan : IsNNIScan scan)
     {scanSub : ∀ Z : Finset X, Finset (Finset Z) → List (Finset (Finset Z))}
@@ -119,9 +113,9 @@ theorem astralPro2Overall_spec [Nonempty X] (hT3 : Theorem3 X) (hDP : DynamicPro
       (dynamicRoundsTree t < 24 → out = t (dynamicRoundsTree t - 4)) := by
   intro G t out
   have hG : ∀ j, IsBinaryTree (G j) :=
-    isBinaryTree_overallRound hT3 hT3Y hDPY hscan hscanSub b bY hc
-  obtain ⟨h8, h24, hbin, hmono, hgreedy, hrep, hstop⟩ := astralPro2DynamicTree_spec hDP w x₀ hG
-  obtain ⟨-, hnodes, hopt, -⟩ := finalOf_spec hDP w x₀ hG (r := dynamicRoundsTree t)
+    isBinaryTree_overallRound hscan hscanSub b bY hc
+  obtain ⟨h8, h24, hbin, hmono, hgreedy, hrep, hstop⟩ := astralPro2DynamicTree_spec w x₀ hG
+  obtain ⟨-, hnodes, hopt, -⟩ := finalOf_spec w x₀ hG (r := dynamicRoundsTree t)
     (lt_of_lt_of_le (by norm_num) h8)
   exact ⟨h8, h24, hbin, hnodes, hopt, hmono, hgreedy, hrep, hstop⟩
 

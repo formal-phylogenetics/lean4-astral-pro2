@@ -21,6 +21,18 @@ name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
 rev = "c32a1e4224166fe645dc0f034291169ad5df224b"
 
+# The papers whose results this one uses (builds_on): ASTRAL-Pro's Proposition 1 and wASTRAL's
+# Theorem 3 and final dynamic program.
+[[require]]
+name = "AstralPro"
+git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
+rev = "c7814b0ea75baff1a16383f144a3fee56c8353f4"
+
+[[require]]
+name = "Wastral"
+git = "https://github.com/formal-phylogenetics/lean4-wastral"
+rev = "f3f51d358c25d9c38dd13174068099213f166707"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

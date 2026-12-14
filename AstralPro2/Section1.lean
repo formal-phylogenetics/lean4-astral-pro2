@@ -22,9 +22,10 @@ about the running time of ASTRAL-Pro 2.
   most `1000 r (b + 2) n⁴` tripartitions, a number that does not depend on the gene trees, its
   output depends on the weights only through them, and each is a sum over the gene trees.
 
-The statements on the per-locus score assume Proposition 1 of Zhang et al. 2020
-(`External.Zhang2020.Proposition1`), and those on the search Theorem 3 of Zhang, Mirarab 2022
-(wASTRAL, `External.ZhangMirarab2022.Theorem3`).
+The proofs of the statements on the per-locus score use Proposition 1 of Zhang et al. 2020
+(`External.Zhang2020.proposition1`), and those on the search Theorem 3 of Zhang, Mirarab 2022
+(wASTRAL, `External.ZhangMirarab2022.theorem3`), both proved from the formalizations of these
+papers.
 -/
 
 @[expose] public noncomputable section
@@ -54,12 +55,12 @@ theorem section1_extends (G : GeneFamilyTree S) (hG : IsHierarchy G.clusters)
   ⟨perLocusScore_singleCopy G hinj hspec T,
     perLocusScore_singleCopy_eq_quartetSupport G hG hinj hspec T⟩
 
-/-- **ASTRAL-Pro computes its objective exactly** (`sec1:exact`; Zhang, Mirarab 2022, Section 1),
-given Proposition 1 of Zhang et al. 2020: for tagged gene trees and a search space `𝒞`, the sides of
-a set of bipartitions containing those of some binary tree, ASTRAL's dynamic program with the
-per-locus weights returns a binary tree with sides in `𝒞` whose per-locus quartet score is the
-largest among the binary trees with sides in `𝒞`. -/
-theorem section1_exact (hP1 : Proposition1 S) {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
+/-- **ASTRAL-Pro computes its objective exactly** (`sec1:exact`; Zhang, Mirarab 2022, Section 1):
+for tagged gene trees and a search space `𝒞`, the sides of a set of bipartitions containing those of
+some binary tree, ASTRAL's dynamic program with the per-locus weights returns a binary tree with
+sides in `𝒞` whose per-locus quartet score is the largest among the binary trees with sides in
+`𝒞`. -/
+theorem section1_exact {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
     (h𝒢 : ∀ g, (𝒢 g).IsTagged) {𝒞 : Finset (Finset S)} (h𝒞 : ∀ A ∈ 𝒞, Aᶜ ∈ 𝒞)
     (hne : ∃ T, IsBinaryTree T ∧ T ⊆ 𝒞) :
     IsBinaryTree (astralTree (plWeight 𝒢) 𝒞) ∧ astralTree (plWeight 𝒢) 𝒞 ⊆ 𝒞 ∧
@@ -67,7 +68,7 @@ theorem section1_exact (hP1 : Proposition1 S) {k : ℕ} {𝒢 : Fin k → GeneFa
         perLocusScoreTotal 𝒢 T ≤ perLocusScoreTotal 𝒢 (astralTree (plWeight 𝒢) 𝒞) := by
   have h := astralTree_isAstralOptimal (plWeight 𝒢) h𝒞 hne
   exact ⟨h.isBinaryTree, h.subset, fun T hT hsub =>
-    (perLocusScoreTotal_le_iff hP1 h𝒢 _ _).2 (h.le T hT hsub)⟩
+    (perLocusScoreTotal_le_iff h𝒢 _ _).2 (h.le T hT hsub)⟩
 
 /-- The weight of a tripartition for the per-locus score is the sum over the gene trees of its
 weight for each gene tree. -/
@@ -80,13 +81,13 @@ theorem tripartitionWeight_plWeight {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S
   split_ifs <;> simp
 
 /-- **The work grows linearly with the number of genes** (`sec1:linear`; Zhang, Mirarab 2022,
-Section 1), given Theorem 3 of wASTRAL: for any number `k` of gene trees, a run of ASTRAL-Pro 2 with
+Section 1): for any number `k` of gene trees, a run of ASTRAL-Pro 2 with
 `r` rounds on orders of all the `n` species, a scan of the interchanges and a budget of `b`
 interchanges asks for the weights of a set of at most `1000 r (b + 2) n⁴` tripartitions; its
 output is the same for any weights that agree with the per-locus weights on that set; and each
 per-locus weight is a sum of `k` weights, one per gene tree. So the run needs at most
 `1000 r (b + 2) n⁴ k` weights of one tripartition for one gene tree. -/
-theorem section1_linear (hT3 : Theorem3 S) {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (x₀ : S)
+theorem section1_linear {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (x₀ : S)
     {scan : Finset (Finset S) → List (Finset (Finset S))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
     {orders : Fin r → List S} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j) :
     (runQueries (plWeight 𝒢) x₀ scan b orders).card ≤ 1000 * r * (b + 2) * Fintype.card S ^ 4 ∧
@@ -96,8 +97,8 @@ theorem section1_linear (hT3 : Theorem3 S) {k : ℕ} (𝒢 : Fin k → GeneFamil
           astralPro2 w' x₀ scan b orders = astralPro2 (plWeight 𝒢) x₀ scan b orders) ∧
       ∀ q : Tripartition S,
         tripWeight (plWeight 𝒢) q = ∑ g, tripWeight (fun s => (classWeight (𝒢 g) s : ℝ)) q :=
-  ⟨card_runQueries_le hT3 (plWeight 𝒢) x₀ hscan b hnd hall,
-    fun _ h => astralPro2_congr hT3 x₀ hscan b hnd hall h,
+  ⟨card_runQueries_le (plWeight 𝒢) x₀ hscan b hnd hall,
+    fun _ h => astralPro2_congr x₀ hscan b hnd hall h,
     fun q => tripartitionWeight_plWeight 𝒢 q.1 q.2.1 q.2.2⟩
 
 end AstralPro2

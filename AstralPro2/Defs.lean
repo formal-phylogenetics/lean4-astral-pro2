@@ -9,10 +9,9 @@ The definitions that the Challenge states its theorems with, between the markers
 `palomar/AstralPro2/Challenge.lean` (formalize-math-paper, `references/palomar.md`, Section 2):
 rooted and unrooted trees and quartet trees; ASTRAL-Pro's tagged gene family trees and per-locus
 quartet score; the counters of Algorithm S1 of the Supplementary Material on ordered gene trees;
-wASTRAL's placement and final dynamic program, with the statements assumed from it; the algorithm
-of ASTRAL-Pro 2; the tripartitions a run asks for; and the two-step greedy search and the overall
-algorithm of the Supplementary Material. They are in the namespace `AstralPro2Challenge`, with the
-Challenge's theorems.
+wASTRAL's placement and final dynamic program; the algorithm of ASTRAL-Pro 2; the tripartitions a
+run asks for; and the two-step greedy search and the overall algorithm of the Supplementary
+Material. They are in the namespace `AstralPro2Challenge`, with the Challenge's theorems.
 
 This module imports exactly what the Challenge imports: Lean, Mathlib, and nothing from this
 project, from `Phylogenetics` or from any other repository of the collection. The library uses the
@@ -170,12 +169,8 @@ def anchors (Q : Finset (Fin G.m)) : Finset (Finset (Fin G.m)) :=
 def anchorLCA (Q : Finset (Fin G.m)) : Finset (Fin G.m) :=
   lca G.clusters ((G.anchors Q).sup id)
 
-/-- Definition 4 of Zhang et al. 2020, equivalent SQs: SQs on the same four species with the same
-anchor LCA. -/
-def Equivalent (Q₁ Q₂ : Finset (Fin G.m)) : Prop :=
-  G.IsSQ Q₁ ∧ G.IsSQ Q₂ ∧ G.speciesOf Q₁ = G.speciesOf Q₂ ∧ G.anchorLCA Q₁ = G.anchorLCA Q₂
-
-/-- The equivalence class of an SQ: the pair `(α_G(Q), ψ_G(Q))`. -/
+/-- The equivalence class of an SQ (Definition 4 of Zhang et al. 2020: SQs on the same four species
+with the same anchor LCA are equivalent): the pair `(α_G(Q), ψ_G(Q))`. -/
 def classOf (Q : Finset (Fin G.m)) : Finset S × Finset (Fin G.m) :=
   (G.speciesOf Q, G.anchorLCA Q)
 
@@ -201,13 +196,6 @@ variable {S : Type*} [DecidableEq S]
 /-- The per-locus quartet score with respect to a set of gene trees: `q(T, 𝒢) = ∑ q(T, G)`. -/
 def perLocusScoreTotal {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (T : Finset (Finset S)) : ℕ :=
   ∑ g, (𝒢 g).perLocusScore T
-
-/-- The statement of Proposition 1 of Zhang et al. 2020: equivalent SQs on a tagged tree have the
-same topology, mapped to species. -/
-def Proposition1 (S : Type*) [DecidableEq S] : Prop :=
-  ∀ G : GeneFamilyTree S, G.IsTagged → ∀ Q₁ Q₂, G.Equivalent Q₁ Q₂ →
-    ∀ P₁ ∈ G.cherries Q₁, ∀ P₂ ∈ G.cherries Q₂,
-      G.speciesOf P₁ = G.speciesOf P₂ ∨ G.speciesOf P₁ = G.speciesOf (Q₂ \ P₂)
 
 /-- The per-locus quartet score of a tree `T` on the species `C`: the equivalence classes of SQs
 whose four species lie in `C` and whose topology matches `T`. -/
@@ -547,15 +535,6 @@ def placeBest (w : QuartetTree X → ℝ) (R : Finset (Finset X)) (C : Finset X)
     Finset (Finset X) :=
   nodeTrace (restrictWeight (insert i C) w) (placementNodes R i) (insert i C)
 
-/-- The statement of Theorem 3 of wASTRAL (Zhang, Mirarab 2022): the placement step returns a
-placement of largest score, for the weights restricted to the species placed. -/
-def Theorem3 (X : Type*) [Fintype X] [DecidableEq X] : Prop :=
-  ∀ (w : QuartetTree X → ℝ) (𝒞 : Finset (Finset X)) (C : Finset X) (R : Finset (Finset X))
-    (i : X), IsBinaryClusterTree 𝒞 C R → i ∉ C →
-      placeBest w R C i ∈ placements R i ∧
-        ∀ P ∈ placements R i, quartetSupport (restrictWeight (insert i C) w) P ≤
-          quartetSupport (restrictWeight (insert i C) w) (placeBest w R C i)
-
 /-- The search space of the final step: the nodes of the greedy trees `T j`, each rooted at the
 taxon `x₀`. -/
 def finalNodes (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) : Finset (Finset X × Finset X) :=
@@ -570,16 +549,6 @@ def finalTree (w : QuartetTree X → ℝ) (x₀ : X) {r : ℕ} (T : Fin r → Fi
 /-- Each internal node of `T'` is an internal node of one of the trees `T j`. -/
 def NodesIn {r : ℕ} (T : Fin r → Finset (Finset X)) (T' : Finset (Finset X)) : Prop :=
   ∀ P, IsVertexPartition T' P → ∃ j, IsVertexPartition (T j) P
-
-/-- The statement of the correctness of wASTRAL's final dynamic program: its output is a binary
-tree whose internal nodes are internal nodes of the greedy trees, of largest quartet score among
-such trees. -/
-def DynamicProgram (X : Type*) [Fintype X] [DecidableEq X] : Prop :=
-  ∀ (w : QuartetTree X → ℝ) (x₀ : X) (r : ℕ) (T : Fin r → Finset (Finset X)), 0 < r →
-    (∀ j, IsBinaryTree (T j)) →
-      IsBinaryTree (finalTree w x₀ T) ∧ NodesIn T (finalTree w x₀ T) ∧
-        ∀ T', IsBinaryTree T' → NodesIn T T' →
-          quartetSupport w T' ≤ quartetSupport w (finalTree w x₀ T)
 
 /-- Placing the species of a list one by one, each by the placement step, from the tree `R` on the
 species `C`. -/
