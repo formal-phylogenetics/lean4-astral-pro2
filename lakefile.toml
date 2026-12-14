@@ -31,7 +31,7 @@ rev = "182b47e94efb23f5fe5d567ec08704b6e2d64c49"
 [[require]]
 name = "Wastral"
 git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "d8d53f926d27df0494ca3233de0b6a8f44719bd0"
+rev = "82b30f367cc800fb1da1eca1e2d9b3d14f51247b"
 
 [[require]]
 name = "mathlib"
