@@ -9,7 +9,7 @@ terms, what ASTRAL-Pro 2's claims use:
 
 | Source | Lean | Status |
 | --- | --- | --- |
-| Definitions 1-5: tagged gene family trees, speciation-driven quartets (SQs), the anchor LCA `ψ_G(Q)`, equivalent SQs, the per-locus quartet score `q(S, G)` | [`External.Zhang2020.GeneFamilyTree`](Defs.lean#L49), `.IsTagged`, `.IsSQ`, `.anchors`, `.anchorLCA`, `.Equivalent`, `.Matches`, `.perLocusScore`, [`perLocusScoreTotal`](../../../palomar/AstralPro2/Challenge.lean#L336) | definitions |
+| Definitions 1-5: tagged gene family trees, speciation-driven quartets (SQs), the anchor LCA `ψ_G(Q)`, equivalent SQs, the per-locus quartet score `q(S, G)` | [`External.Zhang2020.GeneFamilyTree`](Defs.lean#L49), `.IsTagged`, `.IsSQ`, `.anchors`, `.anchorLCA`, `.Equivalent`, `.Matches`, `.perLocusScore`, [`perLocusScoreTotal`](../../../palomar/AstralPro2/Challenge.lean#L167) | definitions |
 | Proposition 1: equivalent SQs have the same topology, mapped to species | [`External.Zhang2020.Proposition1`](Defs.lean#L132) (the statement), [`External.Zhang2020.proposition1`](Results.lean#L146) ([`Results.lean`](Results.lean)) | proved from lean4-astral-pro's [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/c7814b0ea75baff1a16383f144a3fee56c8353f4/AstralPro/Score/Quartets.lean#L1022) |
 | Lemmas 2 and 4: the count `QI_pro(P, M_w)` of the classes anchored at a speciation node, and `w_pro(P)`, the score of a tripartition, which ASTRAL-Pro 2's Algorithm S1 computes | [`External.Zhang2020.qiPro`](Lemma4.lean#L303), `.wpro`, `.GTree`, `.GTree.m3` ([`Lemma4.lean`](Lemma4.lean)) | definitions; Lemma 4's identity between `w_pro` summed over a species tree and the per-locus score is not used |
 

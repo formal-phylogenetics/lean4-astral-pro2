@@ -287,7 +287,7 @@ not only binary ones; the form with ASTRAL's quartet score needs the gene tree t
   are the unplaced taxa of step 7. The backbone and the interchanges of step 6 are on part of the
   species, so they are run on trees over the subtype of those species, scored by the quartets on
   them, and the tree after step 6 is rooted at one of its species for the placements of step 7.
-- Algorithm S1's gene family trees are ordered rooted binary trees ([`GTree`](../../palomar/AstralPro2/Challenge.lean#L385)), the left child `u`
+- Algorithm S1's gene family trees are ordered rooted binary trees ([`GTree`](../../palomar/AstralPro2/Challenge.lean#L205)), the left child `u`
   of a node giving the set `M₁` of ASTRAL-Pro's Lemma 2, and their speciation nodes have children
   with disjoint species sets, as ASTRAL-Pro's tagging gives. A coloring gives each species placed
   so far one of the three colors and leaves the others uncolored. The counters are given by the
@@ -297,7 +297,7 @@ not only binary ones; the form with ASTRAL's quartet score needs the gene tree t
   contains the recolored species (`recolor`), the nodes that those procedures visit. `w_pro` is
   Lemma 4's sum for one gene tree, with `M₃` defined through lowest common ancestors as in Lemma 2
   (`GTree.m3`). Lemma 4's statement that `w_pro` summed over the tripartitions of a species tree is
-  its per-locus score is ASTRAL-Pro's, and is not used: no statement links the counters on [`GTree`](../../palomar/AstralPro2/Challenge.lean#L385)
+  its per-locus score is ASTRAL-Pro's, and is not used: no statement links the counters on [`GTree`](../../palomar/AstralPro2/Challenge.lean#L205)
   to the weights `plWeight` of the other claims.
 - Running time is measured by the tripartitions whose weights a run reads.
 - Rooting and tagging gene trees (ASTRAL-Pro's Algorithm 1, which ASTER applies after resolving

@@ -31,11 +31,9 @@ open scoped Classical
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- **The per-locus score extends the quartet score** (Section 1): on a gene tree with one copy per
-species, given by a hierarchy, and every node tagged as speciation, the per-locus quartet score of a
-tree `T` is the number of quartets of the gene tree whose topology, mapped to species, `T`
-displays, and it is ASTRAL's quartet score: the number of quartet trees on the species of the gene
-tree that both trees display. -/
+/-- **The per-locus score extends the quartet score** (Section 1): on a single-copy gene tree whose
+nodes are all speciations, the per-locus score of `T` is the number of quartets of the gene tree
+whose topology `T` displays, and is ASTRAL's quartet score. -/
 theorem section1_extends (G : GeneFamilyTree S) (hG : IsHierarchy G.clusters)
     (hinj : Function.Injective G.species) (hspec : ∀ U, G.isSpeciation U = true)
     (T : Finset (Finset S)) :
@@ -47,11 +45,9 @@ theorem section1_extends (G : GeneFamilyTree S) (hG : IsHierarchy G.clusters)
   rw [quartetSupport_eq, geneQuartetWeight_eq]
   exact h2
 
-/-- **The work grows linearly with the number of genes** (Section 1): for any number `k` of gene
-trees, a run with `r` rounds on orders of all the `n` species, a scan of the interchanges and a
-budget of `b` interchanges reads the weights of at most `1000 r (b + 2) n⁴` tripartitions; its
-output is the same for any weights that agree with the per-locus weights on them; and each
-per-locus weight is a sum of `k` weights, one per gene tree. -/
+/-- **The work grows linearly with the number of genes** (Section 1): a run with `r` rounds and a
+budget of `b` interchanges reads at most `1000 r (b + 2) n⁴` tripartition weights, its output
+depends only on those, and each per-locus weight is a sum over the gene trees. -/
 theorem section1_linear {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (x₀ : S)
     {scan : Finset (Finset S) → List (Finset (Finset S))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
     {orders : Fin r → List S} (hnd : ∀ j, (orders j).Nodup) (hall : ∀ j x, x ∈ orders j) :
@@ -75,10 +71,8 @@ theorem section1_linear {k : ℕ} (𝒢 : Fin k → GeneFamilyTree S) (x₀ : S)
   · exact (tripWeight_eq _ q).trans ((h3 q).trans
       (Finset.sum_congr rfl fun g _ => (tripWeight_eq _ q).symm))
 
-/-- **Each species is placed where it maximizes the per-locus score** (Section 2, step (i)): for
-tagged gene trees, a binary tree `R` on the species `C` and a species `i ∉ C`, the placement step
-returns a placement of `i` on `R` whose per-locus score on the species `insert i C` is the largest
-among the placements. -/
+/-- **Each species is placed where it maximizes the per-locus score** (Section 2, step (i)): the
+placement step returns a placement of `i` on `R` of largest per-locus score on `insert i C`. -/
 theorem section2_place {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) {𝒞 : Finset (Finset S)}
     {C : Finset S} {R : Finset (Finset S)} (hR : IsBinaryClusterTree 𝒞 C R) {i : S}
@@ -91,15 +85,9 @@ theorem section2_place {k : ℕ}
   rw [placeBest_eq]
   exact h
 
-/-- **The interchanges improve the per-locus score** (Section 2, step (ii), and Supplementary
-Material, default greedy tree search, step 4: "perform NNI moves to improve the A-Pro objective
-score and stop when no improvement is possible or reaching m = O(√n) successful NNI moves. We
-examine NNIs of all previously unexplored branches in post-order and stop once we find a NNI move
-that improves the A-Pro objective score (i.e., a successful move)."): from a binary tree `T`, for a
-scan of the interchanges and a budget of `b` moves, the interchanges make at most `b` moves; each is
-the first successful move of the scan, to a neighboring tree of strictly larger per-locus score, the
-trees before it in the scan having no larger score than the current tree; they end on a binary tree;
-and if they stop before the budget is spent, no neighbor of the last tree has a larger score. -/
+/-- **The interchanges improve the per-locus score** (Section 2, step (ii); Supplementary Material,
+default greedy tree search, step 4): at most `b` moves, each to the first tree of the scan with a
+larger score; they end on a binary tree, with no better neighbor if they stop within the budget. -/
 theorem section2_nni {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
     (h𝒢 : ∀ g, (𝒢 g).IsTagged) {scan : Finset (Finset S) → List (Finset (Finset S))}
     (hscan : IsNNIScan scan) (b : ℕ) {T : Finset (Finset S)} (hT : IsBinaryTree T) :
@@ -122,10 +110,8 @@ theorem section2_nni {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
   rw [nniPath_eq, nniPhase_eq, hf]
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
-/-- **The final tree** (Section 2, steps (iii) and (iv)): for tagged gene trees, a scan of the
-interchanges and `r ≥ 1` rounds on orders of all the species, the output is a binary tree, each of
-its internal nodes is an internal node of one of the `r` greedy trees, its per-locus score is the
-largest among the binary trees with that property, and so at least that of each greedy tree. -/
+/-- **The final tree** (Section 2, steps (iii) and (iv)): a binary tree with internal nodes from the
+greedy trees, of largest per-locus score among such trees, so at least each greedy tree's. -/
 theorem section2_dp {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S)
     {scan : Finset (Finset S) → List (Finset (Finset S))} (hscan : IsNNIScan scan) (b : ℕ) {r : ℕ}
@@ -146,11 +132,8 @@ theorem section2_dp {k : ℕ}
   rw [astralPro2_eq, hT]
   exact ⟨h1, (nodesIn_iff _ _).2 h2, fun T' hT' hN => h3 T' hT' ((nodesIn_iff _ _).1 hN), h4⟩
 
-/-- **The final step for greedy trees from any strategy** (Section 2, steps (i) and (iv)): for
-tagged gene trees and any `r ≥ 1` binary greedy trees, however they were built (the
-divide-and-conquer variant of step (i) for `n ≥ 100` included), the final tree is a binary tree
-whose internal nodes are internal nodes of the greedy trees, of largest per-locus score among such
-trees, hence at least that of each greedy tree. -/
+/-- **The final step for greedy trees from any strategy** (Section 2, steps (i) and (iv)):
+`section2_dp` for any binary greedy trees, those of the divide-and-conquer variant included. -/
 theorem section2_final {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S) {r : ℕ} (hr : 0 < r)
     {T : Fin r → Finset (Finset S)} (hT : ∀ j, IsBinaryTree (T j)) :
@@ -162,15 +145,10 @@ theorem section2_final {k : ℕ}
   rw [finalTree_eq]
   exact ⟨h1, (nodesIn_iff _ _).2 h2, fun T' hT' hN => h3 T' hT' ((nodesIn_iff _ _).1 hN), h4⟩
 
-/-- **The dynamic number of rounds** (Section 2, feature (ii): "(a) start with four rounds and
-perform the DP algorithm to get an optimal score; (b) run another four rounds and perform DP using
-bipartitions from all previous rounds; (c) repeat step (b) until no improvement to the optimal score
-is obtained or step (b) has been repeated five times"): for tagged gene trees and a sequence `G` of
-binary greedy trees (those of the rounds, `greedyRound (plWeight 𝒢) scan b (orders j)`, or built in
-any other way), the heuristic settles on `8` to `24` rounds; its output is a binary tree whose
-per-locus score is at least that of the output with any smaller number of rounds and that of each
-greedy tree it uses; every repetition of step (b) before the last improved the score; and if it
-stops before `24` rounds, the last four rounds did not improve the score. -/
+/-- **The dynamic number of rounds** (Section 2, feature (ii)): for binary greedy trees, the
+heuristic settles on `8` to `24` rounds; its binary output scores at least as well as with fewer
+rounds and as each greedy tree used; each repetition of step (b) but the last improved the score,
+and a stop before `24` rounds means that the last four rounds did not. -/
 theorem section2_dynamic {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S)
     {G : ℕ → Finset (Finset S)} (hG : ∀ j, IsBinaryTree (G j)) :
@@ -196,16 +174,10 @@ theorem section2_dynamic {k : ℕ}
   rw [hv, hout, ht]
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
-/-- **The number of rounds of the Supplementary Material** (the overall optimization algorithm:
-"2. perform the default DP tree search procedure [...] again (i.e., with an additional r round) to
-get an updated tree with an enlarged set of tripartitions that also includes tripartitions from all
-previous rounds; 3. repeat step 2 until the updated tree does not change compared to the previous
-tree or step 2 is repeated 5 times"): for tagged gene trees and a sequence `G` of binary greedy
-trees, with `r = 4` rounds at each step, the rule settles on `8` to `24` rounds; its output is a
-binary tree whose per-locus score is at least that of the output with any smaller number of rounds
-and that of each greedy tree it uses; every repetition of step 2 before the last changed the tree;
-if it stops before `24` rounds, its output is the tree of four rounds earlier; and the heuristic of
-the main text on the score (`section2_dynamic`) settles on no more rounds. -/
+/-- **The number of rounds of the Supplementary Material** (overall optimization algorithm, steps 2
+and 3): `8` to `24` rounds, and a binary output as good as with fewer rounds and as each greedy tree
+used; each repetition of step 2 but the last changed the tree, a stop before `24` rounds returns the
+tree of four rounds earlier, and the heuristic of `section2_dynamic` stops no later. -/
 theorem section2_dynamicTree {k : ℕ}
     {𝒢 : Fin k → GeneFamilyTree S} (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S)
     {G : ℕ → Finset (Finset S)} (hG : ∀ j, IsBinaryTree (G j)) :
@@ -229,10 +201,9 @@ theorem section2_dynamicTree {k : ℕ}
   rw [hout, ht, hq]
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
 
-/-- **Adding taxa onto a backbone tree** (Section 2, feature (iii)): placing species onto a binary
-backbone tree `R₀` on the species `C₀`, each by the placement step, gives a binary tree on all of
-them whose restriction to `C₀` is the backbone, and reads the weights of at most `4 n²`
-tripartitions per species added, for `n` species. -/
+/-- **Adding taxa onto a backbone tree** (Section 2, feature (iii)): placing species one by one onto
+a binary backbone gives a binary tree that restricts to the backbone, reading at most `4 n²`
+tripartition weights per species added. -/
 theorem section2_backbone (w : QuartetTree S → ℝ) {𝒞 : Finset (Finset S)}
     {C₀ : Finset S} {R₀ : Finset (Finset S)} (hR₀ : IsBinaryClusterTree 𝒞 C₀ R₀) {l : List S}
     (hl : l.Nodup) (hdisj : ∀ i ∈ l, i ∉ C₀) :
@@ -245,9 +216,8 @@ theorem section2_backbone (w : QuartetTree S → ℝ) {𝒞 : Finset (Finset S)}
   exact ⟨(isBinaryClusterTree_iff _ _ _).2 h1, h2, h3⟩
 
 omit [Fintype S] in
-/-- **Polytomies** (Section 2, feature (iv)): a gene tree with polytomies, resolved into any binary
-tree whose new nodes and polytomies are tagged as duplications, has the same per-locus score for
-every tree, whatever the resolution. -/
+/-- **Polytomies** (Section 2, feature (iv)): all binary resolutions of a gene tree, with new nodes
+and polytomies tagged as duplications, give it the same per-locus score. -/
 theorem section2_polytomy {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters)
     {H₁ H₂ : Finset (Finset (Fin G.m))} (hH₁ : IsBinaryHierarchy H₁) (hH₂ : IsBinaryHierarchy H₂)
     (hsub₁ : G.clusters ⊆ H₁) (hsub₂ : G.clusters ⊆ H₂) (T : Finset (Finset S)) :
@@ -258,13 +228,8 @@ theorem section2_polytomy {G : GeneFamilyTree S} (hG : IsHierarchy G.clusters)
 
 omit [Fintype S] in
 /-- **The counters of Algorithm S1 compute `w_pro`** (`supp:counters`; Supplementary Material,
-Algorithm S1: "A global counter `Q` updates `w_pro(A|B|C)` with the current species tree
-tripartition `A|B|C`, where `w_pro` is defined in Lemma 4 of Zhang et al. (2020)"), with line 7
-without its last term `C(v_X, 2) u_Y u_Z`, as in ASTER's code: on a gene family tree whose
-speciation nodes have children with disjoint species sets, for any coloring of the species, the
-global counter is `w_pro` of that coloring; and after a species changes color and the counters of
-the nodes above its leaves are recomputed (`UpdateCounters`, `RecursiveUpdate`), the global counter
-is `w_pro` of the new coloring. -/
+Algorithm S1), line 7 without its last term `C(v_X, 2) u_Y u_Z` as in ASTER's code: the global
+counter is `w_pro` of the coloring, also after a species changes color (`UpdateCounters`). -/
 theorem supplement_counters (col : S → Option (Fin 3)) {T : GTree S} (hT : T.SpeciesDisjoint) :
     (totalQ (qCorrected col) T : ℚ) = wpro col T ∧
       ∀ (col' : S → Option (Fin 3)) (i : S), (∀ s, s ≠ i → col' s = col s) →
@@ -278,12 +243,9 @@ theorem supplement_counters (col : S → Option (Fin 3)) {T : GTree S} (hT : T.S
     exact h2 col' i h
 
 omit [Fintype S] in
-/-- **Algorithm S1 as printed counts some quartet classes twice** (`supp:counters-printed`;
-Supplementary Material, Algorithm S1, line 7): with line 7 as printed, the global counter is `w_pro`
-plus the term `C(v_X, 2) u_Y u_Z` summed over the speciation nodes and the colors; it differs from
-`w_pro` on a gene tree with only speciations and one copy of each species, `((a, b), (c, d))`; and
-over the two tripartitions `{a, b}|{c}|{d}` and `{c, d}|{a}|{b}` of the species tree `ab|cd` it
-sums to `2`, where `w_pro` sums to `1`. -/
+/-- **Algorithm S1 as printed counts some quartet classes twice** (`supp:counters-printed`; line 7):
+the global counter is `w_pro` plus the last term of line 7, and on `((a, b), (c, d))` its sum over
+the tripartitions `{a, b}|{c}|{d}` and `{c, d}|{a}|{b}` is `2`, where that of `w_pro` is `1`. -/
 theorem supplement_countersPrinted :
     (∀ (col : S → Option (Fin 3)) (T : GTree S), T.SpeciesDisjoint →
         (totalQ (qPrinted col) T : ℚ) = wpro col T + totalQ (qExtra col) T) ∧
@@ -307,11 +269,8 @@ theorem supplement_countersPrinted :
     exact h4
 
 /-- **The partition trees define a unique super-tree** (`supp:supertree`; Supplementary Material,
-two-step greedy tree search, step 5: "the partition trees are compatible with each others and
-trivially define a unique super-tree"): for a binary backbone `B` on the species `Y`, any weights
-and an order `σ` of all the species, there is exactly one binary tree on the species of the backbone
-and those kept in the partition trees whose restriction to the species of each partition tree is
-that partition tree. -/
+two-step greedy tree search, step 5): exactly one binary tree on the backbone's and the kept species
+restricts to each partition tree. -/
 theorem supplement_supertree (w : QuartetTree S → ℝ) {𝒞 : Finset (Finset S)}
     {Y : Finset S} {B : Finset (Finset S)} (hB : IsBinaryClusterTree 𝒞 Y B) {σ : List S}
     (hσ : σ.Nodup) (hσall : ∀ x, x ∈ σ) :
@@ -323,9 +282,7 @@ theorem supplement_supertree (w : QuartetTree S → ℝ) {𝒞 : Finset (Finset 
   exact h
 
 /-- **A two-step greedy tree is a binary tree on all the species** (`supp:twostep`; Supplementary
-Material, two-step greedy tree search, steps 1 to 8): for any weights, a backbone of at least two
-species, scans of the interchanges, orders of the backbone's species for its rounds and an order of
-all the species. -/
+Material, two-step greedy tree search, steps 1 to 8). -/
 theorem supplement_twoStep {Y : Finset S} (w : QuartetTree S → ℝ)
     {scan : Finset (Finset S) → List (Finset (Finset S))} (hscan : IsNNIScan scan)
     {scanSub : ∀ Z : Finset S, Finset (Finset Z) → List (Finset (Finset Z))}
@@ -337,13 +294,10 @@ theorem supplement_twoStep {Y : Finset S} (w : QuartetTree S → ℝ)
   exact AstralPro2.supplement_twoStep w ((isNNIScan_iff scan).1 hscan)
     (fun Z => (isNNIScan_iff _).1 (hscanSub Z)) bY hY hnd hall hσ hσall
 
-/-- **ASTRAL-Pro 2, the overall optimization algorithm** (`supp:overall`; Supplementary Material,
-"The overall optimization algorithm"): for tagged gene trees, valid random choices and scans of the
-interchanges, the algorithm settles on `8` to `24` rounds; its output is a binary tree whose
-internal nodes are internal nodes of the greedy trees of those rounds, of largest per-locus quartet
-score among the binary trees with that property, so at least that of the output with fewer rounds
-and of each greedy tree; every repetition of step 2 before the last changed the tree; and if it
-stops before `24` rounds, the last four rounds did not change it. -/
+/-- **ASTRAL-Pro 2, the overall optimization algorithm** (`supp:overall`; Supplementary Material):
+`8` to `24` rounds; a binary output whose internal nodes are those of the greedy trees, of largest
+per-locus score among such trees; each repetition of step 2 but the last changed the tree, and a
+stop before `24` rounds returns the tree of four rounds earlier. -/
 theorem supplement_overall {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
     (h𝒢 : ∀ g, (𝒢 g).IsTagged) (x₀ : S) {scan : Finset (Finset S) → List (Finset (Finset S))}
     (hscan : IsNNIScan scan)
