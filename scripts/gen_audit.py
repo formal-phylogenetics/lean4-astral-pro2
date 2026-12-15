@@ -2,10 +2,10 @@
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
 The modules are those of this repository (`AstralPro2/` and the Solution in `palomar/`) and of the
-libraries it requires (Phylogenetics, PhyloSpeciesTree, AstralPro, Wastral, and through them Astral,
-AstralII, AstralIII, Allman2011 and Complexity), whose proofs the audit must see too: the module
-system hides them from a plain `import`. Each library is where `lake-manifest.json` puts it:
-`.lake/packages/<name>`, or its `dir` for a path dependency.
+libraries it requires (Phylogenetics, PhyloSpeciesTree, PhyloAstral, AstralPro, Wastral, and
+through them Astral, AstralII, AstralIII, Allman2011 and Complexity), whose proofs the audit must see
+too: the module system hides them from a plain `import`. Each library is where `lake-manifest.json`
+puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
 
 Lean cannot import two declarations of one name. Wastral and AstralIII both restate lean4-astral's
 NP-hardness of MQSST as `External.Mirarab2014.mqsst_npHard`, so the audit leaves out the modules of
@@ -25,9 +25,9 @@ TEMPLATE = (ROOT / 'scripts' / 'Audit.lean.in').read_text()
 OWN = 'AstralPro2'
 SOLUTIONS = ['AstralPro2.Solution']
 REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloSpeciesTree': 'PhyloSpeciesTree',
-            'AstralPro': 'AstralPro', 'Wastral': 'Wastral', 'AstralIII': 'AstralIII',
-            'AstralII': 'AstralII', 'Astral': 'Astral', 'Allman2011': 'Allman2011',
-            'Complexity': 'Complexity'}   # Lake package -> module root
+            'PhyloAstral': 'PhyloAstral', 'AstralPro': 'AstralPro', 'Wastral': 'Wastral',
+            'AstralIII': 'AstralIII', 'AstralII': 'AstralII', 'Astral': 'Astral',
+            'Allman2011': 'Allman2011', 'Complexity': 'Complexity'}   # Lake package -> module root
 SKIP = {'Wastral.External.Mirarab2014.NPHard', 'Wastral.Algorithm.Hardness'}
 
 

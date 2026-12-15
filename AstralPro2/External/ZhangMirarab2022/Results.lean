@@ -1,6 +1,7 @@
 module
 
 public import AstralPro2.External.ZhangMirarab2022.Defs
+public import PhyloAstral.Placement
 public import Wastral.Algorithm.AstralPro2Bridge
 
 /-!
@@ -11,7 +12,10 @@ The two results of Zhang, Mirarab 2022 (wASTRAL) that ASTRAL-Pro 2's claims use,
 [lean4-wastral](https://github.com/formal-phylogenetics/lean4-wastral): `theorem3` from
 `Wastral.AstralPro2.theorem3`, and `dynamicProgram` from `Wastral.AstralPro2.dynamicProgram`. That
 repository states them over definitions with the same text as those of `Defs.lean`, in the namespace
-`Wastral.AstralPro2`; the lemmas below show that the two sets of definitions agree.
+`Wastral.AstralPro2`, and with the placements and the restricted weights of the library
+[lean4-phylo-astral](https://github.com/formal-phylogenetics/lean4-phylo-astral)
+(`PhyloAstral.place`, `PhyloAstral.placements`, `PhyloAstral.restrictWeight`); the lemmas below show
+that the two sets of definitions agree.
 -/
 
 @[expose] public noncomputable section
@@ -75,16 +79,16 @@ theorem nodeTrace_eq_wastral (w : QuartetTree X → ℝ) (𝒩 : Finset (Finset 
       rw [dite_eq_right h1, dite_eq_right h2]
 
 omit [Fintype X] in
-theorem restrictWeight_eq_wastral (C : Finset X) (w : QuartetTree X → ℝ) :
-    restrictWeight C w = Wastral.restrictWeight C w := rfl
+theorem restrictWeight_eq_phyloAstral (C : Finset X) (w : QuartetTree X → ℝ) :
+    restrictWeight C w = PhyloAstral.restrictWeight C w := rfl
 
 omit [Fintype X] in
-theorem place_eq_wastral (R : Finset (Finset X)) (U : Finset X) (i : X) :
-    place R U i = Wastral.place R U i := rfl
+theorem place_eq_phyloAstral (R : Finset (Finset X)) (U : Finset X) (i : X) :
+    place R U i = PhyloAstral.place R U i := rfl
 
 omit [Fintype X] in
-theorem placements_eq_wastral (R : Finset (Finset X)) (i : X) :
-    placements R i = Wastral.placements R i := rfl
+theorem placements_eq_phyloAstral (R : Finset (Finset X)) (i : X) :
+    placements R i = PhyloAstral.placements R i := rfl
 
 theorem placementNodes_eq_wastral (R : Finset (Finset X)) (i : X) :
     placementNodes R i = Wastral.AstralPro2.placementNodes R i := rfl

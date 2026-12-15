@@ -53,9 +53,9 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Statement in the formalization | Proof |
 | --- | --- | --- | --- | --- |
-| Proposition 1: equivalent SQs have the same topology, mapped to species | Throughout: it makes the per-locus score a sum over quartet trees, which the placement and the dynamic programs optimize | Zhang et al. 2020, Materials and Methods | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), proved as [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146) | From lean4-astral-pro at c7814b0, [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/182b47e94efb23f5fe5d567ec08704b6e2d64c49/AstralPro/Score/Quartets.lean#L1022) |
-| Theorem 3: the placement step returns a placement of largest score | Section 2, step (i): "add species one-by-one ... at a place maximizing the per-locus quartet score" | Zhang, Mirarab 2022 (wASTRAL), Theorem 3 and Supplementary Algorithm S1 | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), proved as [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.theorem3`](https://github.com/formal-phylogenetics/lean4-wastral/blob/82b30f367cc800fb1da1eca1e2d9b3d14f51247b/Wastral/Algorithm/AstralPro2Bridge.lean#L589) |
-| The final dynamic program computes an optimal tree restricted to the tripartitions of the greedy trees | Section 2, step (iv) | Zhang, Mirarab 2022 (wASTRAL), "Dynamic Programming" and Supplementary Algorithm S2 | [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161), proved as [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.dynamicProgram`](https://github.com/formal-phylogenetics/lean4-wastral/blob/82b30f367cc800fb1da1eca1e2d9b3d14f51247b/Wastral/Algorithm/AstralPro2Bridge.lean#L607) |
+| Proposition 1: equivalent SQs have the same topology, mapped to species | Throughout: it makes the per-locus score a sum over quartet trees, which the placement and the dynamic programs optimize | Zhang et al. 2020, Materials and Methods | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), proved as [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146) | From lean4-astral-pro at c7814b0, [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/8aa702be3ed46a7d1c379dc9f5a47c0a10c77318/AstralPro/Score/Quartets.lean#L1022) |
+| Theorem 3: the placement step returns a placement of largest score | Section 2, step (i): "add species one-by-one ... at a place maximizing the per-locus quartet score" | Zhang, Mirarab 2022 (wASTRAL), Theorem 3 and Supplementary Algorithm S1 | [`External.ZhangMirarab2022.Theorem3`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L132), proved as [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L129) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.theorem3`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/AstralPro2Bridge.lean#L589) |
+| The final dynamic program computes an optimal tree restricted to the tripartitions of the greedy trees | Section 2, step (iv) | Zhang, Mirarab 2022 (wASTRAL), "Dynamic Programming" and Supplementary Algorithm S2 | [`External.ZhangMirarab2022.DynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean#L161), proved as [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L134) | From lean4-wastral at f3f51d3, [`Wastral.AstralPro2.dynamicProgram`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/AstralPro2Bridge.lean#L607) |
 
 The statements are in [`AstralPro2/External/`](../../AstralPro2/External), with the definitions of the two sources in their own
 terms, and each was checked against its source. `Proposition1` states that the cherries of two
@@ -71,7 +71,9 @@ placement of largest score. The source proves its theorem for its own weights, c
 (its Figure 6, Table S1 and Propositions 5 to 7), which `Theorem3` replaces by exact weights.
 `DynamicProgram` is ASTRAL's recursion over the nodes of the greedy trees, all rooted at one taxon,
 and follows ASTRAL-Pro 2's wording of the constraint (Section 6). lean4-wastral states both over
-definitions with the same text as those of [`AstralPro2/External/ZhangMirarab2022/Defs.lean`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean), which
+definitions with the same text as those of [`AstralPro2/External/ZhangMirarab2022/Defs.lean`](../../AstralPro2/External/ZhangMirarab2022/Defs.lean), with
+the placements and the restricted weights of lean4-phylo-astral ([`PhyloAstral.place`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/Placement.lean#L60),
+[`PhyloAstral.placements`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/Placement.lean#L64), [`PhyloAstral.restrictWeight`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/Placement.lean#L188)), which
 [`AstralPro2/External/ZhangMirarab2022/Results.lean`](../../AstralPro2/External/ZhangMirarab2022/Results.lean) shows to agree. The two-step greedy search of the
 Supplementary Material runs the default search on the species of a backbone, as trees over the
 subtype of those species; the two theorems hold for any finite type of species, so the statements on
@@ -85,8 +87,8 @@ None.
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| ASTRAL's dynamic program over bipartitions solves the problem restricted to them | Section 1, "the objective function is computed exactly" | [`Phylogenetics.astralTree_isAstralOptimal`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/AstralDP.lean#L1125) (lean4-phylogenetics) |
-| Each quartet tree displayed by a binary tree is anchored at exactly two of its nodes | the dynamic programs | [`Phylogenetics.two_mul_quartetSupport_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/AstralDP.lean#L487) (lean4-phylogenetics) |
+| ASTRAL's dynamic program over bipartitions solves the problem restricted to them | Section 1, "the objective function is computed exactly" | [`Phylogenetics.astralTree_isAstralOptimal`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L1226) (lean4-phylogenetics) |
+| Each quartet tree displayed by a binary tree is anchored at exactly two of its nodes | the dynamic programs | [`Phylogenetics.two_mul_quartetSupport_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L534) (lean4-phylogenetics) |
 | A nearest-neighbor interchange of a binary tree is a binary tree | step (ii) | [`IsBinaryTree.nniMove`](../../AstralPro2/Search/NNI.lean#L276) |
 | Placing a species on a binary tree gives a binary tree | step (i) | [`AstralPro2.IsBinaryClusterTree.place`](../../AstralPro2/Search/Greedy.lean#L123) |
 
@@ -257,7 +259,7 @@ not only binary ones; the form with ASTRAL's quartet score needs the gene tree t
   three placements around the root give the same unrooted tree.
 - The final dynamic program roots every tree at the pendant edge of a taxon `x₀`, so that its nodes
   other than the root are the internal nodes of the unrooted tree; its constraint is on the
-  unrooted internal nodes ([`Phylogenetics.IsVertexPartition`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Splits.lean#L784)) and does not depend on `x₀`. wASTRAL's
+  unrooted internal nodes ([`Phylogenetics.IsVertexPartition`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splits.lean#L1138)) and does not depend on `x₀`. wASTRAL's
   Algorithm S2, read literally, adds to the search space the tripartitions of every placement of the
   last species of a round, a larger space; the formalization follows ASTRAL-Pro 2's wording.
 - The random choices are parameters: the orders of the rounds, the backbone's species and orders,
@@ -326,24 +328,24 @@ Generated by [`scripts/Audit.lean`](../../scripts/Audit.lean):
 | --- | --- | --- |
 | Section 1, extends the quartet score | `section1_extends` | none |
 | Section 1, the objective is computed exactly | [`section1_exact`](../../AstralPro2/Section1.lean#L63) | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146) |
-| Section 1, linear in the number of genes | `section1_linear` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) |
-| Section 2 (i), placement | `section2_place` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) |
+| Section 1, linear in the number of genes | `section1_linear` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L129) |
+| Section 2 (i), placement | `section2_place` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L129) |
 | Section 2 (ii), interchanges | `section2_nni` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146) |
-| Section 2 (iii), (iv), the final tree | `section2_dp` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
-| Section 2 (i), (iv), greedy trees built in any way | `section2_final` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
-| Feature (ii), the dynamic number of rounds | `section2_dynamic` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
-| Supplementary Material, the rule of the overall algorithm for the rounds | `section2_dynamicTree` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
-| Feature (iii), backbones | `section2_backbone` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) |
+| Section 2 (iii), (iv), the final tree | `section2_dp` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L129), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L134) |
+| Section 2 (i), (iv), greedy trees built in any way | `section2_final` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L134) |
+| Feature (ii), the dynamic number of rounds | `section2_dynamic` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L134) |
+| Supplementary Material, the rule of the overall algorithm for the rounds | `section2_dynamicTree` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L134) |
+| Feature (iii), backbones | `section2_backbone` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L129) |
 | Feature (iv), polytomies | `section2_polytomy` | none |
 | Supplementary Material, Algorithm S1, corrected | `supplement_counters` | none |
 | Supplementary Material, Algorithm S1 as printed | `supplement_countersPrinted` | none |
-| Supplementary Material, the super-tree | `supplement_supertree` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125) |
-| Supplementary Material, the two-step greedy search | `supplement_twoStep` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
-| Supplementary Material, the overall algorithm | `supplement_overall` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L125), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L130) |
+| Supplementary Material, the super-tree | `supplement_supertree` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L129) |
+| Supplementary Material, the two-step greedy search | `supplement_twoStep` | [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L129), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L134) |
+| Supplementary Material, the overall algorithm | `supplement_overall` | [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L146), [`External.ZhangMirarab2022.theorem3`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L129), [`External.ZhangMirarab2022.dynamicProgram`](../../AstralPro2/External/ZhangMirarab2022/Results.lean#L134) |
 
 Every declaration of the library, and of the repositories it requires, depends only on Lean's
 standard axioms. The audit reads their modules too, except two modules of lean4-wastral that
-declare the name [`External.Mirarab2014.mqsst_npHard`](https://github.com/formal-phylogenetics/lean4-wastral/blob/82b30f367cc800fb1da1eca1e2d9b3d14f51247b/Wastral/External/Mirarab2014/NPHard.lean#L24), which lean4-astral-iii declares as well (Lean
+declare the name [`External.Mirarab2014.mqsst_npHard`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/External/Mirarab2014/NPHard.lean#L24), which lean4-astral-iii declares as well (Lean
 cannot import both); lean4-wastral's own audit covers them. The statements on the two-step search use Theorem 3 and
 the correctness of the final dynamic program also at the subtype of a backbone's species
 (Section 2). The route check has no route to compare, since neither the

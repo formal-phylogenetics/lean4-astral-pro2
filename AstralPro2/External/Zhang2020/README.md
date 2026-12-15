@@ -10,7 +10,7 @@ terms, what ASTRAL-Pro 2's claims use:
 | Source | Lean | Status |
 | --- | --- | --- |
 | Definitions 1-5: tagged gene family trees, speciation-driven quartets (SQs), the anchor LCA `ψ_G(Q)`, equivalent SQs, the per-locus quartet score `q(S, G)` | [`External.Zhang2020.GeneFamilyTree`](Defs.lean#L49), `.IsTagged`, `.IsSQ`, `.anchors`, `.anchorLCA`, `.Equivalent`, `.Matches`, `.perLocusScore`, [`perLocusScoreTotal`](../../../palomar/AstralPro2/Challenge.lean#L167) | definitions |
-| Proposition 1: equivalent SQs have the same topology, mapped to species | [`External.Zhang2020.Proposition1`](Defs.lean#L132) (the statement), [`External.Zhang2020.proposition1`](Results.lean#L146) ([`Results.lean`](Results.lean)) | proved from lean4-astral-pro's [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/182b47e94efb23f5fe5d567ec08704b6e2d64c49/AstralPro/Score/Quartets.lean#L1022) |
+| Proposition 1: equivalent SQs have the same topology, mapped to species | [`External.Zhang2020.Proposition1`](Defs.lean#L132) (the statement), [`External.Zhang2020.proposition1`](Results.lean#L146) ([`Results.lean`](Results.lean)) | proved from lean4-astral-pro's [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/8aa702be3ed46a7d1c379dc9f5a47c0a10c77318/AstralPro/Score/Quartets.lean#L1022) |
 | Lemmas 2 and 4: the count `QI_pro(P, M_w)` of the classes anchored at a speciation node, and `w_pro(P)`, the score of a tripartition, which ASTRAL-Pro 2's Algorithm S1 computes | [`External.Zhang2020.qiPro`](Lemma4.lean#L303), `.wpro`, `.GTree`, `.GTree.m3` ([`Lemma4.lean`](Lemma4.lean)) | definitions; Lemma 4's identity between `w_pro` summed over a species tree and the per-locus score is not used |
 
 A gene family tree is given by its clusters on the gene copies `Fin m` (the paper's
@@ -24,6 +24,6 @@ tripartition is given by a coloring of the species.
 Proposition 1 is a result of ASTRAL-Pro, proved in its formalization,
 [lean4-astral-pro](https://github.com/formal-phylogenetics/lean4-astral-pro), which this repository
 requires at commit `c7814b0`. [`External.Zhang2020.proposition1`](Results.lean#L146) proves the statement here from that
-repository's theorem [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/182b47e94efb23f5fe5d567ec08704b6e2d64c49/AstralPro/Score/Quartets.lean#L1022): its gene trees carry the left child of each node,
+repository's theorem [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/8aa702be3ed46a7d1c379dc9f5a47c0a10c77318/AstralPro/Score/Quartets.lean#L1022): its gene trees carry the left child of each node,
 which a gene family tree here gives by choosing a child, and the tags, the speciation-driven quartets,
 the anchors and the equivalence of quartets agree.
