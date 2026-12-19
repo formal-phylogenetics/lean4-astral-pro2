@@ -40,8 +40,8 @@ open Phylogenetics PhyloAstral
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- A tripartition `A | B | D`, as a triple. -/
-abbrev Tripartition (X : Type*) := Finset X × Finset X × Finset X
+/-- A tripartition `A | B | D`, as a triple: lean4-phylo-astral's `PhyloAstral.Tripartition`. -/
+abbrev Tripartition (X : Type*) := PhyloAstral.Tripartition X
 
 /-- The weight of a tripartition. -/
 def tripWeight (w : QuartetTree X → ℝ) (q : Tripartition X) : ℝ :=

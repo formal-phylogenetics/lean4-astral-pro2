@@ -23,8 +23,9 @@ and final dynamic program, and ASTRAL-Pro 2's search. Everything is in the names
 `AstralPro2Challenge`.
 
 The proofs (in `AstralPro2.Solution`) use results of the papers that ASTRAL-Pro 2 builds on, proved
-in their formalizations: Proposition 1 of ASTRAL-Pro (lean4-astral-pro), and Theorem 3 and the
-correctness of the final dynamic program of wASTRAL (lean4-wastral).
+in the collection: Proposition 1 of ASTRAL-Pro in its formalization (lean4-astral-pro), and
+Theorem 3 and the correctness of the final dynamic program of wASTRAL in the library of the methods
+built on ASTRAL (lean4-phylo-astral).
 -/
 
 @[expose] public noncomputable section

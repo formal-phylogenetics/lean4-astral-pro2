@@ -12,9 +12,9 @@ Restates each theorem of `AstralPro2.Challenge` word for word, in the namespace
 `AstralPro2Challenge`, and proves it from the library (formalize-math-paper, Phase 6), through the
 agreement of the Challenge's definitions with those of the library (`AstralPro2.Bridge`). It is the
 entry point of the library. The library's proofs use Proposition 1 of ASTRAL-Pro
-(`External.Zhang2020.proposition1`), and Theorem 3 of wASTRAL and the correctness of its final
-dynamic program (`External.ZhangMirarab2022.theorem3`, `External.ZhangMirarab2022.dynamicProgram`),
-proved from lean4-astral-pro and lean4-wastral.
+(`External.Zhang2020.proposition1`), proved from lean4-astral-pro, and Theorem 3 of wASTRAL and the
+correctness of its final dynamic program (`PhyloAstral.theorem3`, `PhyloAstral.dynamicProgram`),
+proved in the library lean4-phylo-astral.
 
 The claims of the Supplementary Material are proved from `AstralPro2.Supplement`. Their gene trees,
 gene trees with counters and random choices of the rounds are inductive types and a structure of

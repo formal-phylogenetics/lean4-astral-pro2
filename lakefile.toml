@@ -26,13 +26,13 @@ rev = "6be69a39744ff9ba30fc134e18789378dd3ad454"
 [[require]]
 name = "PhyloAstral"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-astral"
-rev = "9f4fce8967142ce568d8c8abc0f677708145a2fe"
+rev = "347864ddfa34dbda467db92071993b7354348f97"
 
 # ASTRAL-Pro (Zhang et al. 2020), whose Proposition 1 and `w_pro` this paper uses.
 [[require]]
 name = "AstralPro"
 git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
-rev = "e02196f37bfd1bc3d27b313bcad09d48e8a3d581"
+rev = "44bf77a23c7f14ea30c738c00df706c668f04983"
 
 [[require]]
 name = "mathlib"
