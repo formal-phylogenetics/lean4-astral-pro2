@@ -53,7 +53,7 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Statement in the formalization | Proof |
 | --- | --- | --- | --- | --- |
-| Proposition 1: equivalent SQs have the same topology, mapped to species | Throughout: it makes the per-locus score a sum over quartet trees, which the placement and the dynamic programs optimize | Zhang et al. 2020, Materials and Methods | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), proved as [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L152) | From lean4-astral-pro, [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/fae98298e86479b1e2843880eb13afdfa23657a0/AstralPro/Score/Quartets.lean#L1012) |
+| Proposition 1: equivalent SQs have the same topology, mapped to species | Throughout: it makes the per-locus score a sum over quartet trees, which the placement and the dynamic programs optimize | Zhang et al. 2020, Materials and Methods | [`External.Zhang2020.Proposition1`](../../AstralPro2/External/Zhang2020/Defs.lean#L132), proved as [`External.Zhang2020.proposition1`](../../AstralPro2/External/Zhang2020/Results.lean#L152) | From lean4-astral-pro, [`AstralPro.GeneTree.prop1`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/5bfc3766e1ec1cc04e588e354d1d6e1348de6c6e/AstralPro/Score/Quartets.lean#L1012) |
 | Theorem 3: the placement step returns a placement of largest score | Section 2, step (i): "add species one-by-one ... at a place maximizing the per-locus quartet score" | Zhang, Mirarab 2022 (wASTRAL), Theorem 3 and Supplementary Algorithm S1 | [`PhyloAstral.Theorem3`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/NodeDP.lean#L149), proved as [`PhyloAstral.theorem3`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/NodeDP.lean#L1349) | In lean4-phylo-astral, acknowledged to Zhang, Mirarab 2022 and to lean4-wastral |
 | The final dynamic program computes an optimal tree restricted to the tripartitions of the greedy trees | Section 2, step (iv) | Zhang, Mirarab 2022 (wASTRAL), "Dynamic Programming" and Supplementary Algorithm S2 | [`PhyloAstral.DynamicProgram`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/NodeDP.lean#L178), proved as [`PhyloAstral.dynamicProgram`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/NodeDP.lean#L1367) | In lean4-phylo-astral, acknowledged to Zhang, Mirarab 2022 and to lean4-wastral |
 
@@ -65,7 +65,7 @@ that the two trees on species are equal, for gene trees that carry the left chil
 gene family tree here gives one by choosing a child of each node, and the tags, the
 speciation-driven quartets, the anchors and the equivalence agree ([`AstralPro2/External/Zhang2020/Results.lean`](../../AstralPro2/External/Zhang2020/Results.lean)).
 `w_pro` of Lemmas 2 and 4 is defined there on ordered gene trees with species at their leaves
-([`External.Zhang2020.GTree`](../../AstralPro2/External/Zhang2020/Lemma4.lean#L53)), and equals lean4-astral-pro's [`AstralPro.wPro`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/fae98298e86479b1e2843880eb13afdfa23657a0/AstralPro/Score/Defs.lean#L239) of the gene tree with
+([`External.Zhang2020.GTree`](../../AstralPro2/External/Zhang2020/Lemma4.lean#L53)), and equals lean4-astral-pro's [`AstralPro.wPro`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/5bfc3766e1ec1cc04e588e354d1d6e1348de6c6e/AstralPro/Score/Defs.lean#L239) of the gene tree with
 the same leaves, clusters, species, left children and tags ([`External.Zhang2020.wpro_eq_wPro`](../../AstralPro2/External/Zhang2020/Results.lean#L666)).
 ASTRAL-Pro's supplementary proof of Proposition 1 is corrected by a corrigendum (Section 10).
 `Theorem3` is the half of the source's Theorem 3 that does not depend on the weights, for any real
@@ -301,7 +301,7 @@ not only binary ones; the form with ASTRAL's quartet score needs the gene tree t
   modelled as the recomputation, from the leaves up, of the counters of the nodes whose subtree
   contains the recolored species (`recolor`), the nodes that those procedures visit. `w_pro` is
   Lemma 4's sum for one gene tree, with `M₃` defined through lowest common ancestors as in Lemma 2
-  (`GTree.m3`), and it is lean4-astral-pro's [`AstralPro.wPro`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/fae98298e86479b1e2843880eb13afdfa23657a0/AstralPro/Score/Defs.lean#L239) ([`External.Zhang2020.wpro_eq_wPro`](../../AstralPro2/External/Zhang2020/Results.lean#L666)).
+  (`GTree.m3`), and it is lean4-astral-pro's [`AstralPro.wPro`](https://github.com/formal-phylogenetics/lean4-astral-pro/blob/5bfc3766e1ec1cc04e588e354d1d6e1348de6c6e/AstralPro/Score/Defs.lean#L239) ([`External.Zhang2020.wpro_eq_wPro`](../../AstralPro2/External/Zhang2020/Results.lean#L666)).
   Lemma 4's statement that `w_pro` summed over the tripartitions of a species tree is
   its per-locus score is ASTRAL-Pro's, and is not used: no statement links the counters on [`GTree`](../../palomar/AstralPro2/Challenge.lean#L205)
   to the weights `plWeight` of the other claims.

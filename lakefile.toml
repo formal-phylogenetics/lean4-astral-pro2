@@ -21,23 +21,18 @@ name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
 rev = "6be69a39744ff9ba30fc134e18789378dd3ad454"
 
-# The library lean4-phylo-astral, which this paper uses: ASTRAL and the methods built on it.
+# The library lean4-phylo-astral, which this paper uses: ASTRAL and the methods built on it, among
+# them wASTRAL's Theorem 3 and final dynamic program.
 [[require]]
 name = "PhyloAstral"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-astral"
 rev = "9f4fce8967142ce568d8c8abc0f677708145a2fe"
 
-# The papers whose results this one uses (builds_on): ASTRAL-Pro's Proposition 1 and `w_pro`, and
-# wASTRAL, whose Theorem 3 and final dynamic program the library lean4-phylo-astral holds.
+# ASTRAL-Pro (Zhang et al. 2020), whose Proposition 1 and `w_pro` this paper uses.
 [[require]]
 name = "AstralPro"
 git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
-rev = "fae98298e86479b1e2843880eb13afdfa23657a0"
-
-[[require]]
-name = "Wastral"
-git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "bf764bfe380c513e14a6f19ede50a3a1b4129a08"
+rev = "5bfc3766e1ec1cc04e588e354d1d6e1348de6c6e"
 
 [[require]]
 name = "mathlib"

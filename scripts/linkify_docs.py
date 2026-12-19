@@ -89,7 +89,6 @@ LIBRARIES = {
     'PhyloSpeciesTree': 'https://github.com/formal-phylogenetics/lean4-phylo-species-tree/blob/',
     'PhyloAstral': 'https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/',
     'AstralPro': 'https://github.com/formal-phylogenetics/lean4-astral-pro/blob/',
-    'Wastral': 'https://github.com/formal-phylogenetics/lean4-wastral/blob/',
 }
 # ---------------------------------------------------------------------------------------------
 

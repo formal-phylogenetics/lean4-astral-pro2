@@ -104,15 +104,15 @@ and typos:
 ```sh
 lake exe cache get
 lake build
-lake build Phylogenetics PhyloSpeciesTree PhyloAstral AstralPro Wastral AstralII AstralIII Astral Kane2017 Allman2011 Complexity
+lake build Phylogenetics PhyloSpeciesTree PhyloAstral AstralPro AstralII AstralIII Astral Kane2017 Allman2011 Complexity
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/AstralPro2/comparator.json
 ```
 
 The toolchain is Lean `v4.37.0-rc1` with Mathlib `v4.37.0-rc1`; the repository requires
-lean4-phylogenetics, lean4-phylo-species-tree, lean4-phylo-astral, lean4-astral-pro and
-lean4-wastral (and through them lean4-astral, lean4-astral-ii, lean4-astral-iii, lean4-kane2017 and
-lean4-allman2011) at the commits that [`lake-manifest.json`](lake-manifest.json) pins. The audit
+lean4-phylogenetics, lean4-phylo-species-tree, lean4-phylo-astral and lean4-astral-pro (and through
+them lean4-astral, lean4-astral-ii, lean4-astral-iii, lean4-kane2017 and lean4-allman2011) at the
+commits that [`lake-manifest.json`](lake-manifest.json) pins. The audit
 reads their modules too.
 
 ## Credits

@@ -2,9 +2,9 @@
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
 The modules are those of this repository (`AstralPro2/` and the Solution in `palomar/`) and of the
-libraries it requires (Phylogenetics, PhyloSpeciesTree, PhyloAstral, AstralPro, Wastral, and
-through them Astral, AstralII, AstralIII, Kane2017, Allman2011 and Complexity), whose proofs the audit
-must see too: the module system hides them from a plain `import`. Each library is where `lake-manifest.json`
+libraries it requires (Phylogenetics, PhyloSpeciesTree, PhyloAstral, AstralPro, and through them
+Astral, AstralII, AstralIII, Kane2017, Allman2011 and Complexity), whose proofs the audit must see
+too: the module system hides them from a plain `import`. Each library is where `lake-manifest.json`
 puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
 
 Adapted from scripts/gen_audit.py of lean4-astral (commit c111153, Apache-2.0).
@@ -20,8 +20,7 @@ TEMPLATE = (ROOT / 'scripts' / 'Audit.lean.in').read_text()
 OWN = 'AstralPro2'
 SOLUTIONS = ['AstralPro2.Solution']
 REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloSpeciesTree': 'PhyloSpeciesTree',
-            'PhyloAstral': 'PhyloAstral', 'AstralPro': 'AstralPro', 'Wastral': 'Wastral',
-            'AstralIII': 'AstralIII', 'AstralII': 'AstralII', 'Astral': 'Astral',
+            'PhyloAstral': 'PhyloAstral', 'AstralPro': 'AstralPro', 'AstralIII': 'AstralIII', 'AstralII': 'AstralII', 'Astral': 'Astral',
             'Kane2017': 'Kane2017', 'Allman2011': 'Allman2011',
             'Complexity': 'Complexity'}   # Lake package -> module root
 
