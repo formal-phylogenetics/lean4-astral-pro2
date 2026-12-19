@@ -27,17 +27,17 @@ name = "PhyloAstral"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-astral"
 rev = "9f4fce8967142ce568d8c8abc0f677708145a2fe"
 
-# The papers whose results this one uses (builds_on): ASTRAL-Pro's Proposition 1 and wASTRAL's
-# Theorem 3 and final dynamic program.
+# The papers whose results this one uses (builds_on): ASTRAL-Pro's Proposition 1 and `w_pro`, and
+# wASTRAL, whose Theorem 3 and final dynamic program the library lean4-phylo-astral holds.
 [[require]]
 name = "AstralPro"
 git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
-rev = "8aa702be3ed46a7d1c379dc9f5a47c0a10c77318"
+rev = "12cbf2f1ac41e90ddb3d22775022aca09451e869"
 
 [[require]]
 name = "Wastral"
 git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "7957ad726a065859244d70a59be3adb9ad24601c"
+rev = "bf764bfe380c513e14a6f19ede50a3a1b4129a08"
 
 [[require]]
 name = "mathlib"

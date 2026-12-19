@@ -1,7 +1,7 @@
 module
 
 public import AstralPro2.External.Zhang2020.Results
-public import AstralPro2.External.ZhangMirarab2022.Defs
+public import PhyloAstral.Placement
 
 /-!
 # The per-locus quartet score as a weighted quartet score
@@ -22,7 +22,7 @@ of weights over the nodes of a tree, optimize the per-locus score.
 
 * `perLocusScoreOn`, `perLocusScoreTotalOn`: the score of a tree on the species `C`.
 * `HasTopology`, `classWeight`, `plWeight`: the quartet weights, restricted to the species `C`
-  by `External.ZhangMirarab2022.restrictWeight`.
+  by `PhyloAstral.restrictWeight`.
 * `perLocusScoreOn_eq`, `perLocusScoreTotalOn_eq`: the bridge, from Proposition 1
   (`External.Zhang2020.proposition1`).
 -/
@@ -35,7 +35,7 @@ open scoped Classical
 namespace AstralPro2
 
 open Phylogenetics External.Zhang2020
-open External.ZhangMirarab2022 (restrictWeight)
+open PhyloAstral (restrictWeight)
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
@@ -219,9 +219,7 @@ theorem perLocusScoreTotalOn_eq {k : ℕ} {𝒢 : Fin k → GeneFamilyTree S}
   refine sum_congr rfl fun s _ => ?_
   split_ifs <;> simp
 
-/-- On all the species the restriction changes nothing. -/
-theorem restrictWeight_univ (w : QuartetTree S → ℝ) : restrictWeight univ w = w := by
-  funext s
-  simp [restrictWeight]
+@[deprecated (since := "2026-12-14")] protected alias restrictWeight_univ :=
+  PhyloAstral.restrictWeight_univ
 
 end AstralPro2

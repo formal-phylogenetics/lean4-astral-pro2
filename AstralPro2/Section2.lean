@@ -29,10 +29,10 @@ trees `𝒢`, run with the per-locus weights `plWeight 𝒢`.
 * `section2_polytomy` (`feat:polytomy`), feature (iv): polytomies resolved at random and tagged as
   duplications are ignored.
 
-The proofs use Proposition 1 of Zhang et al. 2020 (`External.Zhang2020.proposition1`), Theorem 3 of
-Zhang, Mirarab 2022 (wASTRAL, `External.ZhangMirarab2022.theorem3`) and the correctness of wASTRAL's
-final dynamic program (`External.ZhangMirarab2022.dynamicProgram`), proved from the formalizations
-of these papers.
+The proofs use Proposition 1 of Zhang et al. 2020 (`External.Zhang2020.proposition1`), proved from
+the formalization of that paper, and Theorem 3 of Zhang, Mirarab 2022 (wASTRAL,
+`PhyloAstral.theorem3`) and the correctness of wASTRAL's final dynamic program
+(`PhyloAstral.dynamicProgram`), proved in the library lean4-phylo-astral.
 -/
 
 @[expose] public noncomputable section
@@ -42,7 +42,7 @@ open scoped Classical
 
 namespace AstralPro2
 
-open Phylogenetics External.Zhang2020 External.ZhangMirarab2022
+open Phylogenetics External.Zhang2020 PhyloAstral
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 

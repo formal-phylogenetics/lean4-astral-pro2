@@ -36,7 +36,7 @@ open scoped Classical
 
 namespace AstralPro2
 
-open Phylogenetics External.ZhangMirarab2022
+open Phylogenetics PhyloAstral
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
@@ -103,19 +103,8 @@ theorem isSplitBy_of_subset {A B D A' B' D' : Finset X} {s : QuartetTree X} (h :
   obtain ⟨a, ha, b, hb, hm, hsub⟩ := h
   exact ⟨a, hA ha, b, hB hb, hm, hsub.trans hD⟩
 
-omit [Fintype X] in
-/-- A quartet tree split by `A | B | D` has its taxa in `A ∪ B ∪ D`. -/
-theorem taxa_subset_of_isSplitBy {A B D : Finset X} {s : QuartetTree X} (h : IsSplitBy A B D s) :
-    s.taxa ⊆ A ∪ B ∪ D := by
-  obtain ⟨a, ha, b, hb, -, hsub⟩ := h
-  intro x hx
-  by_cases hab : x ∈ ({a, b} : Finset X)
-  · rcases mem_insert.1 hab with rfl | hb'
-    · exact mem_union_left _ (mem_union_left _ ha)
-    · rw [mem_singleton] at hb'
-      subst hb'
-      exact mem_union_left _ (mem_union_right _ hb)
-  · exact mem_union_right _ (hsub (mem_sdiff.2 ⟨hx, hab⟩))
+@[deprecated (since := "2026-12-14")] alias taxa_subset_of_isSplitBy :=
+  Phylogenetics.IsSplitBy.taxa_subset
 
 omit [Fintype X] in
 /-- A quartet tree with its taxa in `C` split by `A | B | D` is split by the traces of the parts
@@ -149,11 +138,11 @@ theorem isAnchoredAt_and_taxa_subset_iff {A B C D : Finset X} (hA : A ⊆ C) (hB
     have hDC : D ∩ C ⊆ C := inter_subset_right
     rcases h with h | h | h
     · exact ⟨Or.inl (isSplitBy_of_subset h subset_rfl subset_rfl inter_subset_left),
-        (taxa_subset_of_isSplitBy h).trans (union_subset (union_subset hA hB) hDC)⟩
+        h.taxa_subset.trans (union_subset (union_subset hA hB) hDC)⟩
     · exact ⟨Or.inr (Or.inl (isSplitBy_of_subset h subset_rfl inter_subset_left subset_rfl)),
-        (taxa_subset_of_isSplitBy h).trans (union_subset (union_subset hB hDC) hA)⟩
+        h.taxa_subset.trans (union_subset (union_subset hB hDC) hA)⟩
     · exact ⟨Or.inr (Or.inr (isSplitBy_of_subset h inter_subset_left subset_rfl subset_rfl)),
-        (taxa_subset_of_isSplitBy h).trans (union_subset (union_subset hDC hA) hB)⟩
+        h.taxa_subset.trans (union_subset (union_subset hDC hA) hB)⟩
 
 /-- For parts `A`, `B` inside `C`, the weight of `A | B | D` for the weights restricted to `C` is
 the weight of `A | B | D ∩ C`. -/
@@ -257,7 +246,7 @@ theorem placeBest_congr {w w' : QuartetTree X → ℝ} {𝒞 : Finset (Finset X)
   unfold placeBest
   refine nodeTrace_congr_of (fun p hp => ?_) _
   obtain ⟨P, hP, hp'⟩ := mem_biUnion.1 hp
-  have hPb := IsBinaryClusterTree.of_mem_placements hR hi hP
+  have hPb := hR.of_mem_placements hi hP
   obtain ⟨hU, hA⟩ := mem_rootedNodes_iff.1 hp'
   have hUC : p.1 ⊆ insert i C := hPb.subset _ hU
   have hAU : p.2 ⊆ p.1 := (mem_childClusters.1 hA).2.1.subset
@@ -279,7 +268,7 @@ theorem greedyFrom_congr {w w' : QuartetTree X → ℝ} :
     have hpl : placeBest w' R C i = placeBest w R C i := placeBest_congr hR hi fun p hp =>
       h _ (mem_union_left _ (mem_image_of_mem _ hp))
     obtain ⟨hmem, -⟩ := theorem3 w 𝒞 C R i hR hi
-    have hR' := IsBinaryClusterTree.of_mem_placements hR hi hmem
+    have hR' := hR.of_mem_placements hi hmem
     obtain ⟨hirest, hnd'⟩ := List.nodup_cons.1 hnd
     have hdisj' : ∀ j ∈ rest, j ∉ insert i C := fun j hj hjC => by
       rcases mem_insert.1 hjC with rfl | hjC
@@ -300,7 +289,7 @@ theorem quartetSupport_congr_of {w w' : QuartetTree X → ℝ} {T : Finset (Fins
     quartetSupport w' T = quartetSupport w T := by
   by_cases hX : 2 ≤ Fintype.card X
   · obtain ⟨hGH, hbin⟩ := isBinaryHierarchy_iff_card_childClusters.1
-      (isBinaryHierarchy_rootedAt hT hX x₀)
+      (hT.isBinaryHierarchy_rootedAt hX x₀)
     have hun : unroot (rootedAt T x₀) = T := by
       obtain ⟨H, hH, rfl, -⟩ := hT
       exact unroot_rootedAt (isSplitFamily_unroot hH hX) x₀
@@ -494,7 +483,7 @@ theorem card_le_of_isBinaryTree {T : Finset (Finset X)} (hT : IsBinaryTree T) :
 theorem card_rootedNodes_rootedAt_le {T : Finset (Finset X)} (hT : IsBinaryTree T)
     (hX : 2 ≤ Fintype.card X) (x₀ : X) :
     (rootedNodes (rootedAt T x₀)).card ≤ 5 * Fintype.card X := by
-  have hG := (isBinaryHierarchy_rootedAt hT hX x₀).1
+  have hG := (hT.isBinaryHierarchy_rootedAt hX x₀).1
   have h1 := card_rootedNodes_le hG.2.2.1 hG.2.2.2
   have h2 : (rootedAt T x₀).card ≤ T.card + 2 := by
     unfold rootedAt
@@ -562,7 +551,7 @@ theorem card_greedyQueries_le (w : QuartetTree X → ℝ) :
   | i :: rest, 𝒞, C, R, hR, hnd, hdisj => by
     have hi : i ∉ C := hdisj i List.mem_cons_self
     obtain ⟨hmem, -⟩ := theorem3 w 𝒞 C R i hR hi
-    have hR' := IsBinaryClusterTree.of_mem_placements hR hi hmem
+    have hR' := hR.of_mem_placements hi hmem
     obtain ⟨hirest, hnd'⟩ := List.nodup_cons.1 hnd
     have hdisj' : ∀ j ∈ rest, j ∉ insert i C := fun j hj hjC => by
       rcases mem_insert.1 hjC with rfl | hjC
@@ -570,7 +559,7 @@ theorem card_greedyQueries_le (w : QuartetTree X → ℝ) :
       · exact hdisj j (List.mem_cons_of_mem _ hj) hjC
     have ih := card_greedyQueries_le w rest hR' hnd' hdisj'
     have hP : ∀ P ∈ placements R i, (rootedNodes P).card ≤ 2 * Fintype.card X := fun P hP => by
-      have hPb := IsBinaryClusterTree.of_mem_placements hR hi hP
+      have hPb := hR.of_mem_placements hi hP
       have h1 := card_add_one_le_of_isBinaryClusterTree hPb
       have h2 := card_le_univ (insert i C)
       have h3 := card_rootedNodes_le hPb.nonempty hPb.laminar

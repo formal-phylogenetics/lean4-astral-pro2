@@ -26,7 +26,7 @@ species (Zhang, Mirarab 2022, Section 2, step (i)). The Supplementary Material d
 
 A tree on some of the species is a rooted binary tree on them, given by its clusters, and a branch
 of it is the edge above one of its nodes (the root included), as for the placements
-(`External.ZhangMirarab2022.place`). The three placements around the root of a rooted tree give the
+(`PhyloAstral.place`). The three placements around the root of a rooted tree give the
 same unrooted tree, so the taxa placed on that edge of the unrooted backbone may fall into up to
 three partitions, and a taxon placed in its partition tree on that edge, but around the root at
 another of the three places, counts as wrongly placed. A taxon is placed on the wrong branch when
@@ -57,7 +57,7 @@ open scoped Classical
 
 namespace AstralPro2
 
-open Phylogenetics External.ZhangMirarab2022
+open Phylogenetics PhyloAstral
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
@@ -248,7 +248,7 @@ theorem isBinaryClusterTree_interchangesOn
   have hT := (nniPath_spec (hscanSub Z) (quartetSupport (subWeight Z w)) m
     (IsBinaryClusterTree.isBinaryTree_unroot_restrictClusters hS)).2.2.2.2.1
   refine isBinaryClusterTree_ofSub_of_isBinaryHierarchy
-    (isBinaryHierarchy_rootedAt hT ?_ _)
+    (hT.isBinaryHierarchy_rootedAt ?_ _)
   rw [Fintype.card_coe]
   exact hZ
 
@@ -287,7 +287,7 @@ theorem isBinaryClusterTree_backbone
   rw [backbone, dite_eq_left hne]
   have hT := (astralPro2_spec (hscanSub Y) (subWeight Y w) ⟨hne.choose, hne.choose_spec⟩
     bY (by omega) hnd hall).1
-  refine isBinaryClusterTree_ofSub_of_isBinaryHierarchy (isBinaryHierarchy_rootedAt hT ?_ _)
+  refine isBinaryClusterTree_ofSub_of_isBinaryHierarchy (hT.isBinaryHierarchy_rootedAt ?_ _)
   rw [Fintype.card_coe]
   exact hY
 

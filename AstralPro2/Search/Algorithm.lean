@@ -36,9 +36,8 @@ times", are read as at most five runs of that step, so that the heuristic uses `
 read as five repetitions after a first run, they would allow `28`.
 
 The final step is wASTRAL's dynamic program over the nodes of the greedy trees
-(`External.ZhangMirarab2022.finalTree`). The proofs use Theorem 3 of wASTRAL and the correctness of
-that dynamic program, `External.ZhangMirarab2022.theorem3` and
-`External.ZhangMirarab2022.dynamicProgram`.
+(`PhyloAstral.finalTree`). The proofs use Theorem 3 of wASTRAL and the correctness of that dynamic
+program, `PhyloAstral.theorem3` and `PhyloAstral.dynamicProgram`.
 
 * `greedyRound`: steps (i) and (ii), one greedy tree.
 * `astralPro2`: the algorithm with `r` rounds: the final step over the `r` greedy trees.
@@ -59,7 +58,7 @@ open scoped Classical
 
 namespace AstralPro2
 
-open Phylogenetics External.ZhangMirarab2022
+open Phylogenetics PhyloAstral
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 

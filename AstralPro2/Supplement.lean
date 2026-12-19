@@ -31,11 +31,11 @@ al. 2020. Lemma 4 also says that `w_pro` summed over the tripartitions of a spec
 per-locus quartet score; that result of ASTRAL-Pro is not used here, so no statement links the
 counters to the weights `plWeight` with which the other claims are stated.
 
-The proofs use Proposition 1 of Zhang et al. 2020 (`External.Zhang2020.proposition1`), Theorem 3 of
-Zhang, Mirarab 2022 (wASTRAL, `External.ZhangMirarab2022.theorem3`) and the correctness of wASTRAL's
-final dynamic program (`External.ZhangMirarab2022.dynamicProgram`), proved from the formalizations
-of these papers; the latter two also for the trees on the species of a backbone, as trees over the
-subtype.
+The proofs use Proposition 1 of Zhang et al. 2020 (`External.Zhang2020.proposition1`), proved from
+the formalization of that paper, and Theorem 3 of Zhang, Mirarab 2022 (wASTRAL,
+`PhyloAstral.theorem3`) and the correctness of wASTRAL's final dynamic program
+(`PhyloAstral.dynamicProgram`), proved in the library lean4-phylo-astral, the latter two also for
+the trees on the species of a backbone, as trees over the subtype.
 -/
 
 @[expose] public noncomputable section
@@ -45,7 +45,7 @@ open scoped Classical
 
 namespace AstralPro2
 
-open Phylogenetics External.Zhang2020 External.ZhangMirarab2022
+open Phylogenetics External.Zhang2020 PhyloAstral
 
 section Counters
 

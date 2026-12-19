@@ -23,9 +23,9 @@ about the running time of ASTRAL-Pro 2.
   output depends on the weights only through them, and each is a sum over the gene trees.
 
 The proofs of the statements on the per-locus score use Proposition 1 of Zhang et al. 2020
-(`External.Zhang2020.proposition1`), and those on the search Theorem 3 of Zhang, Mirarab 2022
-(wASTRAL, `External.ZhangMirarab2022.theorem3`), both proved from the formalizations of these
-papers.
+(`External.Zhang2020.proposition1`), proved from the formalization of that paper, and those on the
+search Theorem 3 of Zhang, Mirarab 2022 (wASTRAL, `PhyloAstral.theorem3`), proved in the library
+lean4-phylo-astral.
 -/
 
 @[expose] public noncomputable section
@@ -35,7 +35,7 @@ open scoped Classical
 
 namespace AstralPro2
 
-open Phylogenetics External.Zhang2020 External.ZhangMirarab2022
+open Phylogenetics External.Zhang2020 PhyloAstral
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 

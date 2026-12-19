@@ -18,7 +18,7 @@ open scoped Classical
 
 namespace AstralPro2
 
-open Phylogenetics External.Zhang2020 External.ZhangMirarab2022
+open Phylogenetics External.Zhang2020 PhyloAstral
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 

@@ -44,7 +44,7 @@ open scoped Classical
 
 namespace AstralPro2
 
-open Phylogenetics External.ZhangMirarab2022
+open Phylogenetics PhyloAstral
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
@@ -296,12 +296,12 @@ private theorem exists_eq_place_node {𝒞 : Finset (Finset X)} {A B : Finset X}
     rw [IsBinaryClusterTree.eq_singleton hRA, erase_singleton, empty_union,
       restrictTo_eq_empty fun V _ => disjoint_empty_right V, empty_union,
       insert_eq_of_mem hRB.self_mem]
-    exact ⟨B, hRB.self_mem, (place_root hRB x).symm⟩
+    exact ⟨B, hRB.self_mem, (PhyloAstral.place_root hRB x).symm⟩
   · obtain ⟨W, hW, hRAe⟩ := ih hA
     have hne : (A.erase x).Nonempty := (erase_nonempty hx).2 ((nontrivial_iff_ne_singleton hx).2 hA)
     have hRA' := IsBinaryClusterTree.restrictTo hRA (erase_subset x A) hne
     refine ⟨W, mem_insert_of_mem (mem_union_left _ hW), ?_⟩
-    rw [place_node_left hRA' (isBinaryClusterTree_univ hRB)
+    rw [PhyloAstral.place_node_left hRA' (hRB.mono (subset_univ _))
       (disjoint_of_subset_left (erase_subset x A) hAB) hW x, insert_erase hx, ← hRAe]
 
 /-- **Removing a taxon from a binary tree**: a binary tree on at least two taxa is the placement of
@@ -310,7 +310,7 @@ theorem IsBinaryClusterTree.exists_eq_place {𝒞 : Finset (Finset X)} {C : Fins
     {R : Finset (Finset X)} (h : IsBinaryClusterTree 𝒞 C R) {x : X} (hx : x ∈ C)
     (hC : C ≠ {x}) :
     ∃ W ∈ AstralPro2.restrictTo (C.erase x) R,
-      R = External.ZhangMirarab2022.place (AstralPro2.restrictTo (C.erase x) R) W x := by
+      R = PhyloAstral.place (AstralPro2.restrictTo (C.erase x) R) W x := by
   induction h with
   | leaf y =>
     rw [mem_singleton] at hx
@@ -362,7 +362,7 @@ theorem exists_graft {C Y K : Finset X} {S₀ T : Finset (Finset X)}
     obtain ⟨⟨W, hW, hWe⟩, hWne⟩ := mem_restrictTo.1 hW₀
     have hxS₁ : ∀ V ∈ S₁, x ∉ V := fun V hV hxV => hxCK (hS₁.subset V hV hxV)
     refine ⟨place S₁ W x, ?_, ?_, ?_⟩
-    · exact IsBinaryClusterTree.place hS₁ hxCK hW
+    · exact hS₁.place hxCK hW
     · rw [restrictTo_place_of_notMem hW hxC, hS₁C]
     · rw [restrictTo_insert_place hS₁.laminar hW (hWe ▸ hWne) hxS₁, hS₁T, hWe, ← hTe]
 
@@ -380,7 +380,7 @@ private theorem exists_supertree_of_subset {𝒞 : Finset (Finset X)} {Y : Finse
   | empty =>
     refine ⟨B, ?_, restrictTo_eq_self hB, fun U hU => absurd hU (notMem_empty U)⟩
     rw [biUnion_empty, union_empty]
-    exact isBinaryClusterTree_univ hB
+    exact hB.mono (subset_univ 𝒞)
   | insert U P hUP ih =>
     have hUB : U ∈ B := hP (mem_insert_self U P)
     obtain ⟨S₀, hS₀, hS₀Y, hS₀T⟩ := ih ((subset_insert U P).trans hP)

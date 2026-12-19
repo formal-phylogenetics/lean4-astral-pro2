@@ -27,9 +27,9 @@ project:
     greedy search define a unique super-tree, and its trees are binary on all the species; and the
     overall algorithm, with default or two-step greedy trees by the number of species, returns a
     tree of largest per-locus score among those whose internal nodes are those of its greedy
-    trees. The results of the methods it builds on that the claims use, Proposition 1 of
-    ASTRAL-Pro, and Theorem 3 and the final dynamic program of wASTRAL, are proved from their
-    formalizations, lean4-astral-pro and lean4-wastral, which the project requires.
+    trees. The results of the methods it builds on that the claims use are proved: Proposition 1
+    of ASTRAL-Pro from its formalization, lean4-astral-pro, and Theorem 3 and the final dynamic
+    program of wASTRAL in the library lean4-phylo-astral, both of which the project requires.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -59,7 +59,7 @@ sources:
     type: "article"
     location: "Mol. Biol. Evol. 37(11) (2020) 3292-3307, https://doi.org/10.1093/molbev/msaa139"
     relationship: "background"
-    note: "Definitions 1 to 5 (tagged gene trees, speciation-driven quartets, the anchor LCA, the per-locus quartet score), restated in AstralPro2/External/Zhang2020, with Lemmas 2 and 4 (w_pro) and Proposition 1, proved from its formalization, lean4-astral-pro."
+    note: "Definitions 1 to 5 (tagged gene trees, speciation-driven quartets, the anchor LCA, the per-locus quartet score), restated in AstralPro2/External/Zhang2020, with Lemmas 2 and 4 (w_pro), shown equal to lean4-astral-pro's, and Proposition 1, proved from its formalization, lean4-astral-pro."
   - title: "Weighting by gene tree uncertainty improves accuracy of quartet-based species trees"
     authors:
       - "Chao Zhang"
@@ -67,7 +67,7 @@ sources:
     type: "article"
     location: "Mol. Biol. Evol. 39(12) (2022) msac215, https://doi.org/10.1093/molbev/msac215"
     relationship: "background"
-    note: "The placement-based search that ASTRAL-Pro 2 adopts (Supplementary Algorithms S1 and S2), restated in AstralPro2/External/ZhangMirarab2022, with Theorem 3 and the correctness of the final dynamic program, proved from its formalization, lean4-wastral."
+    note: "The placement-based search that ASTRAL-Pro 2 adopts (Supplementary Algorithms S1 and S2), with Theorem 3 and the correctness of the final dynamic program, from the library lean4-phylo-astral (PhyloAstral.theorem3, PhyloAstral.dynamicProgram), where they are proved for the methods built on ASTRAL."
 
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
@@ -78,20 +78,20 @@ related_formalizations:
     note: "The hub of species tree estimation, required by the collection's conventions."
   - id: "https://github.com/formal-phylogenetics/lean4-phylo-astral"
     relationship: "builds-on"
-    note: "The library of ASTRAL and the methods built on it: the placements of a species on a rooted tree and the weights restricted to a set of species (PhyloAstral.place, PhyloAstral.placements, PhyloAstral.restrictWeight), which lean4-wastral's Theorem 3 uses and with which the definitions of AstralPro2/External/ZhangMirarab2022 agree."
+    note: "The library of ASTRAL and the methods built on it: wASTRAL's search, with the dynamic program over rooted nodes (PhyloAstral.nodeValue, PhyloAstral.nodeTrace), the placements of a species on a rooted tree (PhyloAstral.place, PhyloAstral.placements, PhyloAstral.placeBest), the weights restricted to a set of species (PhyloAstral.restrictWeight) and the final step (PhyloAstral.finalTree), and its Theorem 3 and the correctness of its final dynamic program (PhyloAstral.theorem3, PhyloAstral.dynamicProgram)."
   - id: "https://github.com/formal-phylogenetics/lean4-astral-pro"
     relationship: "builds-on"
-    note: "ASTRAL-Pro's Proposition 1 (AstralPro.GeneTree.prop1), at commit c7814b0, from which External.Zhang2020.proposition1 is proved."
+    note: "ASTRAL-Pro's Proposition 1 (AstralPro.GeneTree.prop1), from which External.Zhang2020.proposition1 is proved, and its w_pro (AstralPro.qiPro, AstralPro.wPro), equal to that of Lemmas 2 and 4 restated here (External.Zhang2020.qiPro_eq_astralPro, External.Zhang2020.wpro_eq_wPro)."
   - id: "https://github.com/formal-phylogenetics/lean4-wastral"
     relationship: "builds-on"
-    note: "wASTRAL's Theorem 3 and final dynamic program (Wastral.AstralPro2.theorem3, Wastral.AstralPro2.dynamicProgram), at commit f3f51d3, from which External.ZhangMirarab2022.theorem3 and dynamicProgram are proved."
+    note: "The formalization of wASTRAL, whose search ASTRAL-Pro 2 adopts; its Theorem 3 and final dynamic program, which the claims use, are those of lean4-phylo-astral (PhyloAstral.theorem3, PhyloAstral.dynamicProgram)."
 
 status:
   scope: >-
     Every mathematical claim of the paper's Sections 1 and 2 and of its Supplementary Material is
-    formalized and proved, with nothing assumed: Proposition 1 of ASTRAL-Pro and Theorem 3 and the
-    final dynamic program of wASTRAL are proved from their formalizations, which the project
-    requires.
+    formalized and proved, with nothing assumed: Proposition 1 of ASTRAL-Pro is proved from its
+    formalization, and Theorem 3 and the final dynamic program of wASTRAL in the library
+    lean4-phylo-astral, which the project requires.
     Algorithm S1 of the Supplementary Material is false as printed, and its corrected form, which
     the authors' code implements, is proved. Neither the paper nor its
     Supplementary Material gives proofs, so the proofs are the formalization's own. Running time

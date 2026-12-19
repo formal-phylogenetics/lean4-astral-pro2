@@ -13,16 +13,16 @@ output.
 
 Every mathematical claim of the paper and of its Supplementary Material is formalized and proved;
 one algorithm of the Supplementary Material, as printed, computes another quantity than it claims,
-and its corrected form, which the authors' code implements, is proved (E5). Nothing is assumed:
-the results of ASTRAL-Pro and wASTRAL, the methods that ASTRAL-Pro 2 builds on, that the claims use,
-Proposition 1 of ASTRAL-Pro (Zhang et al. 2020: equivalent speciation-driven quartets have one
-topology) and Theorem 3 of wASTRAL (Zhang, Mirarab 2022: the placement step is optimal) with the
-correctness of its final dynamic program, are proved from their formalizations,
-[lean4-astral-pro](https://github.com/formal-phylogenetics/lean4-astral-pro) and
-[lean4-wastral](https://github.com/formal-phylogenetics/lean4-wastral), which this repository
-requires. Neither the paper
-nor its Supplementary Material gives proofs; the proofs here are the formalization's own. The paper
-belongs to the hub
+and its corrected form, which the authors' code implements, is proved (E5). The results of
+ASTRAL-Pro and wASTRAL, the methods that ASTRAL-Pro 2 builds on, that the claims use are proved as
+well: Proposition 1 of ASTRAL-Pro (Zhang et al. 2020: equivalent speciation-driven quartets have
+one topology) from its formalization,
+[lean4-astral-pro](https://github.com/formal-phylogenetics/lean4-astral-pro), and Theorem 3 of
+wASTRAL (Zhang, Mirarab 2022: the placement step is optimal), with the correctness of its final
+dynamic program, in the library of ASTRAL and the methods built on it,
+[lean4-phylo-astral](https://github.com/formal-phylogenetics/lean4-phylo-astral). This repository
+requires both. Neither the paper nor its Supplementary Material gives proofs; the proofs here are
+the formalization's own. The paper belongs to the hub
 [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree), in
 the collection rooted at
 [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics).
@@ -91,8 +91,7 @@ and typos:
 
 | Path | Content |
 | --- | --- |
-| [`AstralPro2/External/Zhang2020/`](AstralPro2/External/Zhang2020) | ASTRAL-Pro's definitions (tagged gene family trees, speciation-driven quartets, the anchor LCA, the per-locus score, `w_pro` of its Lemmas 2 and 4) and its Proposition 1, proved from lean4-astral-pro |
-| [`AstralPro2/External/ZhangMirarab2022/`](AstralPro2/External/ZhangMirarab2022) | wASTRAL's search (the dynamic program over allowed nodes, placements, the final step), its Theorem 3 and the correctness of its final dynamic program, proved from lean4-wastral |
+| [`AstralPro2/External/Zhang2020/`](AstralPro2/External/Zhang2020) | ASTRAL-Pro's definitions (tagged gene family trees, speciation-driven quartets, the anchor LCA, the per-locus score, `w_pro` of its Lemmas 2 and 4, equal to lean4-astral-pro's) and its Proposition 1, proved from lean4-astral-pro |
 | [`AstralPro2/Score/`](AstralPro2/Score) | The per-locus score as a weighted quartet score, on single-copy trees, and under polytomy resolution; the counters of Algorithm S1 |
 | [`AstralPro2/Search/`](AstralPro2/Search) | The greedy rounds and backbones, nearest-neighbor interchanges, the algorithm and the dynamic number of rounds, the tripartitions a run reads, trees on part of the species, the super-tree, the two-step greedy search and the overall algorithm |
 | [`AstralPro2/Section1.lean`](AstralPro2/Section1.lean), [`AstralPro2/Section2.lean`](AstralPro2/Section2.lean), [`AstralPro2/Supplement.lean`](AstralPro2/Supplement.lean) | The claims of the paper and of its Supplementary Material |
@@ -105,14 +104,14 @@ and typos:
 ```sh
 lake exe cache get
 lake build
-lake build Phylogenetics PhyloSpeciesTree PhyloAstral AstralPro Wastral AstralII AstralIII Astral Allman2011 Complexity
+lake build Phylogenetics PhyloSpeciesTree PhyloAstral AstralPro Wastral AstralII AstralIII Astral Kane2017 Allman2011 Complexity
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/AstralPro2/comparator.json
 ```
 
 The toolchain is Lean `v4.37.0-rc1` with Mathlib `v4.37.0-rc1`; the repository requires
 lean4-phylogenetics, lean4-phylo-species-tree, lean4-phylo-astral, lean4-astral-pro and
-lean4-wastral (and through them lean4-astral, lean4-astral-ii, lean4-astral-iii and
+lean4-wastral (and through them lean4-astral, lean4-astral-ii, lean4-astral-iii, lean4-kane2017 and
 lean4-allman2011) at the commits that [`lake-manifest.json`](lake-manifest.json) pins. The audit
 reads their modules too.
 

@@ -1,6 +1,6 @@
 module
 
-public import AstralPro2.External.ZhangMirarab2022.Defs
+public import PhyloAstral.Placement
 public import Phylogenetics.Tree.Splice
 
 /-!
@@ -26,16 +26,16 @@ unrooted trees on a whole type, and run at the subtype `↥Z`. This file passes 
   `subWeight Z w` reads the weights `w` on the quartet trees of `↥Z`.
 * The scores. A family on `↥Z` and its image in `X` display the same quartet trees
   (`displays_ofSub_iff`) and have the same score (`quartetSupport_subWeight`). Unrooting a family
-  keeps the quartet trees displayed (`quartetSupport_unroot`), and so does rooting a family closed
-  under complements, such as an unrooted tree, at a taxon (`quartetSupport_rootedAt`). Hence an
-  unrooted tree on `↥Z` has the score of its rooting at a taxon read in `X`
+  keeps the quartet trees displayed (`Phylogenetics.quartetSupport_unroot`), and so does rooting a
+  family closed under complements, such as an unrooted tree, at a taxon (`quartetSupport_rootedAt`).
+  Hence an unrooted tree on `↥Z` has the score of its rooting at a taxon read in `X`
   (`quartetSupport_subWeight_rootedAt`), and a rooted tree on `Z`, carried to `↥Z` and unrooted,
   keeps its score (`quartetSupport_subWeight_unroot_restrictClusters`).
 -/
 
 @[expose] public noncomputable section
 
-open Finset Phylogenetics External.ZhangMirarab2022
+open Finset Phylogenetics PhyloAstral
 open scoped Classical
 
 namespace AstralPro2
@@ -323,24 +323,13 @@ private theorem inter_taxa_notMem_of_subset (s : QuartetTree X) {A : Finset X}
   omega
 
 /-- The sides of the splits of a family display the quartet trees that the family displays. -/
-theorem displays_unroot_iff (H : Finset (Finset X)) (s : QuartetTree X) :
-    Displays (unroot H) s ↔ Displays H s := by
-  constructor
-  · rintro ⟨A, hA, hAs⟩
-    rcases mem_unroot.1 hA with ⟨hA', -⟩ | ⟨hA', -⟩
-    · exact ⟨A, hA', hAs⟩
-    · exact ⟨Aᶜ, hA', compl_inter_taxa_mem s hAs⟩
-  · rintro ⟨A, hA, hAs⟩
-    refine ⟨A, mem_unroot.2 (Or.inl ⟨hA, ?_⟩), hAs⟩
-    rintro rfl
-    exact inter_taxa_notMem_of_subset s (subset_univ _) hAs
+@[deprecated "use `Phylogenetics.displays_unroot_iff`" (since := "2026-12-14")]
+protected theorem displays_unroot_iff (H : Finset (Finset X)) (s : QuartetTree X) :
+    Displays (unroot H) s ↔ Displays H s :=
+  Phylogenetics.displays_unroot_iff
 
-/-- **Unrooting keeps the score**: a family and the sides of its splits have the same quartet
-score, for any weights. -/
-theorem quartetSupport_unroot (w : QuartetTree X → ℝ) (H : Finset (Finset X)) :
-    quartetSupport w (unroot H) = quartetSupport w H := by
-  unfold quartetSupport
-  simp only [displays_unroot_iff]
+@[deprecated (since := "2026-12-14")] protected alias quartetSupport_unroot :=
+  Phylogenetics.quartetSupport_unroot
 
 /-- The rooting at `r` of a family closed under complements displays the quartet trees that the
 family displays. -/

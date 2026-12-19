@@ -11,8 +11,8 @@ public import AstralPro2.Search.Overall
 
 The Challenge states its theorems with the definitions of `AstralPro2.Defs`, a module that imports
 only Mathlib, in the namespace `AstralPro2Challenge`. The library states the paper's results with
-the definitions of `Phylogenetics`, of `External.Zhang2020`, of `External.ZhangMirarab2022` and of
-its own modules, which have the same text. This module proves that each definition of the
+the definitions of `Phylogenetics`, of `PhyloAstral`, of `External.Zhang2020` and of its own
+modules, which have the same text. This module proves that each definition of the
 Challenge equals, or is equivalent to, the one of the library, so that the Solution can apply the
 library's theorems to the Challenge's statements.
 
@@ -23,9 +23,10 @@ library's theorems to the Challenge's statements.
 * The counters of Algorithm S1: `GTree.toLib` and `ATree.toLib` are the trees of
   `AstralPro2.Score.Counters` with the same nodes (and counters), `GTree.ofLib` is the inverse of
   the first, and every function of the counters agrees through them, by induction on the tree.
-* The search: the recursions `nodeValue` and `nodeTrace`, by strong induction on the number of
-  taxa, then the placements, the interchanges, the rounds, the runs and the tripartitions they ask
-  for.
+* The search: the recursions `nodeValue` and `nodeTrace` of `PhyloAstral`, by strong induction on
+  the number of taxa, then the placements, the interchanges, the rounds, the runs and the
+  tripartitions they ask for. The restriction of a tree to a set of species is also the root's
+  `Phylogenetics.traceForest` (`restrictTo_eq_traceForest`).
 * The two-step greedy search and the overall algorithm: the trees over a subtype, the partition
   trees, the super-tree, the backbone and the rounds. `RoundChoices.toLib` is the structure of
   random choices of the library with the same fields.
@@ -412,17 +413,17 @@ section Search
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
 theorem rootedNodes_eq (R : Finset (Finset X)) :
-    rootedNodes R = External.ZhangMirarab2022.rootedNodes R := rfl
+    rootedNodes R = PhyloAstral.rootedNodes R := rfl
 
 theorem nodeSplits_eq (𝒩 : Finset (Finset X × Finset X)) (C : Finset X) :
-    nodeSplits 𝒩 C = External.ZhangMirarab2022.nodeSplits 𝒩 C := rfl
+    nodeSplits 𝒩 C = PhyloAstral.nodeSplits 𝒩 C := rfl
 
 /-- The recursion of the Challenge is that of wASTRAL's dynamic program. -/
 theorem nodeValue_eq (w : QuartetTree X → ℝ) (𝒩 : Finset (Finset X × Finset X)) (C : Finset X) :
-    nodeValue w 𝒩 C = External.ZhangMirarab2022.nodeValue w 𝒩 C := by
+    nodeValue w 𝒩 C = PhyloAstral.nodeValue w 𝒩 C := by
   induction h : #C using Nat.strong_induction_on generalizing C with
   | _ n ih =>
-    rw [nodeValue, External.ZhangMirarab2022.nodeValue.eq_1 w]
+    rw [nodeValue, PhyloAstral.nodeValue.eq_1 w]
     split_ifs
     · rfl
     · refine Finset.sup_congr rfl fun A _ => ?_
@@ -431,8 +432,8 @@ theorem nodeValue_eq (w : QuartetTree X → ℝ) (𝒩 : Finset (Finset X × Fin
 
 theorem nodeOptimalSplits_eq (w : QuartetTree X → ℝ) (𝒩 : Finset (Finset X × Finset X))
     (C : Finset X) :
-    nodeOptimalSplits w 𝒩 C = External.ZhangMirarab2022.nodeOptimalSplits w 𝒩 C := by
-  unfold nodeOptimalSplits External.ZhangMirarab2022.nodeOptimalSplits
+    nodeOptimalSplits w 𝒩 C = PhyloAstral.nodeOptimalSplits w 𝒩 C := by
+  unfold nodeOptimalSplits PhyloAstral.nodeOptimalSplits
   refine filter_congr fun A _ => ?_
   rw [nodeValue_eq, nodeValue_eq, nodeValue_eq, tripartitionWeight_eq]
 
@@ -445,50 +446,50 @@ private theorem choose_eq_choose {s t : Finset (Finset X)} (e : s = t) (hs : s.N
 
 /-- Backtracking in the Challenge is backtracking in wASTRAL's dynamic program. -/
 theorem nodeTrace_eq (w : QuartetTree X → ℝ) (𝒩 : Finset (Finset X × Finset X)) (C : Finset X) :
-    nodeTrace w 𝒩 C = External.ZhangMirarab2022.nodeTrace w 𝒩 C := by
+    nodeTrace w 𝒩 C = PhyloAstral.nodeTrace w 𝒩 C := by
   induction h : #C using Nat.strong_induction_on generalizing C with
   | _ n ih =>
-    rw [nodeTrace, External.ZhangMirarab2022.nodeTrace.eq_1 w]
+    rw [nodeTrace, PhyloAstral.nodeTrace.eq_1 w]
     have hs := nodeOptimalSplits_eq w 𝒩 C
     by_cases h1 : (nodeOptimalSplits w 𝒩 C).Nonempty
-    · have h2 : (External.ZhangMirarab2022.nodeOptimalSplits w 𝒩 C).Nonempty := hs ▸ h1
+    · have h2 : (PhyloAstral.nodeOptimalSplits w 𝒩 C).Nonempty := hs ▸ h1
       have hA := (mem_filter.1 h2.choose_spec).1
       rw [dite_eq_left h1, dite_eq_left h2, choose_eq_choose hs h1 h2,
-        ih _ (h ▸ External.ZhangMirarab2022.card_lt_of_mem_nodeSplits hA) _ rfl,
-        ih _ (h ▸ External.ZhangMirarab2022.card_sdiff_lt_of_mem_nodeSplits hA) _ rfl]
-    · have h2 : ¬ (External.ZhangMirarab2022.nodeOptimalSplits w 𝒩 C).Nonempty := hs ▸ h1
+        ih _ (h ▸ PhyloAstral.card_lt_of_mem_nodeSplits hA) _ rfl,
+        ih _ (h ▸ PhyloAstral.card_sdiff_lt_of_mem_nodeSplits hA) _ rfl]
+    · have h2 : ¬ (PhyloAstral.nodeOptimalSplits w 𝒩 C).Nonempty := hs ▸ h1
       rw [dite_eq_right h1, dite_eq_right h2]
 
 omit [Fintype X] in
 theorem restrictWeight_eq (C : Finset X) (w : QuartetTree X → ℝ) :
-    restrictWeight C w = External.ZhangMirarab2022.restrictWeight C w := rfl
+    restrictWeight C w = PhyloAstral.restrictWeight C w := rfl
 
 omit [Fintype X] in
 theorem place_eq (R : Finset (Finset X)) (U : Finset X) (i : X) :
-    place R U i = External.ZhangMirarab2022.place R U i := rfl
+    place R U i = PhyloAstral.place R U i := rfl
 
 omit [Fintype X] in
 theorem placements_eq (R : Finset (Finset X)) (i : X) :
-    placements R i = External.ZhangMirarab2022.placements R i := rfl
+    placements R i = PhyloAstral.placements R i := rfl
 
 theorem placementNodes_eq (R : Finset (Finset X)) (i : X) :
-    placementNodes R i = External.ZhangMirarab2022.placementNodes R i := rfl
+    placementNodes R i = PhyloAstral.placementNodes R i := rfl
 
 theorem placeBest_eq (w : QuartetTree X → ℝ) (R : Finset (Finset X)) (C : Finset X) (i : X) :
-    placeBest w R C i = External.ZhangMirarab2022.placeBest w R C i :=
+    placeBest w R C i = PhyloAstral.placeBest w R C i :=
   nodeTrace_eq _ _ _
 
 theorem finalNodes_eq (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) :
-    finalNodes x₀ T = External.ZhangMirarab2022.finalNodes x₀ T := rfl
+    finalNodes x₀ T = PhyloAstral.finalNodes x₀ T := rfl
 
 theorem finalTree_eq (w : QuartetTree X → ℝ) (x₀ : X) {r : ℕ} (T : Fin r → Finset (Finset X)) :
-    finalTree w x₀ T = External.ZhangMirarab2022.finalTree w x₀ T := by
-  unfold finalTree External.ZhangMirarab2022.finalTree
+    finalTree w x₀ T = PhyloAstral.finalTree w x₀ T := by
+  unfold finalTree PhyloAstral.finalTree
   rw [nodeTrace_eq]
   rfl
 
 theorem nodesIn_iff {r : ℕ} (T : Fin r → Finset (Finset X)) (T' : Finset (Finset X)) :
-    NodesIn T T' ↔ External.ZhangMirarab2022.NodesIn T T' :=
+    NodesIn T T' ↔ PhyloAstral.NodesIn T T' :=
   forall_congr' fun P => imp_congr (isVertexPartition_iff T' P)
     (exists_congr fun j => isVertexPartition_iff (T j) P)
 
@@ -509,6 +510,12 @@ theorem greedyTree_eq (w : QuartetTree X → ℝ) (l : List X) :
 omit [Fintype X] in
 theorem restrictTo_eq (C : Finset X) (R : Finset (Finset X)) :
     restrictTo C R = AstralPro2.restrictTo C R := rfl
+
+omit [Fintype X] in
+/-- The restriction of a tree to a set of species is the root's `Phylogenetics.traceForest`. -/
+theorem restrictTo_eq_traceForest (C : Finset X) (R : Finset (Finset X)) :
+    restrictTo C R = Phylogenetics.traceForest C R :=
+  AstralPro2.restrictTo_eq_traceForest C R
 
 theorem isNNI_iff (T : Finset (Finset X)) (A₁ A₂ B₁ : Finset X) :
     IsNNI T A₁ A₂ B₁ ↔ AstralPro2.IsNNI T A₁ A₂ B₁ := Iff.rfl
