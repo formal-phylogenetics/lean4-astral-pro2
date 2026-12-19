@@ -32,7 +32,7 @@ rev = "347864ddfa34dbda467db92071993b7354348f97"
 [[require]]
 name = "AstralPro"
 git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
-rev = "44bf77a23c7f14ea30c738c00df706c668f04983"
+rev = "93d1aa331306ae61d93f0cb92679048f7be3e5ee"
 
 [[require]]
 name = "mathlib"
